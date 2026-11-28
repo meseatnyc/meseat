@@ -245,6 +245,12 @@
   .pl-ask{ grid-column:1/-1; font-size:16px; font-weight:600; margin:2px 0 4px; }
   .pl-sheet input[disabled]{ background:var(--pl-closed); color:var(--ink2); }
   .svc.hid .n, .svc.hid .p{ opacity:.55; }
+  .pst-hd{ font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); margin:16px 0 2px; }
+  .pst{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(43,31,22,.08); cursor:pointer; opacity:.5; }
+  .pst .n{ font-size:15px; font-weight:500; }
+  .pst .n small{ display:block; font-size:12.5px; font-weight:400; color:var(--ink2); margin-top:2px; }
+  .pst b{ font-size:20px; font-weight:400; line-height:1; }
+  .pl-mcell.off .pl-daybar{ background:transparent; }
   .svc-hd{ font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); margin:18px 0 2px; }
   .svc-warn{ padding:10px 0 12px; border-bottom:1px solid rgba(43,31,22,.08); font-size:13.5px; line-height:1.45; color:var(--brick); }
   .svc-warn div{ display:flex; gap:8px; margin-top:8px; }
@@ -459,6 +465,7 @@
 
     <div id="mt-services" class="hidden">
       <div class="card" id="svc-list"></div>
+      <div class="card hidden" id="svc-presets"></div>
       <div class="card">
         <div class="sect" style="margin-top:0" data-i="addservice">Add a service</div>
         <label data-i="svcname">Service name</label>
@@ -597,7 +604,7 @@ const D = {
  verifiedonly:{en:'Every master here is licensed by NYS and verified by us.',ru:'Каждый мастер лицензирован штатом Нью-Йорк и проверен нами.',es:'Cada manicurista tiene licencia del Estado de Nueva York, verificada por nosotros.'},
  mybookings:{en:'My bookings',ru:'Мои записи',es:'Mis citas'},
  nobookings:{en:'Nothing booked yet.',ru:'Пока ничего не забронировано.',es:'Aún no tienes citas.'},
- nobookings2:{en:'No appointments yet. Your open slots are live — clients can find you.',ru:'Записей пока нет. Ваши свободные окна открыты — клиенты вас найдут.',es:'Aún no hay citas. Tus horarios están abiertos — las clientas pueden encontrarte.'},
+ nobookings2:{en:'No appointments yet. Your open slots are live — clients can find you.',ru:'Записей пока нет. Твои свободные окна открыты — клиенты тебя найдут.',es:'Aún no hay citas. Tus horarios están abiertos — las clientas pueden encontrarte.'},
  back:{en:'← Back',ru:'← Назад',es:'← Atrás'},
  chooseservice:{en:'1 · Choose a service',ru:'1 · Выберите услугу',es:'1 · Elige un servicio'},
  chooseday:{en:'2 · Choose a day',ru:'2 · Выберите день',es:'2 · Elige un día'},
@@ -622,7 +629,7 @@ const D = {
  duration:{en:'Duration (min)',ru:'Длительность (мин)',es:'Duración (min)'}, price:{en:'Price ($)',ru:'Цена ($)',es:'Precio ($)'},
  phfrom:{en:'from',ru:'от',es:'desde'}, phto:{en:'to — optional',ru:'до — необязательно',es:'hasta — opcional'},
  minshort:{en:'min',ru:'мин',es:'min'},
- rangenote:{en:'Leave "to" empty for a fixed price. Fill it for an "from–to" range — there is no upper cap, you decide it.',ru:'Оставьте «до» пустым для фиксированной цены. Заполните — получится диапазон «от–до». Верхнего потолка нет, его задаёте вы.',es:'Deja "hasta" vacío para un precio fijo. Llénalo para un rango "desde–hasta" — no hay tope, tú lo decides.'},
+ rangenote:{en:'Leave "to" empty for a fixed price. Fill it for an "from–to" range — there is no upper cap, you decide it.',ru:'Оставь «до» пустым для фиксированной цены. Заполнишь — получится диапазон «от–до». Верхнего потолка нет, его задаёшь ты.',es:'Deja "hasta" vacío para un precio fijo. Llénalo para un rango "desde–hasta" — no hay tope, tú lo decides.'},
  addbtn:{en:'+ Add service',ru:'+ Добавить услугу',es:'+ Agregar servicio'},
  saveschedule:{en:'Save schedule',ru:'Сохранить график',es:'Guardar horario'},
  saving:{en:'Saving…',ru:'Сохраняю…',es:'Guardando…'},
@@ -630,8 +637,8 @@ const D = {
  upwork:{en:'Upload a work photo',ru:'Загрузить фото работы',es:'Subir foto de trabajo'},
  linksvc:{en:'Link to service (for "I want this")',ru:'Привязать к услуге (для «Хочу так же»)',es:'Vincular a un servicio (para "Quiero esto")'},
  upload:{en:'Upload',ru:'Загрузить',es:'Subir'},
- verifwait:{en:'⏳ Your profile is pending verification — clients will see you once approved.',ru:'⏳ Профиль на проверке — клиенты увидят вас после подтверждения.',es:'⏳ Tu perfil está en verificación — las clientas te verán cuando sea aprobado.'},
- verifok:{en:'✅ Verified — your profile is live for clients.',ru:'✅ Проверено — ваш профиль виден клиентам.',es:'✅ Verificado — tu perfil ya es visible para las clientas.'},
+ verifwait:{en:'⏳ Your profile is pending verification — clients will see you once approved.',ru:'⏳ Профиль на проверке — клиенты увидят тебя после подтверждения.',es:'⏳ Tu perfil está en verificación — las clientas te verán cuando sea aprobado.'},
+ verifok:{en:'✅ Verified — your profile is live for clients.',ru:'✅ Проверено — твой профиль виден клиентам.',es:'✅ Verificado — tu perfil ya es visible para las clientas.'},
  booked:{en:"You're booked.",ru:'Вы записаны.',es:'Cita reservada.'},
  from:{en:'from',ru:'от',es:'desde'}, iwant:{en:'I want this',ru:'Хочу так же',es:'Quiero esto'},
  cancel:{en:'Cancel',ru:'Отменить',es:'Cancelar'}, done:{en:'Mark completed',ru:'Выполнено',es:'Completado'},
@@ -649,14 +656,14 @@ const D = {
  /* calendar */
  tcalendar:{en:'Calendar',ru:'Календарь',es:'Calendario'},
  legbooked:{en:'Booked',ru:'Есть записи',es:'Con citas'}, legwork:{en:'Working day',ru:'Рабочий день',es:'Día laboral'},
- pickaday:{en:'Pick a day',ru:'Выберите день',es:'Elige un día'},
- pickadaynote:{en:'Tap a day to see what it holds.',ru:'Нажмите на день, чтобы увидеть записи.',es:'Toca un día para ver sus citas.'},
+ pickaday:{en:'Pick a day',ru:'Выбери день',es:'Elige un día'},
+ pickadaynote:{en:'Tap a day to see what it holds.',ru:'Нажми на день, чтобы увидеть записи.',es:'Toca un día para ver sus citas.'},
  freeday:{en:'Working day — no bookings yet. Your slots are open.',ru:'Рабочий день — записей пока нет. Окна открыты.',es:'Día laboral — sin citas aún. Tus horarios están abiertos.'},
  offday:{en:'Day off.',ru:'Выходной.',es:'Día libre.'},
  /* planner */
  tplanner:{en:'Planner',ru:'Расписание',es:'Agenda'},
  plday:{en:'Day',ru:'День',es:'Día'}, plweek:{en:'Week',ru:'Неделя',es:'Semana'}, plmonth:{en:'Month',ru:'Месяц',es:'Mes'},
- plhint:{en:'Tap 15-min slots to select, then Close or Reopen',ru:'Выделяйте 15-минутные отрезки, затем «Закрыть» или «Открыть»',es:'Marca tramos de 15 min y luego Cerrar o Reabrir'},
+ plhint:{en:'Tap 15-min slots to select, then Close or Reopen',ru:'Выделяй 15-минутные отрезки, затем «Закрыть» или «Открыть»',es:'Marca tramos de 15 min y luego Cerrar o Reabrir'},
  pldayoff:{en:'Day off',ru:'Выходной',es:'Día libre'},
  plbusy:{en:'booked',ru:'занято',es:'ocupado'}, plfree:{en:'free',ru:'свободно',es:'libre'}, ploff:{en:'day off',ru:'выходной',es:'libre'},
  plfreeslot:{en:'Free',ru:'Свободно',es:'Libre'},
@@ -670,7 +677,7 @@ const D = {
  plclosed:{en:'Closed ✓',ru:'Закрыто ✓',es:'Cerrado ✓'}, plreopened:{en:'Reopened ✓',ru:'Открыто ✓',es:'Reabierto ✓'},
  pldayoffq:{en:'Day is working now',ru:'День сейчас рабочий',es:'El día es laboral'}, pldayoffnow:{en:'Day off now',ru:'Сейчас выходной',es:'Ahora es día libre'},
  plmakeoff:{en:'Make it a day off',ru:'Сделать выходным',es:'Hacer día libre'}, plmakework:{en:'Make it a working day',ru:'Сделать рабочим',es:'Hacer día laboral'},
- plnotinsched:{en:'This weekday is off in your Schedule — change it there to work on it.',ru:'Этот день недели выходной по Графику — чтобы работать, измените График.',es:'Este día de la semana está libre en tu Horario — cámbialo ahí.'},
+ plnotinsched:{en:'This weekday is off in your Schedule — change it there to work on it.',ru:'Этот день недели выходной по Графику — чтобы работать, измени График.',es:'Este día de la semana está libre en tu Horario — cámbialo ahí.'},
  plisoff:{en:'Day off — clients see no slots.',ru:'Выходной — клиенты не увидят окон.',es:'Día libre — las clientas no ven horarios.'},
  plisworking:{en:'Working day again.',ru:'День снова рабочий.',es:'Día laboral de nuevo.'},
  plclient:{en:'Client',ru:'Клиент',es:'Clienta'},
@@ -681,7 +688,7 @@ const D = {
  plcompleted:{en:'Completed · added to revenue',ru:'Визит завершён · в доход',es:'Completada · a ingresos'},
  plcancelled:{en:'Cancelled',ru:'Запись отменена',es:'Cita cancelada'},
  plblock:{en:'Blocked',ru:'Закрыто',es:'Cerrado'},
- plneedtable:{en:'Blocked-time table missing — run the SQL from the setup note.',ru:'Нет таблицы blocked_slots — выполните SQL из инструкции.',es:'Falta la tabla blocked_slots — ejecuta el SQL.'},
+ plneedtable:{en:'Blocked-time table missing — run the SQL from the setup note.',ru:'Нет таблицы blocked_slots — выполни SQL из инструкции.',es:'Falta la tabla blocked_slots — ejecuta el SQL.'},
  plsel:{en:'Selected',ru:'Выбрано',es:'Seleccionado'},
  plhours:{en:'Working hours',ru:'Часы работы',es:'Horario de trabajo'},
  hq_hours:{en:'Your schedule by weekday. Clients see free slots only within these hours.',ru:'График по дням недели. Клиенты видят свободные окна только в эти часы.',es:'Tu horario por día de la semana. Las clientas ven huecos libres solo en estas horas.'},
@@ -690,7 +697,7 @@ const D = {
  hq_dayoff:{en:'Clients won\'t see any slots on this day. Bookings already made are not cancelled.',ru:'На этот день клиенты окон не увидят. Уже сделанные записи не отменяются.',es:'Las clientas no verán huecos este día. Las citas ya hechas no se cancelan.'},
  plpersonal:{en:'Personal time',ru:'Личное время',es:'Tiempo personal'},
  plnote:{en:'Note for yourself — optional',ru:'Подпись для себя — необязательно',es:'Nota para ti — opcional'},
- plneednote:{en:'Run personal_time.sql in Supabase to save notes.',ru:'Чтобы сохранять подписи, выполните personal_time.sql в Supabase.',es:'Ejecuta personal_time.sql en Supabase para guardar notas.'},
+ plneednote:{en:'Run personal_time.sql in Supabase to save notes.',ru:'Чтобы сохранять подписи, выполни personal_time.sql в Supabase.',es:'Ejecuta personal_time.sql en Supabase para guardar notas.'},
  plclosebtn:{en:'Close',ru:'Закрыть',es:'Cerrar'}, plopenbtn:{en:'Reopen',ru:'Открыть',es:'Reabrir'},
  pltoend:{en:'…till end of day',ru:'…до конца дня',es:'…hasta el final'},
  plseloff:{en:'Cancel',ru:'Отмена',es:'Cancelar'},
@@ -703,19 +710,20 @@ const D = {
  pldate:{en:'Date',ru:'Дата',es:'Fecha'}, pltime:{en:'Start time',ru:'Время начала',es:'Hora de inicio'},
  plsave:{en:'Save booking',ru:'Сохранить запись',es:'Guardar cita'},
  pladded:{en:'Booking added ✓',ru:'Запись добавлена ✓',es:'Cita agregada ✓'},
- plfillname:{en:'Enter the client\'s name.',ru:'Введите имя клиента.',es:'Escribe el nombre de la clienta.'},
- plfillsvc:{en:'Choose a service.',ru:'Выберите услугу.',es:'Elige un servicio.'},
+ plfillname:{en:'Enter the client\'s name.',ru:'Введи имя клиента.',es:'Escribe el nombre de la clienta.'},
+ plfillsvc:{en:'Choose a service.',ru:'Выбери услугу.',es:'Elige un servicio.'},
+ bfillsvc:{en:'Choose a service.',ru:'Выберите услугу.',es:'Elige un servicio.'},
  plsvcs:{en:'Services',ru:'Услуги',es:'Servicios'}, pltotal:{en:'Total',ru:'Итого',es:'Total'},
  plnewsvc:{en:'+ New service',ru:'+ Новая услуга',es:'+ Nuevo servicio'},
  plnewsvcadd:{en:'Add to my services',ru:'Добавить в мои услуги',es:'Agregar a mis servicios'},
  pladdedover:{en:'Booking added · it overlaps a neighbouring booking',ru:'Запись добавлена · заезжает на соседнюю запись',es:'Cita agregada · se cruza con una cita vecina'},
  plsavedover:{en:'Changes saved · it overlaps a neighbouring booking',ru:'Изменения сохранены · заезжает на соседнюю запись',es:'Cambios guardados · se cruza con una cita vecina'},
  plsameslot:{en:'Another booking already starts at this time.',ru:'На это время уже начинается другая запись.',es:'Ya hay otra cita que empieza a esa hora.'},
- plneedsvcsql:{en:'Run booking_services.sql in Supabase first.',ru:'Сначала выполните booking_services.sql в Supabase.',es:'Ejecuta primero booking_services.sql en Supabase.'},
+ plneedsvcsql:{en:'Run booking_services.sql in Supabase first.',ru:'Сначала выполни booking_services.sql в Supabase.',es:'Ejecuta primero booking_services.sql en Supabase.'},
  bmulti:{en:'You can choose several services.',ru:'Можно выбрать несколько услуг.',es:'Puedes elegir varios servicios.'},
- plfilltime:{en:'Set date and time.',ru:'Укажите дату и время.',es:'Indica fecha y hora.'},
+ plfilltime:{en:'Set date and time.',ru:'Укажи дату и время.',es:'Indica fecha y hora.'},
  ploverlap:{en:'Overlaps another booking at that time.',ru:'Пересекается с другой записью в это время.',es:'Se cruza con otra cita a esa hora.'},
- plmanual:{en:'Added by you',ru:'Записано вами',es:'Agregada por ti'},
+ plmanual:{en:'Added by you',ru:'Записано тобой',es:'Agregada por ti'},
  pledit:{en:'Edit',ru:'Изменить',es:'Editar'},
  pledittitle:{en:'Edit booking',ru:'Изменить запись',es:'Editar cita'},
  plsavechg:{en:'Save changes',ru:'Сохранить изменения',es:'Guardar cambios'},
@@ -730,21 +738,28 @@ const D = {
  plyes_cancel:{en:'Yes, cancel',ru:'Да, отменить',es:'Sí, cancelar'},
  plno:{en:'No',ru:'Нет',es:'No'},
  plclientacct:{en:'Name and phone come from the client\'s MeSeat account.',ru:'Имя и телефон берутся из аккаунта клиента в MeSeat.',es:'El nombre y el teléfono vienen de la cuenta MeSeat de la clienta.'},
- svcinuse:{en:'This service has bookings. Change the service in those bookings first — or hide it.',ru:'На эту услугу есть записи. Сначала поменяйте в них услугу — или скройте её.',es:'Este servicio tiene citas. Cambia primero el servicio en esas citas — u ocúltalo.'},
+ svcinuse:{en:'This service has bookings. Change the service in those bookings first — or hide it.',ru:'На эту услугу есть записи. Сначала поменяй в них услугу — или скрой её.',es:'Este servicio tiene citas. Cambia primero el servicio en esas citas — u ocúltalo.'},
  svchide:{en:'Hide service',ru:'Скрыть услугу',es:'Ocultar servicio'},
  svcshow:{en:'Show again',ru:'Вернуть',es:'Mostrar'},
  svchiddenhd:{en:'Hidden services',ru:'Скрытые услуги',es:'Servicios ocultos'},
+ psthd:{en:'Ready-made names',ru:'Готовые названия',es:'Nombres listos'},
+ psthint:{en:'Tap a name to add it — you set the time and price yourself.',ru:'Нажми на название, чтобы добавить его. Время и цену ставишь ты.',es:'Toca un nombre para agregarlo — el tiempo y el precio los pones tú.'},
+ pstmain:{en:'Main services',ru:'Основные',es:'Principales'},
+ pstadd:{en:'Add-ons',ru:'Дополнения',es:'Adicionales'},
+ plask_off:{en:'This is your day off. Save anyway?',ru:'Это твой выходной. Всё равно сохранить?',es:'Es tu día libre. ¿Guardar de todos modos?'},
+ plask_hours:{en:'This is outside your working hours. Save anyway?',ru:'Это вне твоих рабочих часов. Всё равно сохранить?',es:'Está fuera de tu horario de trabajo. ¿Guardar de todos modos?'},
+ plasksave:{en:'Save',ru:'Сохранить',es:'Guardar'},
  svchidok:{en:'Service hidden — clients no longer see it.',ru:'Услуга скрыта — клиенты её больше не видят.',es:'Servicio oculto — las clientas ya no lo ven.'},
  svcshown:{en:'Service is visible again.',ru:'Услуга снова видна.',es:'El servicio vuelve a verse.'},
- plneedcols:{en:'Run manual_bookings.sql in Supabase first.',ru:'Сначала выполните manual_bookings.sql в Supabase.',es:'Ejecuta primero manual_bookings.sql en Supabase.'},
+ plneedcols:{en:'Run manual_bookings.sql in Supabase first.',ru:'Сначала выполни manual_bookings.sql в Supabase.',es:'Ejecuta primero manual_bookings.sql en Supabase.'},
  /* revenue */
  trevenue:{en:'My Revenue',ru:'Доход',es:'Mis ingresos'},
  pweek:{en:'This week',ru:'Эта неделя',es:'Esta semana'}, pmonth:{en:'This month',ru:'Этот месяц',es:'Este mes'},
  pyear:{en:'This year',ru:'Этот год',es:'Este año'}, pall:{en:'All time',ru:'Всё время',es:'Todo'},
- revnet:{en:'Net in your pocket',ru:'Вам на руки',es:'Neto para ti'},
+ revnet:{en:'Net in your pocket',ru:'Тебе на руки',es:'Neto para ti'},
  revgross:{en:'Earned',ru:'Заработано',es:'Ganado'}, revfee:{en:'Platform fee',ru:'Комиссия',es:'Comisión'},
  revdone:{en:'Completed',ru:'Выполнено',es:'Completadas'},
- revbeta:{en:'During beta clients pay you directly and MeSeat takes nothing. The fee is shown at your personal rate so you see your real numbers when Stripe goes live.',ru:'В бете клиенты платят вам напрямую, MeSeat не берёт ничего. Комиссия показана по вашей персональной ставке — чтобы вы заранее видели реальные цифры, когда подключим Stripe.',es:'Durante la beta las clientas te pagan directamente y MeSeat no cobra nada. La comisión se muestra con tu tarifa personal para que veas tus números reales cuando llegue Stripe.'},
+ revbeta:{en:'During beta clients pay you directly and MeSeat takes nothing. The fee is shown at your personal rate so you see your real numbers when Stripe goes live.',ru:'В бете клиенты платят тебе напрямую, MeSeat не берёт ничего. Комиссия показана по твоей персональной ставке — так реальные цифры видны заранее, до подключения Stripe.',es:'Durante la beta las clientas te pagan directamente y MeSeat no cobra nada. La comisión se muestra con tu tarifa personal para que veas tus números reales cuando llegue Stripe.'},
  revupcoming:{en:'Upcoming (not yet completed)',ru:'Предстоящие (ещё не выполнены)',es:'Próximas (aún no completadas)'},
  revexpected:{en:'Expected',ru:'Ожидается',es:'Esperado'}, revbookings:{en:'Bookings',ru:'Записей',es:'Citas'},
  revlost:{en:'Cancelled / no-show',ru:'Отмены / неявки',es:'Canceladas / ausencias'},
@@ -756,7 +771,7 @@ const D = {
  mockup:{en:'Mock-up — not connected yet',ru:'Макет — пока не подключено',es:'Maqueta — aún no conectado'},
  translated:{en:'Translated',ru:'Переведено',es:'Traducido'},
  send:{en:'Send',ru:'Отправить',es:'Enviar'},
- phmsg:{en:'Write a message…',ru:'Напишите сообщение…',es:'Escribe un mensaje…'},
+ phmsg:{en:'Write a message…',ru:'Напиши сообщение…',es:'Escribe un mensaje…'},
  chatnote:{en:'Real messaging arrives with the closed beta. Each side writes in their own language and reads in theirs — the original is one tap away.',ru:'Реальные сообщения появятся в закрытой бете. Каждый пишет на своём языке и читает на своём — оригинал всегда на виду.',es:'Los mensajes reales llegan con la beta cerrada. Cada quien escribe en su idioma y lee en el suyo — el original siempre está a la vista.'},
  /* statuses */
  st_confirmed:{en:'Confirmed',ru:'Подтверждено',es:'Confirmada'}, st_completed:{en:'Completed',ru:'Выполнено',es:'Completada'},
@@ -774,7 +789,7 @@ const D = {
  /* misc */
  nosvcyet:{en:'No services yet.',ru:'Услуг пока нет.',es:'Aún no hay servicios.'},
  emailpass:{en:'Email and password, please.',ru:'Введите email и пароль.',es:'Correo y contraseña, por favor.'},
- fillsvc:{en:'Fill name, duration, price',ru:'Заполните название, длительность, цену',es:'Completa nombre, duración y precio'},
+ fillsvc:{en:'Fill name, duration, price',ru:'Заполни название, длительность, цену',es:'Completa nombre, duración y precio'},
  entername:{en:'Please enter your name.',ru:'Введите имя.',es:'Escribe tu nombre.'},
  confirmmail:{en:'Check your email to confirm, then sign in.',ru:'Проверьте почту и подтвердите email, затем войдите.',es:'Revisa tu correo para confirmar y luego entra.'},
  enteremail:{en:'Enter your email.',ru:'Введите email.',es:'Escribe tu correo.'},
@@ -782,14 +797,14 @@ const D = {
  passmismatch:{en:'Passwords do not match.',ru:'Пароли не совпадают.',es:'Las contraseñas no coinciden.'},
  passupdated:{en:'Password updated ✓',ru:'Пароль обновлён ✓',es:'Contraseña actualizada ✓'},
  finishsignup:{en:'Finish sign-up: name & role, then Create account.',ru:'Завершите регистрацию: имя и роль, затем «Создать аккаунт».',es:'Termina el registro: nombre y rol, luego "Crear cuenta".'},
- fillprofile:{en:'Fill your profile — license first.',ru:'Заполните профиль — начнём с лицензии.',es:'Completa tu perfil — primero la licencia.'},
+ fillprofile:{en:'Fill your profile — license first.',ru:'Заполни профиль — начнём с лицензии.',es:'Completa tu perfil — primero la licencia.'},
  licrequired:{en:'NYS license is required — registration is impossible without it.',ru:'Лицензия NYS обязательна — без неё регистрация невозможна.',es:'La licencia NYS es obligatoria — sin ella no hay registro.'},
  profilesaved:{en:'Profile saved 🕊 Pending verification.',ru:'Профиль сохранён 🕊 Ожидает проверки.',es:'Perfil guardado 🕊 Pendiente de verificación.'},
- nosvcadd:{en:'No services yet — add your first below.',ru:'Услуг пока нет — добавьте первую ниже.',es:'Aún no hay servicios — agrega el primero abajo.'},
+ nosvcadd:{en:'No services yet — add your first below.',ru:'Услуг пока нет — добавь первую ниже.',es:'Aún no hay servicios — agrega el primero abajo.'},
  durtogt:{en:'Duration "to" must be greater than "from".',ru:'«До» по длительности должно быть больше «от».',es:'La duración "hasta" debe ser mayor que "desde".'},
  pricetogt:{en:'Price "to" must be greater than "from".',ru:'«До» по цене должно быть больше «от».',es:'El precio "hasta" debe ser mayor que "desde".'},
  schedsaved:{en:'Schedule saved ✓',ru:'График сохранён ✓',es:'Horario guardado ✓'},
- choosephoto:{en:'Choose a photo',ru:'Выберите фото',es:'Elige una foto'},
+ choosephoto:{en:'Choose a photo',ru:'Выбери фото',es:'Elige una foto'},
  nomastersyet:{en:'No verified masters yet — we are in closed beta. Soon!',ru:'Проверенных мастеров пока нет — платформа в закрытой бете. Скоро!',es:'Aún no hay manicuristas verificadas — estamos en beta cerrada. ¡Pronto!'},
  noschedyet:{en:'Master has not opened a schedule yet.',ru:'Мастер ещё не открыл график.',es:'La manicurista aún no ha abierto su horario.'},
  noslots:{en:'No open slots this day.',ru:'На этот день окон нет.',es:'No hay horarios libres este día.'},
@@ -1009,6 +1024,44 @@ async function loadServices(){
     if(!off){ const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; sel.appendChild(o); }
   });
   if(!(data||[]).length) box.innerHTML='<span class="note">'+t('nosvcadd')+'</span>';
+  svcPresets(data||[]);
+}
+/* готовые названия услуг — бледным списком под своими; только названия, время и цену мастер ставит сам */
+const PRESETS=[
+ ['m','Russian manicure (no polish)','Русский маникюр, без покрытия','Manicura rusa, sin esmalte'],
+ ['m','Russian manicure (soft base)','Русский маникюр, мягкая база','Manicura rusa, base suave'],
+ ['m','Russian manicure (hard gel)','Русский маникюр, твёрдый гель','Manicura rusa, gel duro'],
+ ['m','Russian pedicure (no polish)','Русский педикюр, без покрытия','Pedicura rusa, sin esmalte'],
+ ['m','Russian pedicure (gel polish)','Русский педикюр, гель-лак','Pedicura rusa, esmalte en gel'],
+ ['m',"Men's manicure (no polish)",'Мужской маникюр, без покрытия','Manicura para hombre, sin esmalte'],
+ ['m',"Men's manicure (gel polish)",'Мужской маникюр, гель-лак','Manicura para hombre, esmalte en gel'],
+ ['m',"Men's pedicure (no polish)",'Мужской педикюр, без покрытия','Pedicura para hombre, sin esmalte'],
+ ['m',"Men's pedicure (gel polish)",'Мужской педикюр, гель-лак','Pedicura para hombre, esmalte en gel'],
+ ['m','Extensions','Наращивание','Extensiones'],
+ ['a','Fill in','Коррекция','Relleno'],
+ ['a','Gel polish removal','Снятие гель-лака','Retiro de esmalte en gel'],
+ ['a','Nail repair','Ремонт ногтя','Reparación de uña'],
+ ['a','French add-on','Френч','Francés'],
+ ['a','Ombre add-on','Омбре','Ombré'],
+ ['a',"Cat's eye",'Кошачий глаз','Ojo de gato'],
+ ['a','Nail design add-on','Дизайн ногтей','Diseño de uñas']
+];
+function svcNorm(s){ return (s||'').toLowerCase().replace(/[\u2018\u2019`]/g,"'").replace(/\s+/g,' ').trim(); }
+function svcPresets(data){   // подсказка пропадает, когда у мастера уже есть услуга с таким названием (скрытая тоже считается)
+  const box=document.getElementById('svc-presets');
+  const have=new Set(data.map(s=>svcNorm(s.name)));
+  const row=(p,i)=>have.has(svcNorm(p[1]))?'':`<div class="pst" onclick="pickPreset(${i})"><div class="n">${esc(p[1])}${L==='en'?'':`<small>${esc(p[L==='ru'?2:3])}</small>`}</div><b>+</b></div>`;
+  const grp=g=>PRESETS.map((p,i)=>p[0]===g?row(p,i):'').join('');
+  const m=grp('m'), a=grp('a');
+  box.classList.toggle('hidden',!m&&!a);
+  box.innerHTML=`<div class="sect" style="margin-top:0">${t('psthd')}</div><p class="note" style="margin-top:0">${t('psthint')}</p>`
+    +(m?`<div class="pst-hd">${t('pstmain')}</div>${m}`:'')+(a?`<div class="pst-hd">${t('pstadd')}</div>${a}`:'');
+}
+function pickPreset(i){   // название уходит в обычную форму добавления; время и цена пустые — их вписывает мастер
+  const nm=document.getElementById('ns-name'); nm.value=PRESETS[i][1];
+  ['ns-dur','ns-dur-to','ns-price','ns-price-to'].forEach(k=>document.getElementById(k).value='');
+  nm.closest('.card').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>document.getElementById('ns-dur').focus({preventScroll:true}),350);
 }
 async function addService(){
   const name=document.getElementById('ns-name').value.trim();
@@ -1357,7 +1410,10 @@ function plRenderMonth(){
   const shift=(new Date(y,m,1).getDay()+6)%7;
   for(let i=0;i<shift;i++) h+='<div class="pl-mcell other"></div>';
   for(let d=1; d<=last; d++){ const di=iso(new Date(y,m,d)), win=plWin(di);
-    if(!win){ h+=`<div class="pl-mcell off ${di===todayIso?'today':''} ${PL.sel===di?'sel':''}" onclick="plPickDay('${di}')"><span>${d}</span></div>`; continue; }
+    if(!win){ const ob=plDayBks(di); let ex='';   // запись, сделанная мастером на выходной, видна и в клетке
+      if(ob.length){ const w=plRefWin(di,ob), tot=w[1]-w[0];
+        ex=`<div class="pl-daybar">${ob.map(b=>`<i class="${plSt(b)}" style="top:${(toMin(b.start_time)-w[0])/tot*100}%;height:${bkDur(b)/tot*100}%"></i>`).join('')}</div><div class="cnt">${ob.length}</div>`; }
+      h+=`<div class="pl-mcell off ${di===todayIso?'today':''} ${PL.sel===di?'sel':''}" onclick="plPickDay('${di}')"><span>${d}</span>${ex}</div>`; continue; }
     const total=win[1]-win[0], bks=plDayBks(di), blocks=plDayBlocks(di);
     let busy=0; const bars=bks.map(b=>{ const st=toMin(b.start_time), dur=bkDur(b); busy+=dur;
       return `<i class="${plSt(b)}" style="top:${(st-win[0])/total*100}%;height:${dur/total*100}%"></i>`; }).join('')
@@ -1369,6 +1425,12 @@ function plRenderMonth(){
   document.getElementById('pl-body').innerHTML=h;
   if(PL.sel) plDayPanel(PL.sel);
 }
+function plRefWin(di,bks){   // у выходного своего рабочего окна нет — полоску рисуем по обычным часам этого дня недели, растянутым под записи
+  const r=PL.sched.find(x=>x.weekday===plD(di).getDay());
+  let a=r?toMin(r.start_time):600, b=r?toMin(r.end_time):1140;
+  bks.forEach(x=>{ const s=toMin(x.start_time); a=Math.min(a,s); b=Math.max(b,s+bkDur(x)); });
+  return [a,b];
+}
 function plPickDay(di){ PL.sel=di; plRenderMonth();
   document.getElementById('pl-daypanel').scrollIntoView({behavior:'smooth', block:'start'});   // карточка дня под календарём — подводим её к экрану
 }
@@ -1376,17 +1438,22 @@ function plDayPanel(di){
   const p=document.getElementById('pl-daypanel'); p.classList.remove('hidden');
   const dt=plD(di), win=plWin(di), bks=plDayBks(di);
   let h=`<div class="sect" style="margin-top:0">${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]}</div>`;
-  if(!win){ h+=`<p class="note">${t('offday')}</p><button class="btn sec" onclick="plDayOffSheet('${di}')">${t('pldayoff')}</button>`; p.innerHTML=h; return; }
+  const past=di<iso(new Date());   // у прошедшего дня кнопки «Выходной» нет; «Открыть день» остаётся — внести забытый визит
+  const bkRow=(b,st,dur)=>`<div class="pl-drow" onclick="plApptSheet('${b.id}')" style="cursor:pointer"><div class="dt">${fmtMin(st)}–${fmtMin(st+dur)}</div><div><div class="dn">${esc(plName(b))}</div><div class="dsvc">${bkSvcList(b).map(esc).join('<br>')} · ${money(b.price_cents)}</div></div></div>`;
+  const acts=`<div class="pl-actions" style="margin-top:10px"><button class="btn sec${past?' full':''}" onclick="PL.date='${di}';plMode('day')">${t('plopenday')}</button>${past?'':`<button class="btn sec" onclick="plDayOffSheet('${di}')">${t('pldayoff')}</button>`}</div>`;
+  if(!win){   // выходной: записи, сделанные мастером вручную, всё равно показываем и открываем
+    h+=`<p class="note">${t('offday')}</p>`+bks.map(b=>bkRow(b,toMin(b.start_time),bkDur(b))).join('')+acts;
+    p.innerHTML=h; return; }
   let cursor=win[0], rows='', busy=0;
   const gap=(a,b)=>`<div class="pl-drow gap"><div class="dt">${fmtMin(a)}–${fmtMin(b)}</div><div><div class="dn">${t('plfreeslot')}<span class="pl-pill">${b-a} ${t('minshort')}</span></div></div></div>`;
   bks.forEach(b=>{ const st=toMin(b.start_time), dur=bkDur(b); busy+=Math.max(0,st+dur-Math.max(cursor,st));   // наложенные записи не считаем дважды
     if(st-cursor>=15) rows+=gap(cursor,st);
-    rows+=`<div class="pl-drow" onclick="plApptSheet('${b.id}')" style="cursor:pointer"><div class="dt">${fmtMin(st)}–${fmtMin(st+dur)}</div><div><div class="dn">${esc(plName(b))}</div><div class="dsvc">${bkSvcList(b).map(esc).join('<br>')} · ${money(b.price_cents)}</div></div></div>`;
+    rows+=bkRow(b,st,dur);
     cursor=Math.max(cursor,st+dur); });
   if(win[1]-cursor>=15) rows+=gap(cursor,win[1]);
   const freeMin=win[1]-win[0]-busy;
   h+=`<p class="note" style="margin-top:0">${bks.length} ${t('plbookings')} · ${freeMin>0?(t('plfreeh')+' '+(freeMin/60).toFixed(1).replace('.0','')+' h'):t('plnogaps')}</p>${rows}`;
-  h+=`<div class="pl-actions" style="margin-top:10px"><button class="btn sec" onclick="PL.date='${di}';plMode('day')">${t('plopenday')}</button><button class="btn sec" onclick="plDayOffSheet('${di}')">${t('pldayoff')}</button></div>`;
+  h+=acts;
   p.innerHTML=h;
 }
 
@@ -1398,6 +1465,8 @@ function plApptSheet(id,ask){
   const b=PL.bks.find(x=>x.id===id); if(!b) return;
   const st=toMin(b.start_time), dur=bkDur(b);
   const dt=plD(b.date);
+  const t0=plD(b.date); t0.setHours(Math.floor(st/60),st%60,0,0);
+  const started=Date.now()>=t0.getTime();   // «Завершить визит» и «Неявка» — только с минуты начала визита (позже по ним пойдут оплата и штраф)
   const its=bkItems(b);   // несколько услуг — каждая своей строкой с её долей цены, ниже время и общая сумма
   const svcHtml=its.length>1 ? its.map(x=>esc(x.name)+(x.qty>1?' ×'+x.qty:'')+' · '+money(x.price_cents)).join('<br>')+'<br>' : esc(bkSvcText(b))+' · ';
   plShow(`<h2>${esc(plName(b))}</h2>
@@ -1406,6 +1475,9 @@ function plApptSheet(id,ask){
       ${ask?`<p class="pl-ask">${t('plq_'+ask)}</p>
       <button class="btn danger" onclick="plSetBk('${b.id}','${ask==='cancel'?'cancelled_master':'no_show'}')">${t('plyes_'+ask)}</button>
       <button class="btn sec" onclick="plApptSheet('${b.id}')">${t('plno')}</button>`
+      :b.status==='confirmed'&&!started?`<button class="btn sec full" onclick="plEditSheet('${b.id}')">${t('pledit')}</button>
+      <button class="btn danger full" onclick="plApptSheet('${b.id}','cancel')">${t('plcancel')}</button>
+      <button class="btn sec full" onclick="plHide()">${t('plclose')}</button>`
       :b.status==='confirmed'?`<button class="btn full" onclick="plSetBk('${b.id}','completed')">${t('plmarkdone')}</button>
       <button class="btn sec full" onclick="plEditSheet('${b.id}')">${t('pledit')}</button>
       <button class="btn sec" onclick="plApptSheet('${b.id}','no_show')">${t('plnoshow')}</button>
@@ -1460,7 +1532,23 @@ async function plEditSheet(id){
   plSvcDraw(false);   // длительность и цена остаются как в записи, пока не меняют набор услуг
   const dEl=document.getElementById('eb-date'); if(dEl) dEl.style.cssText='width:100%;border:var(--border);border-radius:10px;background:#fff;padding:12px 13px;font-family:var(--fs);font-size:16px;color:var(--chocolate);outline:none';
 }
-async function plSaveEdit(id){
+/* запись на выходной или вне рабочих часов мастеру разрешена, но форма сначала спрашивает — внутри шторки, на месте кнопок */
+async function plOffKind(date,st,dur){   // 'off' — выходной, 'hours' — вне рабочих часов, '' — обычное рабочее время
+  const r=PL.sched.find(x=>x.weekday===plD(date).getDay());
+  if(!r) return 'off';
+  const {data}=await db.from('blocked_slots').select('id').eq('master_id',ME.id).eq('date',date).eq('kind','dayoff');
+  if((data||[]).length) return 'off';
+  return (st<toMin(r.start_time)||st+dur>toMin(r.end_time)) ? 'hours' : '';
+}
+function plAskSave(pfx,kind,fn){
+  const box=document.getElementById(pfx+'-go').closest('.pl-actions'); box.classList.add('hidden');
+  const old=document.getElementById('pl-askbox'); if(old) old.remove();
+  const a=document.createElement('div'); a.className='pl-actions'; a.id='pl-askbox'; a.style.marginTop='14px';
+  a.innerHTML=`<p class="pl-ask">${t('plask_'+kind)}</p><button class="btn" onclick="this.disabled=true;${fn}">${t('plasksave')}</button><button class="btn sec" onclick="plAskBack()">${t('plback')}</button>`;
+  box.after(a); a.scrollIntoView({behavior:'smooth',block:'end'});
+}
+function plAskBack(){ const a=document.getElementById('pl-askbox'); if(!a) return; a.previousElementSibling.classList.remove('hidden'); a.remove(); }
+async function plSaveEdit(id,force){
   const b=PL.bks.find(x=>x.id===id); if(!b) return;
   const name=document.getElementById('eb-name').value.trim();
   const phone=document.getElementById('eb-phone').value.trim();
@@ -1476,6 +1564,8 @@ async function plSaveEdit(id){
   const others=(same||[]).filter(x=>x.id!==id);
   if(others.some(x=>toMin(x.start_time)===st)){ toast(t('plsameslot')); return; }
   const over=others.some(x=>{ const a=toMin(x.start_time), e=a+bkDur(x); return st<e && st+dur>a; });
+  if(!force && (date!==b.date || st!==toMin(b.start_time) || dur!==bkDur(b))){   // спрашиваем, только если меняли день, время или длительность
+    const k=await plOffKind(date,st,dur); if(k){ plAskSave('eb',k,`plSaveEdit('${id}',true)`); return; } }
   const row={ date, start_time:time.slice(0,5), duration_min:dur, price_cents:price };
   if(!b.client_id){ row.client_name=name; row.client_phone=phone||null; }
   const btn=document.getElementById('eb-go'); btn.disabled=true;
@@ -1594,7 +1684,7 @@ async function plNewSheet(){
   const dEl=document.getElementById('nb-date'); if(dEl) dEl.style.cssText='width:100%;border:var(--border);border-radius:10px;background:#fff;padding:12px 13px;font-family:var(--fs);font-size:16px;color:var(--chocolate);outline:none';
   setTimeout(()=>{ const n=document.getElementById('nb-name'); if(n) n.focus(); },300);
 }
-async function plSaveManual(){
+async function plSaveManual(force){
   const name=document.getElementById('nb-name').value.trim();
   const phone=document.getElementById('nb-phone').value.trim();
   const date=document.getElementById('nb-date').value, time=document.getElementById('nb-time').value;
@@ -1608,6 +1698,7 @@ async function plSaveManual(){
   const {data:same}=await db.from('bookings').select('start_time, duration_min, services(duration_min)').eq('master_id',ME.id).eq('date',date).neq('status','cancelled_client').neq('status','cancelled_master');
   if((same||[]).some(b=>toMin(b.start_time)===st)){ toast(t('plsameslot')); return; }
   const over=(same||[]).some(b=>{ const a=toMin(b.start_time), e=a+bkDur(b); return st<e && st+dur>a; });
+  if(!force){ const k=await plOffKind(date,st,dur); if(k){ plAskSave('nb',k,'plSaveManual(true)'); return; } }
   const btn=document.getElementById('nb-go'); btn.disabled=true;
   const {error}=await bkSave(null,{ master_id:ME.id, client_name:name, client_phone:phone||null,
     date, start_time:time.slice(0,5), duration_min:dur, price_cents:price, status:'confirmed' }, plSvcItems(price));
@@ -1855,7 +1946,7 @@ function showConfirm(){
 async function confirmBooking(){
   const hh=String(Math.floor(B.slot/60)).padStart(2,'0'), mm=String(B.slot%60).padStart(2,'0');
   if(B.master.id===ME.id){ toast(t('noselfbook')); return; }   // нельзя записаться к самой себе
-  if(!B.sel.length){ toast(t('plfillsvc')); return; }
+  if(!B.sel.length){ toast(t('bfillsvc')); return; }
   const {error}=await bkSave(null,{ master_id:B.master.id, client_id:ME.id, date:B.date, start_time:hh+':'+mm,
     duration_min:bSelDur(), price_cents:B.sel.reduce((s,x)=>s+x.price_cents,0) },
     B.sel.map(x=>({service_id:x.id,name:x.name,qty:1,duration_min:x.duration_min,price_cents:x.price_cents})));
