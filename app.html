@@ -1540,14 +1540,17 @@ async function plOffKind(date,st,dur){   // 'off' — выходной, 'hours' 
   if((data||[]).length) return 'off';
   return (st<toMin(r.start_time)||st+dur>toMin(r.end_time)) ? 'hours' : '';
 }
-function plAskSave(pfx,kind,fn){
-  const box=document.getElementById(pfx+'-go').closest('.pl-actions'); box.classList.add('hidden');
-  const old=document.getElementById('pl-askbox'); if(old) old.remove();
-  const a=document.createElement('div'); a.className='pl-actions'; a.id='pl-askbox'; a.style.marginTop='14px';
-  a.innerHTML=`<p class="pl-ask">${t('plask_'+kind)}</p><button class="btn" onclick="this.disabled=true;${fn}">${t('plasksave')}</button><button class="btn sec" onclick="plAskBack()">${t('plback')}</button>`;
-  box.after(a); a.scrollIntoView({behavior:'smooth',block:'end'});
+function plAskSave(pfx,kind,fn){   // форма прячется, в шторке остаётся только вопрос — короткий экран, который видно целиком
+  const sh=document.getElementById('pl-sheet'); const old=document.getElementById('pl-askbox'); if(old) old.remove();
+  [...sh.children].forEach(c=>{ if(!c.classList.contains('pl-grip')&&!c.classList.contains('hidden')){ c.classList.add('hidden'); c.dataset.ask='1'; } });
+  const v=k=>(document.getElementById(pfx+'-'+k)||{}).value||'', dt=plD(v('date'));
+  const a=document.createElement('div'); a.id='pl-askbox';
+  a.innerHTML=`<h2>${t('plask_'+kind)}</h2><p class="sub">${esc(v('name'))} · ${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]} · ${fmtMin(toMin(v('time').slice(0,5)))}</p>
+    <div class="pl-actions"><button class="btn full" onclick="this.disabled=true;${fn}">${t('plasksave')}</button><button class="btn sec full" onclick="plAskBack()">${t('plback')}</button></div>`;
+  sh.appendChild(a); sh.scrollTop=0;
 }
-function plAskBack(){ const a=document.getElementById('pl-askbox'); if(!a) return; a.previousElementSibling.classList.remove('hidden'); a.remove(); }
+function plAskBack(){ const a=document.getElementById('pl-askbox'); if(!a) return; a.remove();
+  document.querySelectorAll('#pl-sheet [data-ask]').forEach(c=>{ c.classList.remove('hidden'); delete c.dataset.ask; }); }
 async function plSaveEdit(id,force){
   const b=PL.bks.find(x=>x.id===id); if(!b) return;
   const name=document.getElementById('eb-name').value.trim();
