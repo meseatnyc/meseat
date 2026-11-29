@@ -808,6 +808,7 @@ const D = {
  nomastersyet:{en:'No verified masters yet — we are in closed beta. Soon!',ru:'Проверенных мастеров пока нет — платформа в закрытой бете. Скоро!',es:'Aún no hay manicuristas verificadas — estamos en beta cerrada. ¡Pronto!'},
  noschedyet:{en:'Master has not opened a schedule yet.',ru:'Мастер ещё не открыл график.',es:'La manicurista aún no ha abierto su horario.'},
  noslots:{en:'No open slots this day.',ru:'На этот день окон нет.',es:'No hay horarios libres este día.'},
+ slottaken:{en:'This time was just taken. Please choose another.',ru:'Это время только что заняли. Выберите другое.',es:'Ese horario acaba de ocuparse. Elige otro.'},
  modeclient:{en:'Book for myself',ru:'Записаться самой',es:'Reservar para mí'},
  modemaster:{en:'← My studio',ru:'← Моя студия',es:'← Mi estudio'},
  noselfbook:{en:'You cannot book yourself.',ru:'Нельзя записаться к самой себе.',es:'No puedes reservarte a ti misma.'},
@@ -1883,30 +1884,39 @@ function pickService(s, el){   // тап отмечает или снимает 
   document.getElementById('b-slots-wrap').classList.add('hidden');
   document.getElementById('b-confirm').classList.add('hidden');
 }
+/* «сегодня» и «сейчас» для записи клиента — по времени Нью-Йорка, где работает мастер, а не по часам телефона и не по UTC */
+function nyNow(){
+  const p={}; new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+    .formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+  return { iso:p.year+'-'+p.month+'-'+p.day, min:(+p.hour%24)*60+(+p.minute) };
+}
 function buildDays(){
   const strip=document.getElementById('b-days'); strip.innerHTML='';
   const workDays=new Set(B.schedule.map(r=>r.weekday));
-  const today=new Date();
+  const today=plD(nyNow().iso);
   for(let i=0;i<14;i++){
     const dt=new Date(today); dt.setDate(today.getDate()+i);
     const wd=dt.getDay();
     if(!workDays.has(wd)) continue;
-    const iso=dt.toISOString().slice(0,10);
+    const di=iso(dt);   // дата кнопки = тот же день, что на ней написан
     const b=document.createElement('button'); b.className='day-btn';
     b.innerHTML=`<div class="dw">${DAYS[L][wd]}</div><div class="dn">${dt.getDate()}</div>`;
-    b.onclick=()=>pickDay(iso, wd, b);
+    b.onclick=()=>pickDay(di, wd, b);
     strip.appendChild(b);
   }
   if(!strip.children.length) strip.innerHTML='<span class="note">'+t('noschedyet')+'</span>';
 }
 async function pickDay(iso, wd, btn){
   B.date=iso; B.slot=null;
+  const om=document.getElementById('b-slotmsg'); if(om) om.remove();
   document.querySelectorAll('.day-btn').forEach(x=>x.classList.remove('sel'));
   btn.classList.add('sel');
   const wrap=document.getElementById('b-slots-wrap'); wrap.classList.remove('hidden');
   const grid=document.getElementById('b-slots'); grid.innerHTML='<span class="spin"></span>';
-  const {data:booked}=await db.from('bookings').select('*, services(duration_min)')
-    .eq('master_id',B.master.id).eq('date',iso).neq('status','cancelled_client').neq('status','cancelled_master');
+  // занятое время мастера — от всех клиентов: база отдаёт только начало и длительность, без имён и услуг
+  let {data:booked,error:busyErr}=await db.rpc('busy_slots',{p_master:B.master.id,p_date:iso});
+  if(busyErr) ({data:booked}=await db.from('bookings').select('*, services(duration_min)')
+    .eq('master_id',B.master.id).eq('date',iso).neq('status','cancelled_client').neq('status','cancelled_master'));
   const busy=(booked||[]).map(b=>{ const st=toMin(b.start_time); return [st, st+(bkDur(b))]; });
   // закрытые мастером часы и выходные (blocked_slots) — тоже занято; если таблицы нет, просто пропускаем
   const {data:blk}=await db.from('blocked_slots').select('*').eq('master_id',B.master.id).eq('date',iso);
@@ -1918,9 +1928,8 @@ async function pickDay(iso, wd, btn){
   windows.forEach(w=>{
     for(let m=toMin(w.start_time); m+dur<=toMin(w.end_time); m+=30){
       const overlaps=busy.some(([s,e])=> m < e && m+dur > s);
-      const now=new Date();
-      const isToday = iso===now.toISOString().slice(0,10);
-      const past = isToday && m <= now.getHours()*60+now.getMinutes();
+      const now=nyNow();
+      const past = iso===now.iso && m <= now.min;
       if(!overlaps && !past) slots.push(m);
     }
   });
@@ -1953,7 +1962,13 @@ async function confirmBooking(){
   const {error}=await bkSave(null,{ master_id:B.master.id, client_id:ME.id, date:B.date, start_time:hh+':'+mm,
     duration_min:bSelDur(), price_cents:B.sel.reduce((s,x)=>s+x.price_cents,0) },
     B.sel.map(x=>({service_id:x.id,name:x.name,qty:1,duration_min:x.duration_min,price_cents:x.price_cents})));
-  if(error){ toast(bkErr(error)); return; }
+  if(error){
+    if(/slot_taken|duplicate key|bookings_active_slot/i.test(error.message||'')){   // пока клиент выбирал, время занял другой — показываем свежие окна
+      toast(t('slottaken')); B.slot=null; document.getElementById('b-confirm').classList.add('hidden');
+      const sb=document.querySelector('#b-days .day-btn.sel'); if(sb) sb.click();
+      const n=document.createElement('p'); n.id='b-slotmsg'; n.className='note'; n.style.cssText='color:var(--brick);font-weight:600;margin:0 0 10px'; n.textContent=t('slottaken');   // остаётся над окнами, пока клиент не выберет другой день
+      document.getElementById('b-slots').before(n); n.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    toast(bkErr(error)); return; }
   toast('🕊 '+t('booked')+' '+B.date+' · '+fmtMin(B.slot));
   await loadClientHome(); showView('client');
 }
