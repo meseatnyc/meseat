@@ -251,6 +251,15 @@
   .pst .n small{ display:block; font-size:12.5px; font-weight:400; color:var(--ink2); margin-top:2px; }
   .pst b{ font-size:20px; font-weight:400; line-height:1; }
   .pl-mcell.off .pl-daybar{ background:transparent; }
+  .svc.wait{ opacity:.45; }
+  .svc.tap{ cursor:pointer; }
+  .svc-hint{ font-size:13px; line-height:1.45; color:var(--ink2); margin:2px 0 4px; transition:color .2s; }
+  .svc-hint.flash{ color:var(--brick); font-weight:600; }
+  .optrow{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 6px; }
+  .pl-gridprev{ font-size:13.5px; line-height:1.5; font-weight:600; color:var(--bronze); margin:0 0 4px; }
+  .pl-gridprev:empty{ display:none; }
+  .opt-need{ color:var(--brick); font-weight:600; font-size:13.5px; margin:6px 0 0; }
+  .pl-svh{ padding:8px 12px 4px; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); border-top:1px solid rgba(43,31,22,.08); background:rgba(228,221,204,.35); }
   .svc-hd{ font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); margin:18px 0 2px; }
   .svc-warn{ padding:10px 0 12px; border-bottom:1px solid rgba(43,31,22,.08); font-size:13.5px; line-height:1.45; color:var(--brick); }
   .svc-warn div{ display:flex; gap:8px; margin-top:8px; }
@@ -472,7 +481,7 @@
         <input type="text" id="ns-name" data-ph="phsvc" placeholder="Gel Manicure">
         <label data-i="duration">Duration (min)</label>
         <div class="row2">
-          <input type="number" id="ns-dur" value="60" min="5" step="5" data-ph="phfrom" placeholder="from">
+          <input type="number" id="ns-dur" value="60" min="0" step="5" data-ph="phfrom" placeholder="from">
           <input type="number" id="ns-dur-to" min="5" step="5" data-ph="phto" placeholder="to — optional">
         </div>
         <label data-i="price">Price ($)</label>
@@ -481,6 +490,8 @@
           <input type="number" id="ns-price-to" min="0" data-ph="phto" placeholder="to — optional">
         </div>
         <p class="note" data-i="rangenote">Leave "to" empty for a fixed price. Fill it for an "from–to" range — there is no upper cap, you decide it.</p>
+        <div class="optrow"><button type="button" class="chip sm" id="ns-addon" onclick="this.classList.toggle('active')" data-i="svcaddon">This is an add-on to a main service</button></div>
+        <p class="note" style="margin-top:0" data-i="svcaddonhint">Clients choose an add-on together with a main service. Time can be 0 if you do it within the same window.</p>
         <button class="btn sec" onclick="addService()" data-i="addbtn">+ Add service</button>
       </div>
     </div>
@@ -738,10 +749,6 @@ const D = {
  plyes_cancel:{en:'Yes, cancel',ru:'Да, отменить',es:'Sí, cancelar'},
  plno:{en:'No',ru:'Нет',es:'No'},
  plclientacct:{en:'Name and phone come from the client\'s MeSeat account.',ru:'Имя и телефон берутся из аккаунта клиента в MeSeat.',es:'El nombre y el teléfono vienen de la cuenta MeSeat de la clienta.'},
- svcinuse:{en:'This service has bookings. Change the service in those bookings first — or hide it.',ru:'На эту услугу есть записи. Сначала поменяй в них услугу — или скрой её.',es:'Este servicio tiene citas. Cambia primero el servicio en esas citas — u ocúltalo.'},
- svchide:{en:'Hide service',ru:'Скрыть услугу',es:'Ocultar servicio'},
- svcshow:{en:'Show again',ru:'Вернуть',es:'Mostrar'},
- svchiddenhd:{en:'Hidden services',ru:'Скрытые услуги',es:'Servicios ocultos'},
  psthd:{en:'Ready-made names',ru:'Готовые названия',es:'Nombres listos'},
  psthint:{en:'Tap a name to add it — you set the time and price yourself.',ru:'Нажми на название, чтобы добавить его. Время и цену ставишь ты.',es:'Toca un nombre para agregarlo — el tiempo y el precio los pones tú.'},
  pstmain:{en:'Main services',ru:'Основные',es:'Principales'},
@@ -749,8 +756,6 @@ const D = {
  plask_off:{en:'This is your day off. Save anyway?',ru:'Это твой выходной. Всё равно сохранить?',es:'Es tu día libre. ¿Guardar de todos modos?'},
  plask_hours:{en:'This is outside your working hours. Save anyway?',ru:'Это вне твоих рабочих часов. Всё равно сохранить?',es:'Está fuera de tu horario de trabajo. ¿Guardar de todos modos?'},
  plasksave:{en:'Save',ru:'Сохранить',es:'Guardar'},
- svchidok:{en:'Service hidden — clients no longer see it.',ru:'Услуга скрыта — клиенты её больше не видят.',es:'Servicio oculto — las clientas ya no lo ven.'},
- svcshown:{en:'Service is visible again.',ru:'Услуга снова видна.',es:'El servicio vuelve a verse.'},
  plneedcols:{en:'Run manual_bookings.sql in Supabase first.',ru:'Сначала выполни manual_bookings.sql в Supabase.',es:'Ejecuta primero manual_bookings.sql en Supabase.'},
  /* revenue */
  trevenue:{en:'My Revenue',ru:'Доход',es:'Mis ingresos'},
@@ -814,7 +819,26 @@ const D = {
  noselfbook:{en:'You cannot book yourself.',ru:'Нельзя записаться к самой себе.',es:'No puedes reservarte a ti misma.'},
  upto10:{en:'Up to 10 photos at once',ru:'До 10 фото за раз',es:'Hasta 10 fotos a la vez'},
  uploading:{en:'Uploading',ru:'Загружаю',es:'Subiendo'},
- toomany:{en:'Maximum 10 photos at once.',ru:'Максимум 10 фото за раз.',es:'Máximo 10 fotos a la vez.'}
+ toomany:{en:'Maximum 10 photos at once.',ru:'Максимум 10 фото за раз.',es:'Máximo 10 fotos a la vez.'},
+ plwin:{en:'Time per client',ru:'Время на одного клиента',es:'Tiempo por clienta'},
+ hshort:{en:'h',ru:'ч',es:'h'},
+ svcedit:{en:'Edit service',ru:'Изменить услугу',es:'Editar servicio'},
+ svcedithint:{en:'Changes apply to new bookings only. Bookings already made keep their name, time and price.',ru:'Изменения действуют только для новых записей. Уже сделанные записи остаются с прежними названием, временем и ценой.',es:'Los cambios valen solo para citas nuevas. Las citas ya hechas conservan su nombre, tiempo y precio.'},
+ svcdelq:{en:'Delete “{n}”? Bookings with this service do not change: its name, time and price stay in them.',ru:'Удалить «{n}»? Записи с этой услугой не изменятся: название, время и цена в них останутся.',es:'¿Eliminar «{n}»? Las citas con este servicio no cambian: su nombre, tiempo y precio se quedan en ellas.'},
+ svcdelyes:{en:'Delete',ru:'Удалить',es:'Eliminar'},
+ svcgone:{en:'no longer in your list',ru:'уже нет в списке услуг',es:'ya no está en tu lista'}, plwinother:{en:'Other',ru:'Другое',es:'Otro'},
+ pldurhint:{en:'Need a different time? Type your own number. Services and price stay the same.',ru:'Нужно другое время? Впиши свою цифру. Услуги и цена не изменятся.',es:'¿Necesitas otro tiempo? Escribe tu número. Los servicios y el precio no cambian.'},
+ pldurmore:{en:'If you then tick or untick a service, the time is counted again — type your number once more.',ru:'Если потом отметишь или снимешь услугу, время посчитается заново — впиши свою цифру ещё раз.',es:'Si después marcas o quitas un servicio, el tiempo se calcula de nuevo — escribe tu número otra vez.'},
+ plwinhint:{en:'MeSeat builds your grid from this time: clients see start times only on it, from the start of your working day. Your own manual bookings are not limited by the grid.',ru:'По этому времени MeSeat сам строит сетку: клиенты видят начала только по ней, от начала твоего рабочего дня. Твои ручные записи сеткой не ограничены.',es:'MeSeat arma tu cuadrícula con este tiempo: las clientas ven inicios solo en ella, desde el comienzo de tu jornada. Tus citas manuales no dependen de la cuadrícula.'},
+ plwinper:{en:'Windows a day',ru:'Окон в день',es:'Turnos al día'},
+ plwinneed:{en:'Choose the time per client — without it clients cannot see your open windows.',ru:'Выбери время на одного клиента — без него клиенты не увидят свободные окна.',es:'Elige el tiempo por clienta — sin él las clientas no verán tus turnos libres.'},
+ plover:{en:'A booking runs into the next window. Keep it open for clients?',ru:'Запись заходит в следующее окно. Оставить его открытым для клиентов?',es:'Una cita entra en el turno siguiente. ¿Dejarlo abierto para las clientas?'},
+ ploverno:{en:'No, close it',ru:'Нет, закрыть',es:'No, cerrarlo'}, plover15:{en:'Yes, if no more than 15 min',ru:'Да, если не больше 15 минут',es:'Sí, si no pasa de 15 min'},
+ ploverhint:{en:'The client will see the window as free and can book it, and will just wait a little.',ru:'Клиент увидит окно свободным и сможет записаться, просто немного подождёт.',es:'La clienta verá el turno libre y podrá reservarlo, solo esperará un poco.'},
+ svcaddon:{en:'This is an add-on to a main service',ru:'Это дополнение к основной услуге',es:'Es un adicional a un servicio principal'},
+ svcaddonhint:{en:'Clients choose an add-on together with a main service. Time can be 0 if you do it within the same window.',ru:'Клиент выбирает дополнение вместе с основной услугой. Время можно поставить 0, если делаешь в то же окно.',es:'La clienta elige el adicional junto con un servicio principal. El tiempo puede ser 0 si lo haces dentro del mismo turno.'},
+ svc0:{en:'no extra time',ru:'без доп. времени',es:'sin tiempo extra'},
+ baddonhint:{en:'Add-ons are chosen together with a main service.',ru:'Дополнения выбираются вместе с основной услугой.',es:'Los adicionales se eligen junto con un servicio principal.'}
 };
 const MONTHS = { en:['January','February','March','April','May','June','July','August','September','October','November','December'],
                  ru:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
@@ -845,7 +869,9 @@ document.addEventListener('click', e=>{ if(!e.target.closest('.lang-dd')) docume
 function t(k){ return (D[k]&&D[k][L])||k; }
 function toast(msg){ const e=document.getElementById('toast'); e.textContent=msg; e.classList.add('show'); setTimeout(()=>e.classList.remove('show'), 2600); }
 function money(c){ return '$'+(c/100).toFixed(c%100?2:0); }
-function durText(s){ return (s.duration_to_min ? s.duration_min+'–'+s.duration_to_min : s.duration_min)+' '+t('minshort'); }
+function durText(s){ if(!s.duration_min && !s.duration_to_min) return t('svc0');   // дополнение «в то же окно»
+  return (s.duration_to_min ? s.duration_min+'–'+s.duration_to_min : s.duration_min)+' '+t('minshort'); }
+function svcSort(a){ return a.filter(s=>!s.is_addon).concat(a.filter(s=>s.is_addon)); }   // основные сверху, дополнения ниже
 function priceText(s){ return s.price_to_cents ? money(s.price_cents)+'–'+money(s.price_to_cents) : money(s.price_cents); }
 function esc(s){ return (s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 
@@ -1008,21 +1034,21 @@ async function saveMasterProfile(){
   toast(t('profilesaved'));
   await loadMasterDash();
 }
+let SVC_ALL=[];
 async function loadServices(){
   const box=document.getElementById('svc-list'); const sel=document.getElementById('pf-svc');
   const {data}=await db.from('services').select('*').eq('master_id',ME.id).order('created_at');
   box.innerHTML=''; sel.innerHTML='<option value="">—</option>';
-  const hid=(data||[]).filter(s=>s.active===false);   // скрытые — отдельным списком внизу
-  (data||[]).filter(s=>s.active!==false).concat(hid).forEach((s,i,all)=>{
-    const off=s.active===false;
-    if(off && all.indexOf(hid[0])===i){ const hd=document.createElement('div'); hd.className='svc-hd'; hd.textContent=t('svchiddenhd'); box.appendChild(hd); }
-    const d=document.createElement('div'); d.className='svc'+(off?' hid':''); d.id='svc-'+s.id;
+  const act=svcSort((data||[]).filter(s=>s.active!==false)), firstAdd=act.find(s=>s.is_addon);
+  SVC_ALL=act;
+  act.forEach(s=>{
+    if(s===firstAdd){ const hd=document.createElement('div'); hd.className='svc-hd'; hd.textContent=t('pstadd'); box.appendChild(hd); }
+    const d=document.createElement('div'); d.className='svc tap'; d.id='svc-'+s.id; d.onclick=()=>svcEditSheet(s.id);
     d.innerHTML=`<div class="n">${esc(s.name)}<small>${durText(s)}</small></div>
       <div style="display:flex;gap:8px;align-items:center"><span class="p">${priceText(s)}</span>
-      ${off?`<button class="btn sm sec" onclick="setSvcActive('${s.id}',true)">${t('svcshow')}</button>`:''}
-      <button class="btn sm danger" onclick="delService('${s.id}')">✕</button></div>`;
+      <button class="btn sm danger" onclick="event.stopPropagation();svcDelAsk('${s.id}')">✕</button></div>`;
     box.appendChild(d);
-    if(!off){ const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; sel.appendChild(o); }
+    const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; sel.appendChild(o);
   });
   if(!(data||[]).length) box.innerHTML='<span class="note">'+t('nosvcadd')+'</span>';
   svcPresets(data||[]);
@@ -1039,13 +1065,14 @@ const PRESETS=[
  ['m',"Men's pedicure (no polish)",'Мужской педикюр, без покрытия','Pedicura para hombre, sin esmalte'],
  ['m',"Men's pedicure (gel polish)",'Мужской педикюр, гель-лак','Pedicura para hombre, esmalte en gel'],
  ['m','Extensions','Наращивание','Extensiones'],
- ['a','Fill in','Коррекция','Relleno'],
+ ['m','Fill in','Коррекция','Relleno'],
  ['a','Gel polish removal','Снятие гель-лака','Retiro de esmalte en gel'],
  ['a','Nail repair','Ремонт ногтя','Reparación de uña'],
  ['a','French add-on','Френч','Francés'],
  ['a','Ombre add-on','Омбре','Ombré'],
  ['a',"Cat's eye",'Кошачий глаз','Ojo de gato'],
- ['a','Nail design add-on','Дизайн ногтей','Diseño de uñas']
+ ['a','Nail design add-on','Дизайн ногтей','Diseño de uñas'],
+ ['a','Chrome add-on','Хром','Cromo']
 ];
 function svcNorm(s){ return (s||'').toLowerCase().replace(/[\u2018\u2019`]/g,"'").replace(/\s+/g,' ').trim(); }
 function svcPresets(data){   // подсказка пропадает, когда у мастера уже есть услуга с таким названием (скрытая тоже считается)
@@ -1060,6 +1087,7 @@ function svcPresets(data){   // подсказка пропадает, когд�
 }
 function pickPreset(i){   // название уходит в обычную форму добавления; время и цена пустые — их вписывает мастер
   const nm=document.getElementById('ns-name'); nm.value=PRESETS[i][1];
+  document.getElementById('ns-addon').classList.toggle('active', PRESETS[i][0]==='a');   // из группы «Дополнения» отметка ставится сама
   ['ns-dur','ns-dur-to','ns-price','ns-price-to'].forEach(k=>document.getElementById(k).value='');
   nm.closest('.card').scrollIntoView({behavior:'smooth',block:'start'});
   setTimeout(()=>document.getElementById('ns-dur').focus({preventScroll:true}),350);
@@ -1068,7 +1096,8 @@ async function addService(){
   const name=document.getElementById('ns-name').value.trim();
   const dur=parseInt(document.getElementById('ns-dur').value,10);
   const price=Math.round(parseFloat(document.getElementById('ns-price').value)*100);
-  if(!name||!dur||isNaN(price)){ toast(t('fillsvc')); return; }
+  const addon=document.getElementById('ns-addon').classList.contains('active');
+  if(!name||isNaN(dur)||dur<0||(!addon&&dur<1)||isNaN(price)){ toast(t('fillsvc')); return; }   // 0 минут — только у дополнения
   // верхние границы — необязательны; пустое или «≤ от» = потолка нет
   const durToRaw=document.getElementById('ns-dur-to').value;
   const priceToRaw=document.getElementById('ns-price-to').value;
@@ -1076,33 +1105,67 @@ async function addService(){
   let priceTo = priceToRaw==='' ? null : Math.round(parseFloat(priceToRaw)*100);
   if(durTo!==null && (isNaN(durTo) || durTo<=dur)){ if(durToRaw!==''&&durTo<=dur){ toast(t('durtogt')); return; } durTo=null; }
   if(priceTo!==null && (isNaN(priceTo) || priceTo<=price)){ if(priceToRaw!==''&&priceTo<=price){ toast(t('pricetogt')); return; } priceTo=null; }
-  const {error}=await db.from('services').insert({master_id:ME.id,name,duration_min:dur,duration_to_min:durTo,price_cents:price,price_to_cents:priceTo});
+  const {error}=await db.from('services').insert({master_id:ME.id,name,duration_min:dur,duration_to_min:durTo,price_cents:price,price_to_cents:priceTo,is_addon:addon});
   if(error){ toast('⚠ '+error.message); return; }
   document.getElementById('ns-name').value='';
   document.getElementById('ns-dur').value='60'; document.getElementById('ns-price').value='85';
   document.getElementById('ns-dur-to').value=''; document.getElementById('ns-price-to').value='';
+  document.getElementById('ns-addon').classList.remove('active');
   document.getElementById('ns-name').focus();
   toast('✓'); loadServices();
 }
-async function delService(id){
-  const {error}=await db.from('services').delete().eq('id',id);
-  if(!error){ loadServices(); return; }
-  // на услугу ссылаются записи (FK) — база не даёт удалить; объясняем и предлагаем скрыть
-  if(error.code==='23503'||/foreign key/i.test(error.message||'')){
-    const row=document.getElementById('svc-'+id); if(!row) { toast(t('svcinuse')); return; }
-    const old=document.getElementById('svc-warn'); if(old) old.remove();
-    const w=document.createElement('div'); w.className='svc-warn'; w.id='svc-warn';
-    const isHid=row.classList.contains('hid');
-    w.innerHTML=`${t('svcinuse')}<div>${isHid?'':`<button class="btn sm" onclick="setSvcActive('${id}',false)">${t('svchide')}</button>`}<button class="btn sm sec" onclick="this.closest('.svc-warn').remove()">${t('plclose')}</button></div>`;
-    row.after(w); return;
-  }
-  toast('⚠ '+error.message);
+function svcDelAsk(id){   // вопрос прямо под строкой услуги, без окна браузера
+  const row=document.getElementById('svc-'+id), sv=SVC_ALL.find(x=>x.id===id); if(!row||!sv) return;
+  const old=document.getElementById('svc-warn'); if(old) old.remove();
+  const w=document.createElement('div'); w.className='svc-warn'; w.id='svc-warn';
+  w.innerHTML=`${esc(t('svcdelq').replace('{n}',sv.name))}<div><button class="btn sm danger" id="svc-delgo" onclick="delService('${id}')">${t('svcdelyes')}</button><button class="btn sm sec" onclick="this.closest('.svc-warn').remove()">${t('plback')}</button></div>`;
+  row.after(w); w.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-async function setSvcActive(id,on){
-  const {data,error}=await db.from('services').update({active:on}).eq('id',id).select('id');
+async function delService(id){   // записи не зависят от прайса: в каждой своя копия названия, времени и цены
+  const go=document.getElementById('svc-delgo'); if(go) go.disabled=true;
+  const {error}=await db.from('services').delete().eq('id',id);
+  if(error){ if(go) go.disabled=false; toast('⚠ '+error.message); return; }
+  plHide(); loadServices();
+}
+/* тап по услуге: название, время, цена, отметка «дополнение» */
+function svcEditSheet(id){
+  const sv=SVC_ALL.find(x=>x.id===id); if(!sv) return;
+  plShow(`<h2>${t('svcedit')}</h2>
+    <label>${t('svcname')}</label><input type="text" id="es-name" autocomplete="off" value="${esc(sv.name)}">
+    <label>${t('duration')}</label>
+    <div class="row2">
+      <input type="number" id="es-dur" min="0" step="5" placeholder="${t('phfrom')}" value="${sv.duration_min}">
+      <input type="number" id="es-dur-to" min="5" step="5" placeholder="${t('phto')}" value="${sv.duration_to_min||''}">
+    </div>
+    <label>${t('price')}</label>
+    <div class="row2">
+      <input type="number" id="es-price" min="0" placeholder="${t('phfrom')}" value="${sv.price_cents/100}">
+      <input type="number" id="es-price-to" min="0" placeholder="${t('phto')}" value="${sv.price_to_cents?sv.price_to_cents/100:''}">
+    </div>
+    <div class="optrow"><button type="button" class="chip sm ${sv.is_addon?'active':''}" id="es-addon" onclick="this.classList.toggle('active')">${t('svcaddon')}</button></div>
+    <p class="note" style="margin-top:0">${t('svcedithint')}</p>
+    <div class="pl-actions" style="margin-top:14px">
+      <button class="btn full" id="es-go" onclick="svcEditSave('${id}')">${t('plsavechg')}</button>
+      <button class="btn sec full" onclick="plHide()">${t('plback')}</button>
+    </div>`);
+}
+async function svcEditSave(id){
+  const name=document.getElementById('es-name').value.trim();
+  const dur=parseInt(document.getElementById('es-dur').value,10);
+  const durTo=parseInt(document.getElementById('es-dur-to').value,10)||null;
+  const price=Math.round(parseFloat(document.getElementById('es-price').value)*100);
+  const pTo=parseFloat(document.getElementById('es-price-to').value);
+  const priceTo=isNaN(pTo)?null:Math.round(pTo*100);
+  const addon=document.getElementById('es-addon').classList.contains('active');
+  if(!name||isNaN(dur)||dur<0||(!addon&&dur<1)||isNaN(price)||price<0){ toast(t('fillsvc')); return; }
+  if(durTo&&durTo<=dur){ toast(t('durtogt')); return; }
+  if(priceTo!==null&&priceTo<=price){ toast(t('pricetogt')); return; }
+  const btn=document.getElementById('es-go'); btn.disabled=true;
+  const {data,error}=await db.from('services').update({name,duration_min:dur,duration_to_min:durTo,price_cents:price,price_to_cents:priceTo,is_addon:addon}).eq('id',id).select('id');
+  btn.disabled=false;
   if(error){ toast('⚠ '+error.message); return; }
   if(!(data||[]).length){ toast(t('plnosave')); return; }
-  toast(t(on?'svcshown':'svchidok')); loadServices();
+  plHide(); toast('✓'); loadServices();
 }
 
 async function plHoursSheet(){
@@ -1116,13 +1179,45 @@ async function plHoursSheet(){
       <span style="color:var(--muted)">—</span>
       <input type="time" data-de="${d}" value="${r?r.end_time.slice(0,5):'19:00'}" style="flex:1"></div>`;
   }
-  plShow(`<div class="hqw"><h2>${t('plhours')}${plQ()}</h2><p class="hqt">${t('hq_hours')}</p></div>${rows}
+  const sm=MYMASTER&&MYMASTER.slot_min, ov=(MYMASTER&&MYMASTER.addon_overlap_min)||0;
+  const smOther=!!sm&&!PL_WINS.includes(sm);   // своё время не из пяти кнопок — открыто «Другое"
+  const pick=(grp,v,on,lbl)=>`<button type="button" class="chip sm ${grp} ${on?'active':''}" data-v="${v}" onclick="plOpt(this,'${grp}')">${lbl}</button>`;
+  plShow(`<div class="hqw"><h2>${t('plhours')}${plQ()}</h2><p class="hqt">${t('hq_hours')}</p></div>
+    <label>${t('plwin')}</label>
+    <div class="optrow" id="pl-winrow">${PL_WINS.map(v=>pick('pl-win',v,sm===v,plWinLbl(v))).join('')}${pick('pl-win','other',smOther,t('plwinother'))}</div>
+    <select id="pl-winother" class="${smOther?'':'hidden'}" onchange="plGridPrev()" style="margin:0 0 8px">${Array.from({length:11},(_,i)=>30+i*15).map(v=>`<option value="${v}" ${(smOther?sm:45)===v?'selected':''}>${plWinLbl(v)}</option>`).join('')}</select>
+    <p class="note" style="margin-top:0">${t('plwinhint')}</p>
+    <p class="pl-gridprev" id="pl-gridprev"></p>
+    <p class="opt-need hidden" id="pl-winneed">${t('plwinneed')}</p>
+    <label style="margin-top:16px">${t('plover')}</label>
+    <div class="optrow">${pick('pl-ov',0,ov!==15,t('ploverno'))}${pick('pl-ov',15,ov===15,t('plover15'))}</div>
+    <p class="note" style="margin:0 0 10px">${t('ploverhint')}</p>${rows}
     <button class="btn" id="btn-savesched" onclick="saveSchedule()">${t('saveschedule')}</button>
     <button class="btn sec" onclick="plHide()">${t('plclose')}</button>`);
+  document.querySelectorAll('#pl-sheet input[type=time]').forEach(i=>i.addEventListener('input',plGridPrev));
+  document.querySelectorAll('.sched-on').forEach(b=>b.addEventListener('click',plGridPrev)); plGridPrev();
 }
+function plGridPrev(){   // живой пример сетки: первый рабочий день из формы и выбранное время на клиента
+  const el=document.getElementById('pl-gridprev'); if(!el) return;
+  const step=plWinVal(), d=document.querySelector('.sched-on.active');
+  if(!step||!d){ el.textContent=''; return; }
+  const st=document.querySelector(`[data-ds="${d.dataset.d}"]`).value, en=document.querySelector(`[data-de="${d.dataset.d}"]`).value;
+  if(!st||!en||st>=en){ el.textContent=''; return; }
+  const a=[]; for(let m=toMin(st); m+step<=toMin(en); m+=step) a.push(fmtMin(m));
+  el.textContent=DAYS[L][d.dataset.d]+': '+a.join(' · ')+' — '+t('plwinper').toLowerCase()+': '+a.length;
+}
+const PL_WINS=[60,75,90,105,120];
+function plWinLbl(v){ return v<60 ? v+' '+t('minshort') : Math.floor(v/60)+' '+t('hshort')+(v%60?' '+v%60:''); }
+function plWinVal(){ const w=document.querySelector('.pl-win.active'); if(!w) return null; return w.dataset.v==='other' ? parseInt(document.getElementById('pl-winother').value,10) : parseInt(w.dataset.v,10); }
+function plOpt(b,grp){ document.querySelectorAll('.'+grp).forEach(x=>x.classList.toggle('active',x===b));
+  if(grp==='pl-win'){ document.getElementById('pl-winneed').classList.add('hidden'); document.getElementById('pl-winother').classList.toggle('hidden', b.dataset.v!=='other'); plGridPrev(); } }
 let savingSched=false, savedSchedTimer=null;
 async function saveSchedule(){
   if(savingSched) return;                       // защита от двойного клика
+  if(!MYMASTER){ toast(t('fillprofile')); return; }
+  const slotMin=plWinVal();   // времени на клиента по умолчанию нет — мастер выбирает сама; без него часы не сохраняются
+  if(!slotMin){ const n=document.getElementById('pl-winneed'); n.classList.remove('hidden'); n.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  const ovBtn=document.querySelector('.pl-ov.active'), ovMin=ovBtn?parseInt(ovBtn.dataset.v,10):0;
   savingSched=true;
   if(savedSchedTimer){ clearTimeout(savedSchedTimer); savedSchedTimer=null; }
   const btn=document.getElementById('btn-savesched');
@@ -1136,6 +1231,9 @@ async function saveSchedule(){
       const en=document.querySelector(`[data-de="${d}"]`).value;
       if(st && en && st<en) rows.push({ master_id:ME.id, weekday:parseInt(d,10), start_time:st, end_time:en });
     });
+    const {data:mu,error:mErr}=await db.from('masters').update({slot_min:slotMin,addon_overlap_min:ovMin}).eq('id',ME.id).select('*');
+    if(mErr){ toast('⚠ '+mErr.message); return; }
+    if(mu&&mu[0]) MYMASTER=mu[0];
     const {error:delErr}=await db.from('schedule').delete().eq('master_id',ME.id);
     if(delErr){ toast('⚠ '+delErr.message); return; }
     if(rows.length){
@@ -1509,9 +1607,14 @@ async function plEditSheet(id){
   const b=PL.bks.find(x=>x.id===id); if(!b) return;
   const {data}=await db.from('services').select('*').eq('master_id',ME.id).order('created_at');
   const its=bkItems(b), inBk=new Set(its.map(x=>x.service_id));
-  PL_SVCS=(data||[]).filter(x=>x.active!==false||inBk.has(x.id));   // скрытая услуга остаётся в списке, если она есть в записи
+  PL_SVCS=(data||[]).filter(x=>x.active!==false||inBk.has(x.id)).map(x=>Object.assign({},x));
   PL_PFX='eb'; PL_PICK=new Map();
-  its.forEach(x=>{ if(PL_SVCS.some(v=>v.id===x.service_id)) PL_PICK.set(x.service_id,x.qty||1); });
+  its.forEach((x,i)=>{ const q=x.qty||1; let v=x.service_id?PL_SVCS.find(z=>z.id===x.service_id&&!PL_PICK.has(z.id)):null;
+    if(!v){ v={id:'gone'+i,_gone:true,name:x.name||'—',duration_min:0,price_cents:0,is_addon:false}; PL_SVCS.push(v); }   // услуги уже нет в прайсе — в записи она остаётся
+    if(x.name) v.name=x.name;
+    v._pos=i; v._lq=q; v._lp=x.price_cents||0; v._ld=x.duration_min!=null?x.duration_min:v.duration_min*q;   // строка записи как есть
+    v.duration_min=Math.round(v._ld/q); v.price_cents=Math.round(v._lp/q); v.duration_to_min=null; v.price_to_cents=null;
+    PL_PICK.set(v.id,q); });
   const lock=b.client_id?' disabled':'';
   plShow(`<h2>${t('pledittitle')}</h2>
     <label>${t('plcname')}</label><input type="text" id="eb-name" autocomplete="off" value="${esc(plName(b))}"${lock}>
@@ -1526,6 +1629,7 @@ async function plEditSheet(id){
       <div><label>${t('duration')}</label><input type="number" id="eb-dur" step="5" min="5" value="${bkDur(b)}"></div>
       <div><label>${t('price')}</label><input type="number" id="eb-price" min="0" value="${(b.price_cents||0)/100}"></div>
     </div>
+    <div class="hqw"><p class="note" style="margin-top:8px">${t('pldurhint')}${plQ()}</p><p class="hqt">${t('pldurmore')}</p></div>
     <div class="pl-actions" style="margin-top:14px">
       <button class="btn full" id="eb-go" onclick="plSaveEdit('${b.id}')">${t('plsavechg')}</button>
       <button class="btn sec full" onclick="plApptSheet('${b.id}')">${t('plback')}</button>
@@ -1614,7 +1718,9 @@ async function plToggleDayOff(di,isOff){
 
 /* ── РУЧНАЯ ЗАПИСЬ (клиент без аккаунта MeSeat) ── */
 let PL_SVCS=[], PL_PICK=new Map(), PL_PFX='nb';   // услуги мастера · отмеченные (id → количество) · форма: nb = новая запись, eb = изменение
-function plSvcSum(){ let d=0,p=0; PL_SVCS.forEach(x=>{ const q=PL_PICK.get(x.id)||0; d+=q*x.duration_min; p+=q*x.price_cents; }); return [d,p]; }
+function plSvcD(x,q){ return x._lq===q ? x._ld : q*x.duration_min; }   // количество не меняли — время и цена строки как в записи
+function plSvcP(x,q){ return x._lq===q ? x._lp : q*x.price_cents; }
+function plSvcSum(){ let d=0,p=0; PL_SVCS.forEach(x=>{ const q=PL_PICK.get(x.id)||0; if(q){ d+=plSvcD(x,q); p+=plSvcP(x,q); } }); return [d,p]; }
 function plSvcBlock(){
   return `<label>${t('plsvcs')}</label><div class="pl-svl" id="pl-svl"></div>
     <div class="pl-svtot"><span id="pl-svsum"></span><a onclick="plSvcNewTog()">${t('plnewsvc')}</a></div>
@@ -1630,8 +1736,9 @@ function plSvcBlock(){
 function plSvcDraw(recalc){   // recalc: набор услуг изменился — длительность и цена подставляются суммой; обе можно поправить вручную
   const box=document.getElementById('pl-svl'); if(!box) return;
   const sc=box.scrollTop;
-  box.innerHTML=PL_SVCS.map(x=>{ const q=PL_PICK.get(x.id)||0;
-    return `<div class="pl-svr${q?' on':''}${x.active===false?' hid':''}" onclick="plSvcTog('${x.id}')"><span class="ck">✓</span><div class="nm">${esc(x.name)}<small>${durText(x)} · ${priceText(x)}</small></div><div class="pl-qty" onclick="event.stopPropagation()"><button type="button" onclick="plSvcQty('${x.id}',-1)">−</button><span>${q||1}</span><button type="button" onclick="plSvcQty('${x.id}',1)">+</button></div></div>`;
+  const srt=svcSort(PL_SVCS), fa=srt.find(x=>x.is_addon);
+  box.innerHTML=srt.map(x=>{ const q=PL_PICK.get(x.id)||0;
+    return (x===fa?`<div class="pl-svh">${t('pstadd')}</div>`:'')+`<div class="pl-svr${q?' on':''}${x.active===false?' hid':''}" onclick="plSvcTog('${x.id}')"><span class="ck">✓</span><div class="nm">${esc(x.name)}<small>${durText(x)} · ${priceText(x)}${x._gone?' · '+t('svcgone'):''}</small></div><div class="pl-qty" onclick="event.stopPropagation()"><button type="button" onclick="plSvcQty('${x.id}',-1)">−</button><span>${q||1}</span><button type="button" onclick="plSvcQty('${x.id}',1)">+</button></div></div>`;
   }).join('')||`<p class="note" style="margin:0;padding:10px 12px">${t('nosvcyet')}</p>`;
   box.scrollTop=sc;
   const [d,p]=plSvcSum();
@@ -1641,8 +1748,9 @@ function plSvcDraw(recalc){   // recalc: набор услуг изменилс�
 function plSvcTog(id){ if(PL_PICK.has(id)) PL_PICK.delete(id); else PL_PICK.set(id,1); plSvcDraw(true); }
 function plSvcQty(id,d){ PL_PICK.set(id,Math.max(1,Math.min(20,(PL_PICK.get(id)||1)+d))); plSvcDraw(true); }
 function plSvcItems(total){   // строки услуг записи: длительность и доля цены каждой
-  return bkSplit(PL_SVCS.filter(x=>PL_PICK.has(x.id)).map(x=>{ const q=PL_PICK.get(x.id);
-    return {service_id:x.id,name:x.name,qty:q,duration_min:x.duration_min*q,list:x.price_cents*q}; }),total)
+  const ord=x=>x._pos!=null?x._pos:1000;   // услуги записи идут в прежнем порядке, новые — после них
+  return bkSplit(PL_SVCS.filter(x=>PL_PICK.has(x.id)).sort((a,b)=>ord(a)-ord(b)).map(x=>{ const q=PL_PICK.get(x.id);
+    return {service_id:x._gone?null:x.id,name:x.name,qty:q,duration_min:plSvcD(x,q),list:plSvcP(x,q)}; }),total)
     .map(r=>({service_id:r.service_id,name:r.name,qty:r.qty,duration_min:r.duration_min,price_cents:r.price_cents}));
 }
 function plSvcNewTog(){ const el=document.getElementById('pl-svnew'); el.classList.toggle('hidden'); if(!el.classList.contains('hidden')) document.getElementById('sn-name').focus(); }
@@ -1825,8 +1933,9 @@ async function loadClientHome(){
   if(error){ box.innerHTML='<span class="note">⚠ '+error.message+'</span>'; return; }
   if(!(data||[]).length){ box.innerHTML='<div class="card"><span class="note">'+t('nomastersyet')+'</span></div>'; return; }
   for(const m of data){
-    const {data:svcs}=await db.from('services').select('price_cents').eq('master_id',m.id).eq('active',true).order('price_cents');
-    const minP=svcs&&svcs.length?money(svcs[0].price_cents):'';
+    const {data:svcs0}=await db.from('services').select('*').eq('master_id',m.id).eq('active',true).order('price_cents');
+    const svcs=(svcs0||[]).filter(s=>!s.is_addon);   // «от $…» считается только по основным услугам
+    const minP=svcs.length?money(svcs[0].price_cents):'';
     const d=document.createElement('div'); d.className='card m-card';
     d.onclick=()=>openMaster(m);
     d.innerHTML=`<div><div class="m-name">${esc(m.pro_name||'Master')}</div>
@@ -1861,11 +1970,14 @@ async function openMaster(m){
   const [{data:svcs},{data:sched}]=await Promise.all([
     db.from('services').select('*').eq('master_id',m.id).eq('active',true),
     db.from('schedule').select('*').eq('master_id',m.id) ]);
-  B.services=svcs||[]; B.schedule=sched||[];
+  B.services=svcSort(svcs||[]); B.schedule=sched||[];
   const sb=document.getElementById('b-services'); sb.innerHTML='';
+  const fa=B.services.find(s=>s.is_addon);
   B.services.forEach(s=>{
-    const d=document.createElement('div'); d.className='svc'; d.onclick=()=>pickService(s,d);
-    d.innerHTML=`<div class="n">${esc(s.name)}<small>${durText(s)}</small></div><span class="p">${priceText(s)}</span>`;
+    if(s===fa){ const hd=document.createElement('div'); hd.className='svc-hd'; hd.textContent=t('pstadd'); sb.appendChild(hd);
+      const hn=document.createElement('p'); hn.className='svc-hint'; hn.id='b-addhint'; hn.textContent=t('baddonhint'); sb.appendChild(hn); }
+    const d=document.createElement('div'); d.className='svc'+(s.is_addon?' addon wait':''); d.dataset.sid=s.id; d.onclick=()=>pickService(s,d);
+    d.innerHTML=`<div class="n">${esc(s.name)}<small>${durText(s)}</small></div><span class="p">${s.is_addon?'+':''}${priceText(s)}</span>`;
     sb.appendChild(d);
   });
   if(!B.services.length) sb.innerHTML='<span class="note">'+t('nosvcyet')+'</span>';
@@ -1875,8 +1987,14 @@ async function openMaster(m){
 }
 function pickService(s, el){   // тап отмечает или снимает услугу — можно выбрать несколько
   const i=B.sel.findIndex(x=>x.id===s.id);
+  if(s.is_addon && i<0 && !B.sel.some(x=>!x.is_addon)){   // дополнение — только вместе с основной услугой
+    const h=document.getElementById('b-addhint'); if(h){ h.classList.add('flash'); h.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>h.classList.remove('flash'),2200); }
+    return; }
   if(i>=0) B.sel.splice(i,1); else B.sel.push(s);
   el.classList.toggle('sel',i<0);
+  const hasMain=B.sel.some(x=>!x.is_addon);
+  if(!hasMain) B.sel=[];   // сняли последнюю основную — дополнения снимаются вместе с ней
+  document.querySelectorAll('#b-services .svc.addon').forEach(x=>{ x.classList.toggle('wait',!hasMain); if(!hasMain) x.classList.remove('sel'); });
   B.service=B.sel[0]||null; B.date=null; B.slot=null;
   if(!B.sel.length){ ['b-datecard','b-confirm'].forEach(k=>document.getElementById(k).classList.add('hidden')); return; }
   buildDays();
@@ -1925,9 +2043,15 @@ async function pickDay(iso, wd, btn){
   const dur=bSelDur();   // окно подбирается под сумму длительностей выбранных услуг
   const windows=B.schedule.filter(r=>r.weekday===wd);
   const slots=[];
+  const step=B.master.slot_min||30;              // длина окна мастера: начала только по этой сетке, от начала рабочего дня
+  const tol=B.master.addon_overlap_min||0;       // на сколько минут запись может зайти в следующее окно (0 или 15)
+  const nblk=busy.length-(blk||[]).filter(x=>x.kind==='block').length;   // первые nblk — записи, остальные — «Личное время» (без допуска)
   windows.forEach(w=>{
-    for(let m=toMin(w.start_time); m+dur<=toMin(w.end_time); m+=30){
-      const overlaps=busy.some(([s,e])=> m < e && m+dur > s);
+    for(let m=toMin(w.start_time); m+dur<=toMin(w.end_time); m+=step){
+      const overlaps=busy.some(([s,e],k)=>{ if(!(m < e && m+dur > s)) return false;
+        if(k<nblk && s<m && e-m<=tol) return false;            // предыдущая запись заходит в это окно не больше допуска
+        if(k<nblk && s>m && m+dur-s<=tol) return false;        // эта запись зайдёт в следующую не больше допуска
+        return true; });
       const now=nyNow();
       const past = iso===now.iso && m <= now.min;
       if(!overlaps && !past) slots.push(m);
