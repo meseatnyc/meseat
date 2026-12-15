@@ -258,6 +258,21 @@
   .optrow{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 6px; }
   .pl-gridprev{ font-size:13.5px; line-height:1.5; font-weight:600; color:var(--bronze); margin:0 0 4px; }
   .pl-gridprev:empty{ display:none; }
+  .hw-q{ font-family:var(--ft); font-weight:500; font-size:24px; line-height:1.2; margin:6px 0 6px; }
+  .hw-step{ font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); }
+  .hw-big .chip{ font-size:16px; padding:11px 16px; }
+  .hw-end{ font-size:15px; font-weight:600; color:var(--bronze); margin:10px 0 2px; }
+  .hw-num{ display:flex; align-items:center; gap:18px; margin:12px 0 4px; }
+  .hw-num button{ width:52px; height:52px; border-radius:50%; border:1px solid rgba(43,31,22,.25); background:var(--milk); font-size:26px; color:var(--ink); }
+  .hw-num b{ font-size:40px; font-weight:600; min-width:48px; text-align:center; }
+  .hw-day{ display:flex; gap:12px; align-items:flex-start; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid rgba(43,31,22,.08); padding:11px 0; color:var(--ink); font:inherit; }
+  .hw-day .d{ min-width:34px; font-weight:600; font-size:15px; }
+  .hw-day .v{ flex:1; font-size:15px; line-height:1.35; }
+  .hw-day .v small{ display:block; font-size:12.5px; color:var(--ink2); margin-top:2px; }
+  .hw-day .v i{ font-style:normal; color:var(--bronze); }
+  .hw-day.off .v{ color:var(--ink2); }
+  .hw-day .go{ color:var(--ink2); font-size:18px; }
+  .pl-block.brk{ background:repeating-linear-gradient(135deg, rgba(228,221,204,.9) 0 8px, rgba(228,221,204,.55) 8px 16px); }
   .opt-need{ color:var(--brick); font-weight:600; font-size:13.5px; margin:6px 0 0; }
   .pl-svh{ padding:8px 12px 4px; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); border-top:1px solid rgba(43,31,22,.08); background:rgba(228,221,204,.35); }
   .svc-hd{ font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); margin:18px 0 2px; }
@@ -822,6 +837,35 @@ const D = {
  toomany:{en:'Maximum 10 photos at once.',ru:'Максимум 10 фото за раз.',es:'Máximo 10 fotos a la vez.'},
  plwin:{en:'Time per client',ru:'Время на одного клиента',es:'Tiempo por clienta'},
  hshort:{en:'h',ru:'ч',es:'h'},
+ hw_step:{en:'{a} of 5',ru:'{a} из 5',es:'{a} de 5'},
+ hw_q1:{en:'Which days are your days off?',ru:'Какие дни у тебя выходные?',es:'¿Qué días descansas?'},
+ hw_q1s:{en:'Mark your days off. The rest are working days.',ru:'Отметь выходные. Остальные дни — рабочие.',es:'Marca tus días libres. Los demás son laborables.'},
+ hw_q2:{en:'What time do you start work?',ru:'Во сколько начинаешь работать?',es:'¿A qué hora empiezas a trabajar?'},
+ hw_q2o:{en:'Another time',ru:'Другое время',es:'Otra hora'},
+ hw_q3:{en:'How much time do you need for one client?',ru:'Сколько времени нужно на одного клиента?',es:'¿Cuánto tiempo necesitas para una clienta?'},
+ hw_q3s:{en:'MeSeat builds your booking windows from this time.',ru:'По этому времени MeSeat строит окна для записи.',es:'Con este tiempo MeSeat arma tus turnos.'},
+ hw_q4:{en:'How many clients a day do you want to take?',ru:'Сколько клиентов в день хочешь принимать?',es:'¿Cuántas clientas al día quieres atender?'},
+ hw_end:{en:'Your working day will end at {t}',ru:'Рабочий день закончится в {t}',es:'Tu jornada terminará a las {t}'},
+ hw_q5:{en:'Do you need a break?',ru:'Нужен перерыв?',es:'¿Necesitas un descanso?'},
+ hw_b0:{en:'No',ru:'Нет',es:'No'}, hw_b15:{en:'15 min',ru:'15 минут',es:'15 min'}, hw_b30:{en:'30 min',ru:'30 минут',es:'30 min'}, hw_b60:{en:'1 hour',ru:'1 час',es:'1 hora'},
+ hw_after:{en:'After which client?',ru:'После какого клиента?',es:'¿Después de qué clienta?'},
+ hw_afterk:{en:'after client {k}',ru:'после {k}-го',es:'después de la {k}.ª'},
+ hw_week:{en:'Here is your week',ru:'Вот твоя неделя',es:'Esta es tu semana'},
+ hw_weekhint:{en:'Tap a day to change only that day.',ru:'Нажми на день, чтобы изменить только его.',es:'Toca un día para cambiar solo ese día.'},
+ hw_off:{en:'day off',ru:'выходной',es:'libre'},
+ hw_clients:{en:'clients',ru:'клиентов',es:'clientas'},
+ hw_break:{en:'break',ru:'перерыв',es:'descanso'},
+ hw_breakcap:{en:'Break',ru:'Перерыв',es:'Descanso'},
+ hw_next:{en:'Next',ru:'Дальше',es:'Siguiente'},
+ hw_show:{en:'Show my week',ru:'Показать мою неделю',es:'Ver mi semana'},
+ hw_redo:{en:'Answer the questions again',ru:'Ответить на вопросы заново',es:'Responder las preguntas otra vez'},
+ hw_done:{en:'Done',ru:'Готово',es:'Listo'},
+ hw_unsaved:{en:'There are unsaved changes — tap “Save schedule”.',ru:'Есть несохранённые изменения — нажми «Сохранить график».',es:'Hay cambios sin guardar — toca «Guardar horario».'},
+ hw_workday:{en:'Working day',ru:'Рабочий день',es:'Día laborable'},
+ hw_startl:{en:'Start',ru:'Начало',es:'Inicio'},
+ hw_ncl:{en:'Clients on this day',ru:'Клиентов в этот день',es:'Clientas este día'},
+ hw_toolong:{en:'The day comes out longer than 24 hours — reduce the number of clients.',ru:'День получается длиннее суток — уменьши число клиентов.',es:'El día sale de más de 24 horas — reduce el número de clientas.'},
+ hw_noday:{en:'Leave at least one working day.',ru:'Оставь хотя бы один рабочий день.',es:'Deja al menos un día laborable.'},
  svcedit:{en:'Edit service',ru:'Изменить услугу',es:'Editar servicio'},
  svcedithint:{en:'Changes apply to new bookings only. Bookings already made keep their name, time and price.',ru:'Изменения действуют только для новых записей. Уже сделанные записи остаются с прежними названием, временем и ценой.',es:'Los cambios valen solo para citas nuevas. Las citas ya hechas conservan su nombre, tiempo y precio.'},
  svcdelq:{en:'Delete “{n}”? Bookings with this service do not change: its name, time and price stay in them.',ru:'Удалить «{n}»? Записи с этой услугой не изменятся: название, время и цена в них останутся.',es:'¿Eliminar «{n}»? Las citas con este servicio no cambian: su nombre, tiempo y precio se quedan en ellas.'},
@@ -1168,81 +1212,121 @@ async function svcEditSave(id){
   plHide(); toast('✓'); loadServices();
 }
 
+/* ── Часы работы: несколько вопросов → MeSeat сам строит неделю; отдельный день правится на месте ── */
+const PL_WINS=[60,75,90,105,120], HW_STARTS=['08:00','09:00','09:30','10:00','11:00','12:00'], HW_ORDER=[1,2,3,4,5,6,0];
+function plWinLbl(v){ return v<60 ? v+' '+t('minshort') : Math.floor(v/60)+' '+t('hshort')+(v%60?' '+v%60:''); }
+let HW=null;   // {slot, ov, brk, after, days:{wd:{on,start,n}}, q:{off,start,n}, view:'q1'..'q5'|'week'|'day', wd, dirty}
+function hwDay(wd){   // расчёт дня: окна, перерыв, конец
+  const d=HW.days[wd], st=toMin(d.start), hasB=HW.brk>0&&HW.after>=1&&HW.after<d.n, wins=[];
+  for(let i=0;i<d.n;i++) wins.push(st+i*HW.slot+(hasB&&i>=HW.after?HW.brk:0));
+  return {st, end:st+d.n*HW.slot+(hasB?HW.brk:0), bs:hasB?st+HW.after*HW.slot:null, wins};
+}
 async function plHoursSheet(){
   const {data}=await db.from('schedule').select('*').eq('master_id',ME.id);
-  const byDay={}; (data||[]).forEach(r=>byDay[r.weekday]=r);
-  let rows='';
-  for(let wd=1; wd<=7; wd++){ const d=wd%7; const r=byDay[d];
-    rows+=`<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(43,31,22,.07)">
-      <button class="chip sm sched-on ${r?'active':''}" data-d="${d}" onclick="this.classList.toggle('active')" style="min-width:52px">${DAYS[L][d]}</button>
-      <input type="time" data-ds="${d}" value="${r?r.start_time.slice(0,5):'10:00'}" style="flex:1">
-      <span style="color:var(--muted)">—</span>
-      <input type="time" data-de="${d}" value="${r?r.end_time.slice(0,5):'19:00'}" style="flex:1"></div>`;
+  const rows=(data||[]).slice().sort((x,y)=>((x.weekday+6)%7)-((y.weekday+6)%7)), slot=(MYMASTER&&MYMASTER.slot_min)||null, f=rows[0];
+  HW={slot:slot||null, ov:(MYMASTER&&MYMASTER.addon_overlap_min)||0, brk:0, after:1, days:{}, dirty:false, wd:null};
+  const nOf=r=>Math.max(1,Math.floor((toMin(r.end_time)-toMin(r.start_time)-(r.break_min||0))/(HW.slot||90)));
+  const rb=rows.find(r=>r.break_min&&r.break_start);
+  if(rb){ HW.brk=rb.break_min; HW.after=Math.max(1,Math.round((toMin(rb.break_start)-toMin(rb.start_time))/(HW.slot||90))); }
+  for(let wd=0; wd<7; wd++){ const r=rows.find(x=>x.weekday===wd);
+    HW.days[wd]= r ? {on:true,start:r.start_time.slice(0,5),n:nOf(r)} : {on:false,start:f?f.start_time.slice(0,5):'09:30',n:f?nOf(f):6}; }
+  HW.q={off:new Set(rows.length?[0,1,2,3,4,5,6].filter(wd=>!HW.days[wd].on):[]), start:f?f.start_time.slice(0,5):'09:30', n:f?nOf(f):6};
+  HW.view=(rows.length&&slot)?'week':'q1';   // график уже настроен — сразу неделя; иначе вопросы
+  hwDraw();
+}
+function hwGo(v){ HW.view=v; hwDraw(); }
+function hwApplyQ(){   // ответы на вопросы → вся неделя разом
+  for(let wd=0; wd<7; wd++) HW.days[wd]={on:!HW.q.off.has(wd),start:HW.q.start,n:HW.q.n};
+  if(HW.after>=HW.q.n) HW.after=Math.max(1,HW.q.n-1);
+  HW.dirty=true; hwGo('week');
+}
+function hwNum(get,set,min,max){ return `<div class="hw-num"><button type="button" onclick="${set}(-1)">−</button><b>${get}</b><button type="button" onclick="${set}(1)">+</button></div>`; }
+function hwStartPick(cur,fn){ const other=!HW_STARTS.includes(cur);
+  return `<div class="optrow hw-big">${HW_STARTS.map(v=>`<button type="button" class="chip ${cur===v?'active':''}" onclick="${fn}('${v}')">${fmtMin(toMin(v))}</button>`).join('')}</div>
+    <label style="margin-top:10px">${t('hw_q2o')}</label><input type="time" value="${cur}" onchange="if(this.value)${fn}(this.value)" style="max-width:170px${other?';border-color:var(--ink)':''}">`; }
+function hwSlotPick(){ const other=!!HW.slot&&!PL_WINS.includes(HW.slot);
+  return `<div class="optrow hw-big">${PL_WINS.map(v=>`<button type="button" class="chip ${HW.slot===v?'active':''}" onclick="hwSet('slot',${v})">${plWinLbl(v)}</button>`).join('')}<button type="button" class="chip ${other?'active':''}" onclick="hwSet('slot',${other?HW.slot:45})">${t('plwinother')}</button></div>
+    ${other?`<select onchange="hwSet('slot',parseInt(this.value,10))" style="margin:0 0 8px">${Array.from({length:11},(_,i)=>30+i*15).map(v=>`<option value="${v}" ${HW.slot===v?'selected':''}>${plWinLbl(v)}</option>`).join('')}</select>`:''}`; }
+function hwSet(k,v){ HW[k]=v; if(HW.view==='week') HW.dirty=true; hwDraw(); }
+function hwQOff(wd){ if(HW.q.off.has(wd)) HW.q.off.delete(wd); else HW.q.off.add(wd); hwDraw(); }
+function hwQStart(v){ HW.q.start=v; hwDraw(); }
+function hwQN(d){ HW.q.n=Math.max(1,Math.min(12,HW.q.n+d)); hwDraw(); }
+function hwQBrk(v){ HW.brk=v; if(HW.after>=HW.q.n) HW.after=Math.max(1,HW.q.n-1); hwDraw(); }
+function hwDStart(v){ HW.days[HW.wd].start=v; HW.dirty=true; hwDraw(); }
+function hwDN(d){ const x=HW.days[HW.wd]; x.n=Math.max(1,Math.min(12,x.n+d)); HW.dirty=true; hwDraw(); }
+function hwDOn(on){ HW.days[HW.wd].on=on; HW.dirty=true; hwDraw(); }
+function hwWins(c){ return c.wins.map((m,i)=>(c.bs!=null&&m===c.bs+HW.brk?`<i>${t('hw_break')} ${fmtMin(c.bs)}–${fmtMin(c.bs+HW.brk)}</i> · `:'')+fmtMin(m)).join(' · '); }
+function hwDraw(){
+  const v=HW.view, head=(n,q,sub)=>`<div class="hw-step">${t('hw_step').replace('{a}',n)}</div><h2 class="hw-q">${q}</h2>${sub?`<p class="note" style="margin-top:0">${sub}</p>`:''}`;
+  const nav=(back,next,lbl)=>`<div class="pl-actions" style="margin-top:18px"><button class="btn full" onclick="${next}">${lbl||t('hw_next')}</button><button class="btn sec full" onclick="${back}">${t('plback')}</button></div>`;
+  let h='';
+  if(v==='q1'){
+    h=head(1,t('hw_q1'),t('hw_q1s'))+`<div class="optrow hw-big">${HW_ORDER.map(wd=>`<button type="button" class="chip ${HW.q.off.has(wd)?'active':''}" onclick="hwQOff(${wd})">${DAYS[L][wd]}</button>`).join('')}</div>
+      <p class="opt-need ${HW.q.off.size===7?'':'hidden'}">${t('hw_noday')}</p>`
+      +nav(HW.wasWeek?"hwGo('week')":'plHide()',"if(HW.q.off.size<7)hwGo('q2')");
+  } else if(v==='q2'){
+    h=head(2,t('hw_q2'))+hwStartPick(HW.q.start,'hwQStart')+nav("hwGo('q1')","hwGo('q3')");
+  } else if(v==='q3'){
+    h=head(3,t('hw_q3'),t('hw_q3s'))+hwSlotPick()+`<p class="opt-need hidden" id="hw-need">${t('plwinneed')}</p>`
+      +nav("hwGo('q2')","if(HW.slot)hwGo('q4');else document.getElementById('hw-need').classList.remove('hidden')");   // времени по умолчанию нет — мастер выбирает сама
+  } else if(v==='q4'){
+    const end=toMin(HW.q.start)+HW.q.n*HW.slot, long=end>1440;
+    h=head(4,t('hw_q4'))+hwNum(HW.q.n,'hwQN')+`<p class="${long?'opt-need':'hw-end'}">${long?t('hw_toolong'):t('hw_end').replace('{t}',fmtMin(end))}</p>`+nav("hwGo('q3')",long?'':"hwGo('q5')");
+  } else if(v==='q5'){
+    const st=toMin(HW.q.start);
+    h=head(5,t('hw_q5'))+`<div class="optrow hw-big">${[[0,'hw_b0'],[15,'hw_b15'],[30,'hw_b30'],[60,'hw_b60']].map(([m,k])=>`<button type="button" class="chip ${HW.brk===m?'active':''}" onclick="hwQBrk(${m})">${t(k)}</button>`).join('')}</div>`
+      +(HW.brk&&HW.q.n>1?`<label style="margin-top:14px">${t('hw_after')}</label><div class="optrow">${Array.from({length:HW.q.n-1},(_,i)=>i+1).map(k=>`<button type="button" class="chip sm ${HW.after===k?'active':''}" onclick="hwSet('after',${k})">${t('hw_afterk').replace('{k}',k)} · ${fmtMin(st+k*HW.slot)}–${fmtMin(st+k*HW.slot+HW.brk)}</button>`).join('')}</div>`:'')
+      +nav("hwGo('q4')",'hwApplyQ()',t('hw_show'));
+  } else if(v==='day'){
+    const wd=HW.wd, d=HW.days[wd], c=hwDay(wd), long=c.end>1440;
+    h=`<h2>${WDFULL[L][wd]}</h2>
+      <div class="optrow hw-big"><button type="button" class="chip ${d.on?'active':''}" onclick="hwDOn(true)">${t('hw_workday')}</button><button type="button" class="chip ${d.on?'':'active'}" onclick="hwDOn(false)">${t('pldayoff')}</button></div>`
+      +(d.on?`<label style="margin-top:14px">${t('hw_startl')}</label>${hwStartPick(d.start,'hwDStart')}
+        <label style="margin-top:14px">${t('hw_ncl')}</label>${hwNum(d.n,'hwDN')}
+        <p class="${long?'opt-need':'hw-end'}">${long?t('hw_toolong'):t('hw_end').replace('{t}',fmtMin(c.end))}</p>${long?'':`<p class="note" style="margin-top:0">${hwWins(c)}</p>`}`:'')
+      +`<div class="pl-actions" style="margin-top:18px"><button class="btn full" onclick="${d.on&&long?'':"hwGo('week')"}">${t('hw_done')}</button></div>`;
+  } else {   // неделя
+    HW.wasWeek=true;
+    const rows=HW_ORDER.map(wd=>{ const d=HW.days[wd]; if(!d.on) return `<button type="button" class="hw-day off" onclick="HW.wd=${wd};hwGo('day')"><span class="d">${DAYS[L][wd]}</span><span class="v">${t('hw_off')}</span><span class="go">›</span></button>`;
+      const c=hwDay(wd);
+      return `<button type="button" class="hw-day" onclick="HW.wd=${wd};hwGo('day')"><span class="d">${DAYS[L][wd]}</span><span class="v">${fmtMin(c.st)} – ${fmtMin(c.end)} · ${t('hw_clients')}: ${d.n}<small>${hwWins(c)}</small></span><span class="go">›</span></button>`; }).join('');
+    h=`<div class="hqw"><h2>${t('hw_week')}${plQ()}</h2><p class="hqt">${t('hq_hours')}</p></div>
+      <p class="note" style="margin-top:0">${t('plwin')}: <b>${plWinLbl(HW.slot)}</b> · ${t('hw_weekhint')}</p>
+      ${rows}
+      <label style="margin-top:16px">${t('plover')}</label>
+      <div class="optrow"><button type="button" class="chip sm ${HW.ov!==15?'active':''}" onclick="hwSet('ov',0)">${t('ploverno')}</button><button type="button" class="chip sm ${HW.ov===15?'active':''}" onclick="hwSet('ov',15)">${t('plover15')}</button></div>
+      <p class="note" style="margin:0 0 10px">${t('ploverhint')}</p>
+      <p class="opt-need ${HW.dirty?'':'hidden'}" style="margin-bottom:8px">${t('hw_unsaved')}</p>
+      <button class="btn" id="btn-savesched" onclick="saveSchedule()">${t('saveschedule')}</button>
+      <button class="btn sec" style="margin-top:8px" onclick="hwGo('q1')">${t('hw_redo')}</button>
+      <button class="btn sec" style="margin-top:8px" onclick="plHide()">${t('plclose')}</button>`;
   }
-  const sm=MYMASTER&&MYMASTER.slot_min, ov=(MYMASTER&&MYMASTER.addon_overlap_min)||0;
-  const smOther=!!sm&&!PL_WINS.includes(sm);   // своё время не из пяти кнопок — открыто «Другое"
-  const pick=(grp,v,on,lbl)=>`<button type="button" class="chip sm ${grp} ${on?'active':''}" data-v="${v}" onclick="plOpt(this,'${grp}')">${lbl}</button>`;
-  plShow(`<div class="hqw"><h2>${t('plhours')}${plQ()}</h2><p class="hqt">${t('hq_hours')}</p></div>
-    <label>${t('plwin')}</label>
-    <div class="optrow" id="pl-winrow">${PL_WINS.map(v=>pick('pl-win',v,sm===v,plWinLbl(v))).join('')}${pick('pl-win','other',smOther,t('plwinother'))}</div>
-    <select id="pl-winother" class="${smOther?'':'hidden'}" onchange="plGridPrev()" style="margin:0 0 8px">${Array.from({length:11},(_,i)=>30+i*15).map(v=>`<option value="${v}" ${(smOther?sm:45)===v?'selected':''}>${plWinLbl(v)}</option>`).join('')}</select>
-    <p class="note" style="margin-top:0">${t('plwinhint')}</p>
-    <p class="pl-gridprev" id="pl-gridprev"></p>
-    <p class="opt-need hidden" id="pl-winneed">${t('plwinneed')}</p>
-    <label style="margin-top:16px">${t('plover')}</label>
-    <div class="optrow">${pick('pl-ov',0,ov!==15,t('ploverno'))}${pick('pl-ov',15,ov===15,t('plover15'))}</div>
-    <p class="note" style="margin:0 0 10px">${t('ploverhint')}</p>${rows}
-    <button class="btn" id="btn-savesched" onclick="saveSchedule()">${t('saveschedule')}</button>
-    <button class="btn sec" onclick="plHide()">${t('plclose')}</button>`);
-  document.querySelectorAll('#pl-sheet input[type=time]').forEach(i=>i.addEventListener('input',plGridPrev));
-  document.querySelectorAll('.sched-on').forEach(b=>b.addEventListener('click',plGridPrev)); plGridPrev();
+  const sh=document.getElementById('pl-sheet'), keep=(HW._v===v)?sh.scrollTop:0; HW._v=v;
+  plShow(h); sh.scrollTop=keep;
 }
-function plGridPrev(){   // живой пример сетки: первый рабочий день из формы и выбранное время на клиента
-  const el=document.getElementById('pl-gridprev'); if(!el) return;
-  const step=plWinVal(), d=document.querySelector('.sched-on.active');
-  if(!step||!d){ el.textContent=''; return; }
-  const st=document.querySelector(`[data-ds="${d.dataset.d}"]`).value, en=document.querySelector(`[data-de="${d.dataset.d}"]`).value;
-  if(!st||!en||st>=en){ el.textContent=''; return; }
-  const a=[]; for(let m=toMin(st); m+step<=toMin(en); m+=step) a.push(fmtMin(m));
-  el.textContent=DAYS[L][d.dataset.d]+': '+a.join(' · ')+' — '+t('plwinper').toLowerCase()+': '+a.length;
-}
-const PL_WINS=[60,75,90,105,120];
-function plWinLbl(v){ return v<60 ? v+' '+t('minshort') : Math.floor(v/60)+' '+t('hshort')+(v%60?' '+v%60:''); }
-function plWinVal(){ const w=document.querySelector('.pl-win.active'); if(!w) return null; return w.dataset.v==='other' ? parseInt(document.getElementById('pl-winother').value,10) : parseInt(w.dataset.v,10); }
-function plOpt(b,grp){ document.querySelectorAll('.'+grp).forEach(x=>x.classList.toggle('active',x===b));
-  if(grp==='pl-win'){ document.getElementById('pl-winneed').classList.add('hidden'); document.getElementById('pl-winother').classList.toggle('hidden', b.dataset.v!=='other'); plGridPrev(); } }
-let savingSched=false, savedSchedTimer=null;
+let savingSched=false;
 async function saveSchedule(){
   if(savingSched) return;                       // защита от двойного клика
   if(!MYMASTER){ toast(t('fillprofile')); return; }
-  const slotMin=plWinVal();   // времени на клиента по умолчанию нет — мастер выбирает сама; без него часы не сохраняются
-  if(!slotMin){ const n=document.getElementById('pl-winneed'); n.classList.remove('hidden'); n.scrollIntoView({behavior:'smooth',block:'center'}); return; }
-  const ovBtn=document.querySelector('.pl-ov.active'), ovMin=ovBtn?parseInt(ovBtn.dataset.v,10):0;
+  const rows=[]; let bad=null;
+  for(let wd=0; wd<7; wd++){ const d=HW.days[wd]; if(!d.on) continue; const c=hwDay(wd);
+    if(c.end>1440){ bad='hw_toolong'; break; }
+    rows.push({master_id:ME.id,weekday:wd,start_time:d.start,end_time:c.end===1440?'23:59':plHM(c.end),break_start:c.bs!=null?plHM(c.bs):null,break_min:c.bs!=null?HW.brk:null}); }
+  if(!bad&&!rows.length) bad='hw_noday';
+  if(bad){ toast(t(bad)); return; }
   savingSched=true;
-  if(savedSchedTimer){ clearTimeout(savedSchedTimer); savedSchedTimer=null; }
-  const btn=document.getElementById('btn-savesched');
-  const label=btn.textContent; btn.disabled=true; btn.textContent=t('saving');
+  const btn=document.getElementById('btn-savesched'), label=btn.textContent; btn.disabled=true; btn.textContent=t('saving');
   try{
-    // собираем строки ДО удаления — если валидация упадёт, старый график цел
-    const rows=[];
-    document.querySelectorAll('.sched-on.active').forEach(b=>{
-      const d=b.dataset.d;
-      const st=document.querySelector(`[data-ds="${d}"]`).value;
-      const en=document.querySelector(`[data-de="${d}"]`).value;
-      if(st && en && st<en) rows.push({ master_id:ME.id, weekday:parseInt(d,10), start_time:st, end_time:en });
-    });
-    const {data:mu,error:mErr}=await db.from('masters').update({slot_min:slotMin,addon_overlap_min:ovMin}).eq('id',ME.id).select('*');
+    const {data:mu,error:mErr}=await db.from('masters').update({slot_min:HW.slot,addon_overlap_min:HW.ov}).eq('id',ME.id).select('*');
     if(mErr){ toast('⚠ '+mErr.message); return; }
-    if(mu&&mu[0]) MYMASTER=mu[0];
+    if(!(mu||[]).length){ toast(t('plnosave')); return; }
+    MYMASTER=mu[0];
     const {error:delErr}=await db.from('schedule').delete().eq('master_id',ME.id);
     if(delErr){ toast('⚠ '+delErr.message); return; }
-    if(rows.length){
-      const {error:insErr}=await db.from('schedule').insert(rows);
-      if(insErr){ toast('⚠ '+insErr.message); return; }
-    }
-    toast(t('schedsaved'));
+    const {error:insErr}=await db.from('schedule').insert(rows);
+    if(insErr){ toast('⚠ '+insErr.message); return; }
+    HW.dirty=false; toast(t('schedsaved'));
     plHide(); renderPlanner();
-    return;
   }catch(e){ toast('⚠ '+e.message); }
   finally{ savingSched=false; btn.disabled=false; if(btn.textContent===t('saving')) btn.textContent=label; }
 }
@@ -1384,7 +1468,7 @@ function plRenderDay(){
   const dt=plD(PL.date);
   document.getElementById('pl-title').textContent=DAYS[L][dt.getDay()]+', '+dt.getDate()+' '+MONTHS[L][dt.getMonth()];   // «Ср, 28 Октябрь» — дата дня вместо полоски недели
   let h='<div class="pl-hint">'+t('plhint')+'</div>';
-  const win=plWin(PL.date);
+  const win=plWin(PL.date), dayRow=PL.sched.find(x=>x.weekday===dt.getDay());
   const allWins=PL.sched.map(r=>[toMin(r.start_time),toMin(r.end_time)]);
   const h0=Math.floor((allWins.length?Math.min(...allWins.map(w=>w[0])):600)/60), h1=Math.ceil((allWins.length?Math.max(...allWins.map(w=>w[1])):1140)/60);
   const blocks=plDayBlocks(PL.date), bks=plDayBks(PL.date);
@@ -1404,6 +1488,8 @@ function plRenderDay(){
     plDayBlockRows(PL.date).filter(x=>Math.floor(toMin(x.start_time)/60)===hh).forEach(x=>{
       const a=toMin(x.start_time), b2=toMin(x.end_time);
       h+=`<div class="pl-block ${(b2-a)<30?'xs':''}" style="top:${((a%60)/15)*PLQ}px;height:${((b2-a)/15)*PLQ-4}px" onclick="event.stopPropagation();plBlockSheet('${x.id}')"><b>${t('plpersonal')}</b>${(b2-a)>=30&&x.note?`<i>${esc(x.note)}</i>`:''}</div>`; });
+    if(win&&dayRow&&dayRow.break_start&&dayRow.break_min&&Math.floor(toMin(dayRow.break_start)/60)===hh){ const a=toMin(dayRow.break_start), bm=dayRow.break_min;
+      h+=`<div class="pl-block brk ${bm<30?'xs':''}" style="top:${((a%60)/15)*PLQ}px;height:${(bm/15)*PLQ-4}px" onclick="event.stopPropagation();plHoursSheet()"><b>${t('hw_breakcap')}</b></div>`; }
     bks.filter(b=>Math.floor(toMin(b.start_time)/60)===hh).forEach(b=>{
       const st=toMin(b.start_time), dur=bkDur(b), [ln,lnN]=lanes[b.id]||[0,1];
       const side=lnN>1?`left:calc(${(ln/lnN*100).toFixed(2)}% + ${ln?2:0}px);right:calc(${((lnN-ln-1)/lnN*100).toFixed(2)}% + ${ln<lnN-1?2:0}px);`:'';
@@ -2047,7 +2133,10 @@ async function pickDay(iso, wd, btn){
   const tol=B.master.addon_overlap_min||0;       // на сколько минут запись может зайти в следующее окно (0 или 15)
   const nblk=busy.length-(blk||[]).filter(x=>x.kind==='block').length;   // первые nblk — записи, остальные — «Личное время» (без допуска)
   windows.forEach(w=>{
-    for(let m=toMin(w.start_time); m+dur<=toMin(w.end_time); m+=step){
+    const bs=(w.break_start&&w.break_min)?toMin(w.break_start):null, bm=w.break_min||0;
+    for(let i=0; i<200; i++){ let m=toMin(w.start_time)+i*step; if(bs!==null&&m>=bs) m+=bm;   // после перерыва окна сдвигаются на его длину
+      if(m+dur>toMin(w.end_time)) break;
+      if(bs!==null&&m<bs&&m+dur-bs>tol) continue;                                    // запись зашла бы в перерыв больше допуска
       const overlaps=busy.some(([s,e],k)=>{ if(!(m < e && m+dur > s)) return false;
         if(k<nblk && s<m && e-m<=tol) return false;            // предыдущая запись заходит в это окно не больше допуска
         if(k<nblk && s>m && m+dur-s<=tol) return false;        // эта запись зайдёт в следующую не больше допуска
