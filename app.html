@@ -115,6 +115,8 @@
   .day-btn .dn { font-family:var(--ft); font-size:19px; margin-top:2px; }
   .day-btn.sel { background:var(--chocolate); color:var(--milk); border-color:var(--chocolate); }
   .day-btn.sel .dw { color:rgba(252,250,246,.7); }
+  .day-btn .dm { font-size:11px; color:var(--muted); margin-top:1px; }
+  .day-btn.sel .dm { color:rgba(252,250,246,.7); }
   .lic-note { display:flex; gap:8px; align-items:flex-start; background:rgba(138,155,110,.1); border:1px solid rgba(138,155,110,.35); border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.5; margin-top:10px; }
 
   /* calendar */
@@ -477,8 +479,9 @@
         <input type="file" id="mp-licfile" accept="image/*">
         <label data-i="hood">Neighborhood</label>
         <input type="text" id="mp-hood" data-ph="phhood" placeholder="Midtown, Manhattan">
-        <label data-i="address">Exact address (hidden until deposit)</label>
-        <input type="text" id="mp-address" data-ph="phaddr" placeholder="Street, apt — never public">
+        <label data-i="address">Exact address</label>
+        <input type="text" id="mp-address" data-ph="phaddr" placeholder="Street, building, floor or suite">
+        <p class="note" style="margin:6px 0 0" data-i="addrnote">Clients see the address only after they book. The catalog shows only the neighborhood.</p>
         <label>Bio</label>
         <textarea id="mp-bio" data-ph="phbio" placeholder="Soft gel & precision nail art. 6+ years in NYC."></textarea>
         <label>Instagram</label>
@@ -648,7 +651,10 @@ const D = {
  licnote:{en:'We verify every license with NYS. Your profile stays hidden from clients until verified — usually under 24 hours.',ru:'Мы проверяем каждую лицензию в NYS. Профиль скрыт от клиентов до проверки — обычно меньше 24 часов.',es:'Verificamos cada licencia con NYS. Tu perfil permanece oculto hasta la verificación — normalmente menos de 24 horas.'},
  licphoto:{en:'License photo',ru:'Фото лицензии',es:'Foto de la licencia'},
  hood:{en:'Neighborhood',ru:'Район',es:'Barrio'},
- address:{en:'Exact address (hidden until deposit)',ru:'Точный адрес (скрыт до депозита)',es:'Dirección exacta (oculta hasta el depósito)'},
+ address:{en:'Exact address',ru:'Точный адрес',es:'Dirección exacta'},
+ addrnote:{en:'Clients see the address only after they book. The catalog shows only the neighborhood.',ru:'Клиент увидит адрес только после записи. В каталоге виден только район.',es:'El cliente verá la dirección solo después de reservar. En el catálogo solo se ve el barrio.'},
+ hw_open:{en:'Clients can book starting',ru:'Клиенты могут записываться с',es:'Los clientes pueden reservar desde'},
+ hw_openhint:{en:'Before this date clients see no openings at all. Leave it empty and booking is open right away. Clients see days 6 weeks ahead.',ru:'До этого дня клиенты не видят ни одного окна. Если поле пустое, запись открыта уже сейчас. Клиенты видят дни на 6 недель вперёд.',es:'Antes de esta fecha los clientes no ven ningún horario. Si lo dejas vacío, la reserva ya está abierta. Los clientes ven los días con 6 semanas de antelación.'},
  duo:{en:'Duo Session',ru:'Duo Session',es:'Duo Session'},
  duoavail:{en:'Available for Duo Session',ru:'Доступна для Duo Session',es:'Disponible para Duo Session'},
  saveprofile:{en:'Save profile',ru:'Сохранить профиль',es:'Guardar perfil'},
@@ -805,7 +811,7 @@ const D = {
  phemail:{en:'you@email.com',ru:'you@email.com',es:'tu@email.com'},
  phproname:{en:'Nani Senior',ru:'Nani Senior',es:'Nani Senior'},
  phhood:{en:'Midtown, Manhattan',ru:'Мидтаун, Манхэттен',es:'Midtown, Manhattan'},
- phaddr:{en:'Street, apt — never public',ru:'Улица, квартира — никогда не публично',es:'Calle, apto — nunca público'},
+ phaddr:{en:'Street, building, floor or suite',ru:'Улица, дом, этаж или кабинет',es:'Calle, número, piso o local'},
  phbio:{en:'Soft gel & precision nail art. 6+ years in NYC.',ru:'Гель и точный nail-арт. 6+ лет в Нью-Йорке.',es:'Soft gel y nail art de precisión. 6+ años en NYC.'},
  phsvc:{en:'Gel Manicure',ru:'Гель-маникюр',es:'Manicura en gel'},
  /* misc */
@@ -1042,12 +1048,13 @@ async function toggleMode(){
 async function loadMasterDash(){
   const {data:m}=await db.from('masters').select('*').eq('id',ME.id).maybeSingle();
   MYMASTER=m||null;
+  const {data:mp}=m ? await db.from('masters_private').select('*').eq('id',ME.id).maybeSingle() : {data:null};   // номер лицензии и точный адрес — отдельно, их читает только сам мастер
   const vl=document.getElementById('m-verifline');
   if(m){ vl.textContent = m.verified ? t('verifok') : t('verifwait');
     document.getElementById('mp-proname').value=m.pro_name||'';
-    document.getElementById('mp-license').value=m.license_number||'';
+    document.getElementById('mp-license').value=(mp&&mp.license_number)||'';
     document.getElementById('mp-hood').value=m.neighborhood||'';
-    document.getElementById('mp-address').value=m.address||'';
+    document.getElementById('mp-address').value=(mp&&mp.address)||'';
     document.getElementById('mp-bio').value=m.bio||'';
     document.getElementById('mp-insta').value=m.instagram||'';
     document.getElementById('mp-duo').classList.toggle('active', !!m.duo_session);
@@ -1067,13 +1074,14 @@ async function saveMasterProfile(){
   const lic=document.getElementById('mp-license').value.trim();
   if(lic.length<5){ toast(t('licrequired')); return; }
   const row={ id:ME.id, pro_name:document.getElementById('mp-proname').value.trim()||null,
-    license_number:lic, neighborhood:document.getElementById('mp-hood').value.trim()||null,
-    address:document.getElementById('mp-address').value.trim()||null,
+    neighborhood:document.getElementById('mp-hood').value.trim()||null,
     bio:document.getElementById('mp-bio').value.trim()||null,
     instagram:document.getElementById('mp-insta').value.trim()||null,
     duo_session:document.getElementById('mp-duo').classList.contains('active') };
   const {error}=await db.from('masters').upsert(row);
   if(error){ toast('⚠ '+error.message); return; }
+  const {error:pErr}=await db.from('masters_private').upsert({ id:ME.id, license_number:lic, address:document.getElementById('mp-address').value.trim()||null });
+  if(pErr){ toast('⚠ '+pErr.message); return; }
   const f=document.getElementById('mp-licfile').files[0];
   if(f){ const {error:e}=await db.storage.from('licenses').upload(ME.id+'/license_'+Date.now(), f, {upsert:true});
     if(!e){ const path=ME.id+'/license'; } }
@@ -1226,7 +1234,7 @@ function hwDay(wd){   // расчёт дня: окна, перерыв, коне
 async function plHoursSheet(){
   const {data}=await db.from('schedule').select('*').eq('master_id',ME.id);
   const rows=(data||[]).slice().sort((x,y)=>((x.weekday+6)%7)-((y.weekday+6)%7)), slot=(MYMASTER&&MYMASTER.slot_min)||null, f=rows[0];
-  HW={slot:slot||null, ov:(MYMASTER&&MYMASTER.addon_overlap_min)||0, brk:0, after:1, days:{}, dirty:false, wd:null};
+  HW={slot:slot||null, ov:(MYMASTER&&MYMASTER.addon_overlap_min)||0, open:(MYMASTER&&MYMASTER.booking_open_from)||null, brk:0, after:1, days:{}, dirty:false, wd:null};
   const nOf=r=>Math.max(1,Math.floor((toMin(r.end_time)-toMin(r.start_time)-(r.break_min||0))/(HW.slot||90)));
   const rb=rows.find(r=>r.break_min&&r.break_start);
   if(rb){ HW.brk=rb.break_min; HW.after=Math.max(1,Math.round((toMin(rb.break_start)-toMin(rb.start_time))/(HW.slot||90))); }
@@ -1298,6 +1306,9 @@ function hwDraw(){
       <label style="margin-top:16px">${t('plover')}</label>
       <div class="optrow"><button type="button" class="chip sm ${HW.ov!==15?'active':''}" onclick="hwSet('ov',0)">${t('ploverno')}</button><button type="button" class="chip sm ${HW.ov===15?'active':''}" onclick="hwSet('ov',15)">${t('plover15')}</button></div>
       <p class="note" style="margin:0 0 10px">${t('ploverhint')}</p>
+      <label style="margin-top:16px">${t('hw_open')}</label>
+      <input type="date" value="${HW.open||''}" onchange="hwSet('open',this.value||null)" style="max-width:200px">
+      <p class="note" style="margin:6px 0 10px">${t('hw_openhint')}</p>
       <p class="opt-need ${HW.dirty?'':'hidden'}" style="margin-bottom:8px">${t('hw_unsaved')}</p>
       <button class="btn" id="btn-savesched" onclick="saveSchedule()">${t('saveschedule')}</button>
       <button class="btn sec" style="margin-top:8px" onclick="hwGo('q1')">${t('hw_redo')}</button>
@@ -1319,7 +1330,7 @@ async function saveSchedule(){
   savingSched=true;
   const btn=document.getElementById('btn-savesched'), label=btn.textContent; btn.disabled=true; btn.textContent=t('saving');
   try{
-    const {data:mu,error:mErr}=await db.from('masters').update({slot_min:HW.slot,addon_overlap_min:HW.ov}).eq('id',ME.id).select('*');
+    const {data:mu,error:mErr}=await db.from('masters').update({slot_min:HW.slot,addon_overlap_min:HW.ov,booking_open_from:HW.open||null}).eq('id',ME.id).select('*');
     if(mErr){ toast('⚠ '+mErr.message); return; }
     if(!(mu||[]).length){ toast(t('plnosave')); return; }
     MYMASTER=mu[0];
@@ -2038,14 +2049,21 @@ async function loadMyBookings(){
   const {data}=await db.from('bookings').select(BK_SEL+', masters(pro_name,neighborhood)').eq('client_id',ME.id).order('date').order('start_time');
   const box=document.getElementById('my-bookings');
   if(!(data||[]).length){ box.innerHTML='<span class="note">'+t('nobookings')+'</span>'; return; }
+  // точный адрес база отдаёт только тому, у кого есть действующая запись к этому мастеру
+  const todayIso=nyNow().iso, ADDR={};
+  await Promise.all([...new Set(data.filter(b=>b.status==='confirmed'&&b.date>=todayIso).map(b=>b.master_id))]
+    .map(async id=>{ const {data:a}=await db.rpc('master_address',{p_master:id}); if(a) ADDR[id]=a; }));
   box.innerHTML='';
   data.forEach(b=>{
     const d=document.createElement('div'); d.className='bk-row';
     const canCancel = b.status==='confirmed';
+    const addr = (b.status==='confirmed'&&b.date>=todayIso) ? ADDR[b.master_id] : null;
     d.innerHTML=`<div><div class="t1">${esc(bkSvcText(b))} · ${esc(b.masters?.pro_name||'')}</div>
       <div class="t2">${b.date} · ${b.start_time.slice(0,5)} · ${money(b.price_cents)}</div></div>
       <div style="display:flex;gap:6px;align-items:center"><span class="status ${b.status}">${t('st_'+b.status)}</span>
-      ${canCancel?`<button class="btn sm danger" onclick="cancelBk('${b.id}')">${t('cancel')}</button>`:''}</div>`;
+      ${canCancel?`<button class="btn sm danger" onclick="cancelBk('${b.id}')">${t('cancel')}</button>`:''}</div>
+      ${addr?`<div class="t2" style="flex-basis:100%;margin-top:6px">📍 ${esc(addr)}</div>`:''}`;
+    if(addr){ d.style.flexWrap='wrap'; d.firstElementChild.style.cssText='flex:1 1 0;min-width:0'; }   // адрес — отдельной строкой на всю ширину, остальное в строке как было
     box.appendChild(d);
   });
 }
@@ -2096,17 +2114,20 @@ function nyNow(){
     .formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
   return { iso:p.year+'-'+p.month+'-'+p.day, min:(+p.hour%24)*60+(+p.minute) };
 }
+const BOOK_AHEAD_DAYS=42;   // клиент видит дни на 6 недель вперёд
 function buildDays(){
   const strip=document.getElementById('b-days'); strip.innerHTML='';
   const workDays=new Set(B.schedule.map(r=>r.weekday));
-  const today=plD(nyNow().iso);
-  for(let i=0;i<14;i++){
+  let today=plD(nyNow().iso);
+  const of=B.master.booking_open_from ? plD(B.master.booking_open_from) : null;
+  if(of && of>today) today=of;                  // запись ещё не открыта — дни считаются от даты открытия
+  for(let i=0;i<BOOK_AHEAD_DAYS;i++){
     const dt=new Date(today); dt.setDate(today.getDate()+i);
     const wd=dt.getDay();
     if(!workDays.has(wd)) continue;
     const di=iso(dt);   // дата кнопки = тот же день, что на ней написан
     const b=document.createElement('button'); b.className='day-btn';
-    b.innerHTML=`<div class="dw">${DAYS[L][wd]}</div><div class="dn">${dt.getDate()}</div>`;
+    b.innerHTML=`<div class="dw">${DAYS[L][wd]}</div><div class="dn">${dt.getDate()}</div><div class="dm">${MONTHS[L][dt.getMonth()].slice(0,3)}</div>`;
     b.onclick=()=>pickDay(di, wd, b);
     strip.appendChild(b);
   }
@@ -2186,6 +2207,7 @@ async function confirmBooking(){
     toast(bkErr(error)); return; }
   toast('🕊 '+t('booked')+' '+B.date+' · '+fmtMin(B.slot));
   await loadClientHome(); showView('client');
+  document.getElementById('my-bookings').scrollIntoView({behavior:'smooth',block:'center'});   // сразу к записи — там адрес
 }
 
 /* свайп по календарю: влево — вперёд, вправо — назад (то же, что стрелки). Вертикальная прокрутка и тапы по отрезкам не затронуты */
