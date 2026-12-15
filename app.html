@@ -115,8 +115,12 @@
   .day-btn .dn { font-family:var(--ft); font-size:19px; margin-top:2px; }
   .day-btn.sel { background:var(--chocolate); color:var(--milk); border-color:var(--chocolate); }
   .day-btn.sel .dw { color:rgba(252,250,246,.7); }
-  .day-btn .dm { font-size:11px; color:var(--muted); margin-top:1px; }
-  .day-btn.sel .dm { color:rgba(252,250,246,.7); }
+  .bcal{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .bcal-d{ aspect-ratio:1; border-radius:10px; border:1.5px solid transparent; background:none; padding:0; display:flex; align-items:center; justify-content:center; font-family:var(--fu); font-size:16px; font-weight:500; color:var(--muted); opacity:.45; }
+  .bcal-d.on{ background:#fff; border-color:rgba(43,31,22,.15); color:var(--ink); font-weight:600; opacity:1; cursor:pointer; }
+  .bcal-d.today{ border-color:var(--gold); }
+  .bcal-d.sel{ background:var(--chocolate); color:var(--milk); border-color:var(--chocolate); }
+  .bcal-nav .chip[disabled]{ visibility:hidden; }
   .lic-note { display:flex; gap:8px; align-items:flex-start; background:rgba(138,155,110,.1); border:1px solid rgba(138,155,110,.35); border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.5; margin-top:10px; }
 
   /* calendar */
@@ -441,7 +445,7 @@
     </div>
     <div class="card hidden" id="b-datecard">
       <div class="sect" style="margin-top:0" data-i="chooseday">2 · Choose a day</div>
-      <div class="day-strip" id="b-days"></div>
+      <div id="b-days"></div>
       <div id="b-slots-wrap" class="hidden">
         <div class="sect" data-i="chooseslot">3 · Open slots</div>
         <div class="slotgrid" id="b-slots"></div>
@@ -450,7 +454,7 @@
     <div class="card hidden" id="b-confirm">
       <div class="sect" style="margin-top:0" data-i="confirmtitle">Confirm booking</div>
       <div class="bk-row"><div><div class="t1" id="c-line1"></div><div class="t2" id="c-line2"></div></div><div class="p" id="c-price" style="font-family:var(--ft);font-size:22px"></div></div>
-      <p class="note" data-i="holdnote">Payments are off during beta — you'll pay the master directly. Card hold & auto-charge arrive with Stripe this fall.</p>
+      <p class="note" data-i="holdnote">You pay the master directly at your visit. Card payment in the app is coming later.</p>
       <button class="btn gold" onclick="confirmBooking()" data-i="bookbtn">Book this slot</button>
     </div>
   </div>
@@ -641,7 +645,7 @@ const D = {
  chooseday:{en:'2 · Choose a day',ru:'2 · Выберите день',es:'2 · Elige un día'},
  chooseslot:{en:'3 · Open slots',ru:'3 · Свободные окна',es:'3 · Horarios libres'},
  confirmtitle:{en:'Confirm booking',ru:'Подтверждение записи',es:'Confirmar cita'},
- holdnote:{en:"Payments are off during beta — you'll pay the master directly. Card hold & auto-charge arrive with Stripe this fall.",ru:'В бете оплата напрямую мастеру. Заморозка карты и автосписание появятся со Stripe этой осенью.',es:'Durante la beta pagas directamente a tu manicurista. La retención de tarjeta y el cobro automático llegan con Stripe este otoño.'},
+ holdnote:{en:'You pay the master directly at your visit. Card payment in the app is coming later.',ru:'Оплата напрямую мастеру во время визита. Оплата картой в приложении появится позже.',es:'Pagas directamente al profesional durante la visita. El pago con tarjeta en la app llegará más adelante.'},
  bookbtn:{en:'Book this slot',ru:'Записаться',es:'Reservar'},
  mystudio:{en:'My studio',ru:'Моя студия',es:'Mi estudio'},
  tprofile:{en:'Profile',ru:'Профиль',es:'Perfil'}, tservices:{en:'Services',ru:'Услуги',es:'Servicios'}, tschedule:{en:'Schedule',ru:'График',es:'Horario'},
@@ -2115,28 +2119,35 @@ function nyNow(){
   return { iso:p.year+'-'+p.month+'-'+p.day, min:(+p.hour%24)*60+(+p.minute) };
 }
 const BOOK_AHEAD_DAYS=42;   // клиент видит дни на 6 недель вперёд
-function buildDays(){
-  const strip=document.getElementById('b-days'); strip.innerHTML='';
-  const workDays=new Set(B.schedule.map(r=>r.weekday));
-  let today=plD(nyNow().iso);
+function bRange(){   // с какого по какой день клиент может записаться
+  let from=plD(nyNow().iso);
   const of=B.master.booking_open_from ? plD(B.master.booking_open_from) : null;
-  if(of && of>today) today=of;                  // запись ещё не открыта — дни считаются от даты открытия
-  for(let i=0;i<BOOK_AHEAD_DAYS;i++){
-    const dt=new Date(today); dt.setDate(today.getDate()+i);
-    const wd=dt.getDay();
-    if(!workDays.has(wd)) continue;
-    const di=iso(dt);   // дата кнопки = тот же день, что на ней написан
-    const b=document.createElement('button'); b.className='day-btn';
-    b.innerHTML=`<div class="dw">${DAYS[L][wd]}</div><div class="dn">${dt.getDate()}</div><div class="dm">${MONTHS[L][dt.getMonth()].slice(0,3)}</div>`;
-    b.onclick=()=>pickDay(di, wd, b);
-    strip.appendChild(b);
-  }
-  if(!strip.children.length) strip.innerHTML='<span class="note">'+t('noschedyet')+'</span>';
+  if(of && of>from) from=of;                    // запись ещё не открыта — 6 недель считаются от даты открытия
+  const to=new Date(from); to.setDate(from.getDate()+BOOK_AHEAD_DAYS-1);
+  return {from,to};
+}
+function buildDays(){   // календарь открывается на месяце первого доступного дня
+  const r=bRange(); B.cal=new Date(r.from.getFullYear(),r.from.getMonth(),1); bDrawMonth();
+}
+function bMonthMove(d){ B.cal=new Date(B.cal.getFullYear(),B.cal.getMonth()+d,1); bDrawMonth(); }
+function bDrawMonth(){
+  const box=document.getElementById('b-days');
+  const workDays=new Set(B.schedule.map(r=>r.weekday));
+  if(!workDays.size){ box.innerHTML='<span class="note">'+t('noschedyet')+'</span>'; return; }
+  const r=bRange(), y=B.cal.getFullYear(), m=B.cal.getMonth(), last=new Date(y,m+1,0).getDate(), todayIso=nyNow().iso;
+  const canPrev=B.cal>new Date(r.from.getFullYear(),r.from.getMonth(),1), canNext=B.cal<new Date(r.to.getFullYear(),r.to.getMonth(),1);
+  let h=`<div class="pl-nav bcal-nav"><button type="button" class="chip sm" onclick="bMonthMove(-1)" ${canPrev?'':'disabled'}>←</button><div class="pl-title">${MONTHS[L][m]} ${y}</div><button type="button" class="chip sm" onclick="bMonthMove(1)" ${canNext?'':'disabled'}>→</button></div>`;
+  h+='<div class="pl-mdays">'+[1,2,3,4,5,6,0].map(d=>`<div>${DAYS[L][d]}</div>`).join('')+'</div><div class="bcal">';
+  for(let i=0, shift=(new Date(y,m,1).getDay()+6)%7; i<shift; i++) h+='<div></div>';
+  for(let d=1; d<=last; d++){ const dt=new Date(y,m,d), di=iso(dt), wd=dt.getDay();
+    const on = dt>=r.from && dt<=r.to && workDays.has(wd);      // рабочий день мастера внутри открытых 6 недель
+    h+=`<button type="button" class="bcal-d ${on?'on':''} ${di===todayIso?'today':''} ${B.date===di?'sel':''}" ${on?`onclick="pickDay('${di}',${wd},this)"`:'disabled'}>${d}</button>`; }
+  box.innerHTML=h+'</div>';
 }
 async function pickDay(iso, wd, btn){
   B.date=iso; B.slot=null;
   const om=document.getElementById('b-slotmsg'); if(om) om.remove();
-  document.querySelectorAll('.day-btn').forEach(x=>x.classList.remove('sel'));
+  document.querySelectorAll('#b-days .bcal-d').forEach(x=>x.classList.remove('sel'));
   btn.classList.add('sel');
   const wrap=document.getElementById('b-slots-wrap'); wrap.classList.remove('hidden');
   const grid=document.getElementById('b-slots'); grid.innerHTML='<span class="spin"></span>';
@@ -2201,7 +2212,7 @@ async function confirmBooking(){
   if(error){
     if(/slot_taken|duplicate key|bookings_active_slot/i.test(error.message||'')){   // пока клиент выбирал, время занял другой — показываем свежие окна
       toast(t('slottaken')); B.slot=null; document.getElementById('b-confirm').classList.add('hidden');
-      const sb=document.querySelector('#b-days .day-btn.sel'); if(sb) sb.click();
+      const sb=document.querySelector('#b-days .bcal-d.sel'); if(sb) sb.click();
       const n=document.createElement('p'); n.id='b-slotmsg'; n.className='note'; n.style.cssText='color:var(--brick);font-weight:600;margin:0 0 10px'; n.textContent=t('slottaken');   // остаётся над окнами, пока клиент не выберет другой день
       document.getElementById('b-slots').before(n); n.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     toast(bkErr(error)); return; }
