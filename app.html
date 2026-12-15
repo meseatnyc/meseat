@@ -93,6 +93,7 @@
   .bk-row:last-child { border-bottom:none; }
   .bk-row .t1 { font-size:15px; font-weight:500; }
   .bk-row .t2 { font-size:13px; color:var(--ink2); margin-top:2px; }
+  #my-bookings .bk-row .t2, #b-confirm .bk-row .t2 { font-size:15px; font-weight:500; color:var(--ink); margin-top:4px; }   /* у клиента день, время, цена и адрес — крупнее и тёмным */
   .status { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; padding:3px 8px; border-radius:10px; }
   .status.confirmed { color:var(--olive); border:1px solid rgba(138,155,110,.5); }
   .status.completed { color:var(--bronze); border:1px solid rgba(122,94,20,.45); }
@@ -2063,11 +2064,11 @@ async function loadMyBookings(){
     const canCancel = b.status==='confirmed';
     const addr = (b.status==='confirmed'&&b.date>=todayIso) ? ADDR[b.master_id] : null;
     d.innerHTML=`<div><div class="t1">${esc(bkSvcText(b))} · ${esc(b.masters?.pro_name||'')}</div>
-      <div class="t2">${b.date} · ${b.start_time.slice(0,5)} · ${money(b.price_cents)}</div></div>
-      <div style="display:flex;gap:6px;align-items:center"><span class="status ${b.status}">${t('st_'+b.status)}</span>
+      <div class="t2">${bDateTxt(b.date)} · ${fmtMin(toMin(b.start_time.slice(0,5)))} · ${money(b.price_cents)}</div></div>
+      <div style="display:flex;gap:6px;align-items:center;order:3;margin-top:10px"><span class="status ${b.status}">${t('st_'+b.status)}</span>
       ${canCancel?`<button class="btn sm danger" onclick="cancelBk('${b.id}')">${t('cancel')}</button>`:''}</div>
-      ${addr?`<div class="t2" style="flex-basis:100%;margin-top:6px">📍 ${esc(addr)}</div>`:''}`;
-    if(addr){ d.style.flexWrap='wrap'; d.firstElementChild.style.cssText='flex:1 1 0;min-width:0'; }   // адрес — отдельной строкой на всю ширину, остальное в строке как было
+      ${addr?`<div class="t2" style="flex-basis:100%;order:2;margin-top:6px">📍 ${esc(addr)}</div>`:''}`;
+    d.style.flexWrap='wrap'; d.firstElementChild.style.flexBasis='100%';   // услуга и день — на всю ширину; статус и «Отменить» уходят строкой ниже
     box.appendChild(d);
   });
 }
@@ -2192,12 +2193,19 @@ async function pickDay(iso, wd, btn){
   if(!slots.length) grid.innerHTML='<span class="note">'+t('noslots')+'</span>';
 }
 function toMin(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
+/* дата для клиента: «Вт, 5 января» на языке страницы; год дописывается, только если он не текущий */
+function bDateTxt(di){
+  const d=plD(di), y=d.getFullYear()!==+nyNow().iso.slice(0,4);
+  let dm; try{ dm=new Intl.DateTimeFormat(L==='en'?'en-US':L, y?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'long'}).format(d).replace(/\s*г\.$/,''); }
+  catch(e){ dm=d.getDate()+' '+MONTHS[L][d.getMonth()]+(y?' '+d.getFullYear():''); }
+  return DAYS[L][d.getDay()]+', '+dm;
+}
 function fmtMin(m){ let h=Math.floor(m/60), mm=m%60; const ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+String(mm).padStart(2,'0')+' '+ap; }
 function bSelDur(){ return B.sel.reduce((s,x)=>s+x.duration_min,0); }
 function bSelPrice(){ const lo=B.sel.reduce((s,x)=>s+x.price_cents,0), hi=B.sel.reduce((s,x)=>s+(x.price_to_cents||x.price_cents),0); return hi>lo ? money(lo)+'–'+money(hi) : money(lo); }
 function showConfirm(){
   document.getElementById('c-line1').textContent=B.sel.map(x=>x.name).join(' + ')+' · '+B.master.pro_name;
-  document.getElementById('c-line2').textContent=B.date+' · '+fmtMin(B.slot);
+  document.getElementById('c-line2').textContent=bDateTxt(B.date)+' · '+fmtMin(B.slot);
   document.getElementById('c-price').textContent=bSelPrice();
   document.getElementById('b-confirm').classList.remove('hidden');
   document.getElementById('b-confirm').scrollIntoView({behavior:'smooth'});
@@ -2216,7 +2224,7 @@ async function confirmBooking(){
       const n=document.createElement('p'); n.id='b-slotmsg'; n.className='note'; n.style.cssText='color:var(--brick);font-weight:600;margin:0 0 10px'; n.textContent=t('slottaken');   // остаётся над окнами, пока клиент не выберет другой день
       document.getElementById('b-slots').before(n); n.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     toast(bkErr(error)); return; }
-  toast('🕊 '+t('booked')+' '+B.date+' · '+fmtMin(B.slot));
+  toast('🕊 '+t('booked')+' '+bDateTxt(B.date)+' · '+fmtMin(B.slot));
   await loadClientHome(); showView('client');
   document.getElementById('my-bookings').scrollIntoView({behavior:'smooth',block:'center'});   // сразу к записи — там адрес
 }
