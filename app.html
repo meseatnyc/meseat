@@ -92,6 +92,9 @@
   .bk-row { display:flex; justify-content:space-between; align-items:center; padding: 12px 0; border-bottom:1px solid rgba(43,31,22,.08); }
   .bk-row:last-child { border-bottom:none; }
   .bk-row .t1 { font-size:15px; font-weight:500; }
+  .m-feat{ font-size:15px; font-weight:500; color:var(--ink); margin-top:8px; }
+  .m-feat b{ font-family:var(--ft); font-size:18px; font-weight:500; color:var(--bronze); white-space:nowrap; }
+  .svc .n small i{ font-style:normal; color:var(--bronze); font-weight:600; }
   .bk-row .t2 { font-size:13px; color:var(--ink2); margin-top:2px; }
   #my-bookings .bk-row .t2, #b-confirm .bk-row .t2 { font-size:15px; font-weight:500; color:var(--ink); margin-top:4px; }   /* у клиента день, время, цена и адрес — крупнее и тёмным */
   .status { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; padding:3px 8px; border-radius:10px; }
@@ -679,7 +682,11 @@ const D = {
  verifwait:{en:'⏳ Your profile is pending verification — clients will see you once approved.',ru:'⏳ Профиль на проверке — клиенты увидят тебя после подтверждения.',es:'⏳ Tu perfil está en verificación — las clientas te verán cuando sea aprobado.'},
  verifok:{en:'✅ Verified — your profile is live for clients.',ru:'✅ Проверено — твой профиль виден клиентам.',es:'✅ Verificado — tu perfil ya es visible para las clientas.'},
  booked:{en:"You're booked.",ru:'Вы записаны.',es:'Cita reservada.'},
- from:{en:'from',ru:'от',es:'desde'}, iwant:{en:'I want this',ru:'Хочу так же',es:'Quiero esto'},
+ from:{en:'from',ru:'от',es:'desde'},
+ svcfeat:{en:'Show on my card',ru:'Показывать на карточке',es:'Mostrar en mi tarjeta'},
+ svcfeathint:{en:'Clients see this service and its price on your card in the catalog. You can pick one.',ru:'Эту услугу и её цену клиенты видят на твоей карточке в каталоге. Выбрать можно одну.',es:'Los clientes ven este servicio y su precio en tu tarjeta del catálogo. Puedes elegir uno.'},
+ svcfeatmark:{en:'on your card',ru:'на карточке',es:'en tu tarjeta'},
+ svcfeatneed:{en:'Pick the service for your catalog card: open a service and turn on “Show on my card”. Until you do, clients see your card without a price.',ru:'Выбери услугу для своей карточки в каталоге: открой услугу и отметь «Показывать на карточке». Пока она не выбрана, клиенты видят карточку без цены.',es:'Elige el servicio para tu tarjeta del catálogo: abre un servicio y activa «Mostrar en mi tarjeta». Hasta entonces, los clientes ven tu tarjeta sin precio.'}, iwant:{en:'I want this',ru:'Хочу так же',es:'Quiero esto'},
  cancel:{en:'Cancel',ru:'Отменить',es:'Cancelar'}, done:{en:'Mark completed',ru:'Выполнено',es:'Completado'},
  /* password reset */
  forgotq:{en:'Forgot your password?',ru:'Забыли пароль?',es:'¿Olvidaste tu contraseña?'},
@@ -1103,13 +1110,15 @@ async function loadServices(){
   act.forEach(s=>{
     if(s===firstAdd){ const hd=document.createElement('div'); hd.className='svc-hd'; hd.textContent=t('pstadd'); box.appendChild(hd); }
     const d=document.createElement('div'); d.className='svc tap'; d.id='svc-'+s.id; d.onclick=()=>svcEditSheet(s.id);
-    d.innerHTML=`<div class="n">${esc(s.name)}<small>${durText(s)}</small></div>
+    d.innerHTML=`<div class="n">${esc(s.name)}<small>${durText(s)}${s.is_featured&&!s.is_addon?` · <i>${t('svcfeatmark')}</i>`:''}</small></div>
       <div style="display:flex;gap:8px;align-items:center"><span class="p">${priceText(s)}</span>
       <button class="btn sm danger" onclick="event.stopPropagation();svcDelAsk('${s.id}')">✕</button></div>`;
     box.appendChild(d);
     const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; sel.appendChild(o);
   });
   if(!(data||[]).length) box.innerHTML='<span class="note">'+t('nosvcadd')+'</span>';
+  else if(act.some(s=>!s.is_addon) && !act.some(s=>s.is_featured&&!s.is_addon)){   // услуга для карточки не выбрана — подсказка; сама программа ничего не подставляет
+    const n=document.createElement('p'); n.className='opt-need'; n.style.margin='0 0 8px'; n.textContent=t('svcfeatneed'); box.prepend(n); }
   svcPresets(data||[]);
 }
 /* готовые названия услуг — бледным списком под своими; только названия, время и цену мастер ставит сам */
@@ -1201,7 +1210,9 @@ function svcEditSheet(id){
       <input type="number" id="es-price" min="0" placeholder="${t('phfrom')}" value="${sv.price_cents/100}">
       <input type="number" id="es-price-to" min="0" placeholder="${t('phto')}" value="${sv.price_to_cents?sv.price_to_cents/100:''}">
     </div>
-    <div class="optrow"><button type="button" class="chip sm ${sv.is_addon?'active':''}" id="es-addon" onclick="this.classList.toggle('active')">${t('svcaddon')}</button></div>
+    <div class="optrow"><button type="button" class="chip sm ${sv.is_addon?'active':''}" id="es-addon" onclick="this.classList.toggle('active');if(this.classList.contains('active'))document.getElementById('es-feat').classList.remove('active')">${t('svcaddon')}</button></div>
+    <div class="optrow"><button type="button" class="chip sm ${sv.is_featured&&!sv.is_addon?'active':''}" id="es-feat" onclick="this.classList.toggle('active');if(this.classList.contains('active'))document.getElementById('es-addon').classList.remove('active')">${t('svcfeat')}</button></div>
+    <p class="note" style="display:block;margin:0 0 10px">${t('svcfeathint')}</p>
     <p class="note" style="margin-top:0">${t('svcedithint')}</p>
     <div class="pl-actions" style="margin-top:14px">
       <button class="btn full" id="es-go" onclick="svcEditSave('${id}')">${t('plsavechg')}</button>
@@ -1220,7 +1231,7 @@ async function svcEditSave(id){
   if(durTo&&durTo<=dur){ toast(t('durtogt')); return; }
   if(priceTo!==null&&priceTo<=price){ toast(t('pricetogt')); return; }
   const btn=document.getElementById('es-go'); btn.disabled=true;
-  const {data,error}=await db.from('services').update({name,duration_min:dur,duration_to_min:durTo,price_cents:price,price_to_cents:priceTo,is_addon:addon}).eq('id',id).select('id');
+  const {data,error}=await db.from('services').update({name,duration_min:dur,duration_to_min:durTo,price_cents:price,price_to_cents:priceTo,is_addon:addon,is_featured:!addon&&document.getElementById('es-feat').classList.contains('active')}).eq('id',id).select('id');   // у мастера одна услуга на карточке: прежнюю отметку база снимает сама
   btn.disabled=false;
   if(error){ toast('⚠ '+error.message); return; }
   if(!(data||[]).length){ toast(t('plnosave')); return; }
@@ -2038,14 +2049,13 @@ async function loadClientHome(){
   if(!(data||[]).length){ box.innerHTML='<div class="card"><span class="note">'+t('nomastersyet')+'</span></div>'; return; }
   for(const m of data){
     const {data:svcs0}=await db.from('services').select('*').eq('master_id',m.id).eq('active',true).order('price_cents');
-    const svcs=(svcs0||[]).filter(s=>!s.is_addon);   // «от $…» считается только по основным услугам
-    const minP=svcs.length?money(svcs[0].price_cents):'';
+    const feat=(svcs0||[]).find(s=>s.is_featured&&!s.is_addon);   // на карточке — услуга, которую мастер сам выбрал главной; не выбрал — карточка без цены
     const d=document.createElement('div'); d.className='card m-card';
     d.onclick=()=>openMaster(m);
     d.innerHTML=`<div><div class="m-name">${esc(m.pro_name||'Master')}</div>
       <div class="m-meta">📍 ${esc(m.neighborhood||'NYC')} ${m.duo_session?'· Duo':''}</div>
-      <div class="m-bio">${esc((m.bio||'').slice(0,90))}</div></div>
-      <div style="text-align:right"><span class="badge">NYS ✓</span>${minP?`<div style="margin-top:8px;font-family:var(--ft);font-size:18px">${t('from')} ${minP}</div>`:''}</div>`;
+      <div class="m-bio">${esc((m.bio||'').slice(0,90))}</div>${feat?`<div class="m-feat">${esc(feat.name)} · <b>${priceText(feat)}</b></div>`:''}</div>
+      <div style="text-align:right"><span class="badge">NYS ✓</span></div>`;
     box.appendChild(d);
   }
   loadMyBookings();
