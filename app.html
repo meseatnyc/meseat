@@ -286,6 +286,15 @@
   .hw-day .go{ color:var(--ink2); font-size:18px; }
   .pl-block.brk{ background:repeating-linear-gradient(135deg, rgba(228,221,204,.9) 0 8px, rgba(228,221,204,.55) 8px 16px); }
   .opt-need{ color:var(--brick); font-weight:600; font-size:13.5px; margin:6px 0 0; }
+  .move-hd{ font-size:14.5px; line-height:1.45; color:var(--ink); background:var(--beige,#E4DDCC); border-radius:12px; padding:12px 14px; margin:0 0 12px; }
+  .move-hd b{ display:block; font-size:16px; margin-bottom:2px; }
+  .su-q{ font-size:15px; font-weight:600; color:var(--ink); margin:2px 0 12px; }
+  .role-card{ display:block; width:100%; text-align:left; padding:16px 18px; margin:0 0 10px; border-radius:14px; border:1px solid rgba(43,31,22,.28); background:transparent; cursor:pointer; font-family:var(--fu); color:var(--ink); }
+  .role-card b{ display:block; font-size:18px; font-weight:600; }
+  .role-card small{ display:block; font-size:14px; color:var(--muted); margin-top:4px; }
+  .su-who{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:0 0 10px; margin:0 0 4px; border-bottom:1px solid rgba(43,31,22,.14); }
+  .su-who b{ font-size:16px; font-weight:600; color:var(--ink); }
+  .su-who a{ font-size:14px; color:var(--bronze); text-decoration:underline; white-space:nowrap; }
   .pl-svh{ padding:8px 12px 4px; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); border-top:1px solid rgba(43,31,22,.08); background:rgba(228,221,204,.35); }
   .svc-hd{ font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); margin:18px 0 2px; }
   .svc-warn{ padding:10px 0 12px; border-bottom:1px solid rgba(43,31,22,.08); font-size:13.5px; line-height:1.45; color:var(--brick); }
@@ -376,27 +385,33 @@
       </div>
 
       <div id="f-signup" class="hidden">
-        <label data-i="iam">I am a</label>
-        <div class="chips">
-          <button class="chip active" id="role-client" onclick="pickRole('client')" data-i="aclient">Client</button>
-          <button class="chip" id="role-master" onclick="pickRole('master')" data-i="amaster">Nail master</button>
+        <div id="su-pick">
+          <p class="su-q" data-i="suwho">Who are you signing up as?</p>
+          <button type="button" class="role-card" id="role-client" onclick="pickRole('client')"><b data-i="rcl">I'm a client</b><small data-i="rcls">I want to book an appointment</small></button>
+          <button type="button" class="role-card" id="role-master" onclick="pickRole('master')"><b data-i="rms">I'm a nail master</b><small data-i="rmss">I take clients and manage my schedule</small></button>
         </div>
+        <div id="su-form" class="hidden">
+        <div class="su-who"><b id="su-who-t"></b><a href="#" onclick="pickRole(null);return false" data-i="suchange">Change</a></div>
         <label data-i="fullname">Full name</label>
-        <input type="text" id="su-name" data-ph="phname" placeholder="Snezhana Vaneeva">
+        <input type="text" id="su-name" data-ph="phname" placeholder="First and last name">
         <label data-i="phone">Phone</label>
-        <input type="tel" id="su-phone" placeholder="+1 ...">
+        <input type="tel" id="su-phone" placeholder="+1 ..." autocomplete="tel">
+        </div>
       </div>
 
+      <div id="a-fields">
       <label>Email</label>
       <input type="email" id="a-email" data-ph="phemail" placeholder="you@email.com" autocomplete="email">
       <label data-i="password">Password</label>
       <input type="password" id="a-pass" placeholder="••••••••" autocomplete="current-password">
 
       <button class="btn" id="a-go" onclick="doAuth()" data-i="signin2">Sign in</button>
+      <p class="note center hidden" id="su-one" data-i="suone">One account per email and phone number.</p>
       <p class="note center" id="a-msg"></p>
       <p class="note center" id="a-forgot-wrap" style="margin-top:12px">
         <a href="#" onclick="showView('forgot');return false" style="color:var(--muted);text-decoration:underline" data-i="forgotq">Forgot your password?</a>
       </p>
+      </div>
     </div>
   </div>
 
@@ -456,10 +471,10 @@
       </div>
     </div>
     <div class="card hidden" id="b-confirm">
-      <div class="sect" style="margin-top:0" data-i="confirmtitle">Confirm booking</div>
+      <div class="sect" style="margin-top:0" id="c-title" data-i="confirmtitle">Confirm booking</div>
       <div class="bk-row"><div><div class="t1" id="c-line1"></div><div class="t2" id="c-line2"></div></div><div class="p" id="c-price" style="font-family:var(--ft);font-size:22px"></div></div>
       <p class="note" data-i="holdnote">You pay the master directly at your visit. Card payment in the app is coming later.</p>
-      <button class="btn gold" onclick="confirmBooking()" data-i="bookbtn">Book this slot</button>
+      <button class="btn gold" id="c-go" onclick="confirmBooking()" data-i="bookbtn">Book this slot</button>
     </div>
   </div>
 
@@ -479,9 +494,10 @@
     <div id="mt-profile">
       <div class="card">
         <label data-i="proname">Professional name (shown to clients)</label>
-        <input type="text" id="mp-proname" data-ph="phproname" placeholder="Nani Senior">
+        <input type="text" id="mp-proname" data-ph="phproname" placeholder="Your name for clients">
         <label data-i="license">NYS license number *</label>
-        <input type="text" id="mp-license" placeholder="1234567">
+        <input type="text" id="mp-license" placeholder="AENS-00-00000" autocapitalize="characters" autocomplete="off">
+        <p class="note" id="lic-reg" style="font-weight:600;margin:6px 0 0"></p>
         <div class="lic-note">🛡 <span data-i="licnote">We verify every license with NYS. Your profile stays hidden from clients until verified — usually under 24 hours.</span></div>
         <label data-i="licphoto">License photo</label>
         <input type="file" id="mp-licfile" accept="image/*">
@@ -602,12 +618,12 @@
 
     <div id="mt-portfolio" class="hidden">
       <div class="card">
-        <label data-i="upwork">Upload a work photo</label>
-        <input type="file" id="pf-file" accept="image/*" multiple>
-        <p class="note" data-i="upto10">Up to 10 photos at once</p>
         <label data-i="linksvc">Link to service (for "I want this")</label>
         <select id="pf-svc"></select>
-        <button class="btn sec" onclick="uploadWork()" data-i="upload">Upload</button>
+        <input type="file" id="pf-file" accept="image/*" multiple onchange="uploadWork()" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+        <label for="pf-file" class="btn sec" id="pf-pick" style="display:block;text-align:center;cursor:pointer;text-transform:none;letter-spacing:0" data-i="pfpick">Choose photos</label>
+        <p class="note" data-i="upto10">Up to 10 photos at once. They upload right after you choose them.</p>
+        <p class="note" id="pf-msg" style="font-weight:600;color:var(--ink)"></p>
         <div class="pf-grid" id="pf-grid"></div>
       </div>
     </div>
@@ -626,7 +642,7 @@ const db = supabase.createClient(SB_URL, SB_KEY);
 let ME = null;          // auth user
 let MYPROF = null;      // profiles row
 let MYMASTER = null;    // masters row (if master)
-let signupRole = 'client';
+let signupRole = null;   // роль не выбрана заранее: человек сам нажимает «Клиент» или «Мастер»
 let authMode = 'in';
 let B = { master:null, services:[], schedule:[], sel:[], service:null, date:null, slot:null };
 
@@ -679,7 +695,10 @@ const D = {
  upwork:{en:'Upload a work photo',ru:'Загрузить фото работы',es:'Subir foto de trabajo'},
  linksvc:{en:'Link to service (for "I want this")',ru:'Привязать к услуге (для «Хочу так же»)',es:'Vincular a un servicio (para "Quiero esto")'},
  upload:{en:'Upload',ru:'Загрузить',es:'Subir'},
- verifwait:{en:'⏳ Your profile is pending verification — clients will see you once approved.',ru:'⏳ Профиль на проверке — клиенты увидят тебя после подтверждения.',es:'⏳ Tu perfil está en verificación — las clientas te verán cuando sea aprobado.'},
+ verifwait:{en:'⏳ Your profile is under review. For now you can set up your profile, services, portfolio and hours. Bookings open once your license is confirmed.',ru:'⏳ Профиль на проверке. Пока можно настроить профиль, услуги, портфолио и часы работы. Записи откроются после подтверждения лицензии.',es:'⏳ Tu perfil está en revisión. Por ahora puedes preparar tu perfil, servicios, portafolio y horario. Las citas se abren cuando se confirme tu licencia.'},
+ nvtitle:{en:'Bookings open after your license is confirmed',ru:'Записи откроются после подтверждения лицензии',es:'Las citas se abren cuando se confirme tu licencia'},
+ nvtext:{en:'Your profile is under review. Meanwhile, set up your profile, services, portfolio and working hours, so everything is ready on day one.',ru:'Профиль сейчас на проверке. Пока настрой профиль, услуги, портфолио и часы работы, чтобы в первый же день всё было готово.',es:'Tu perfil está en revisión. Mientras tanto, prepara tu perfil, servicios, portafolio y horario para tener todo listo desde el primer día.'},
+ nvok:{en:'Got it',ru:'Понятно',es:'Entendido'},
  verifok:{en:'✅ Verified — your profile is live for clients.',ru:'✅ Проверено — твой профиль виден клиентам.',es:'✅ Verificado — tu perfil ya es visible para las clientas.'},
  booked:{en:"You're booked.",ru:'Вы записаны.',es:'Cita reservada.'},
  from:{en:'from',ru:'от',es:'desde'},
@@ -819,9 +838,9 @@ const D = {
  st_cancelled_master:{en:'Cancelled by master',ru:'Отменено мастером',es:'Cancelada por la manicurista'},
  st_no_show:{en:'No-show',ru:'Неявка',es:'Ausencia'},
  /* placeholders */
- phname:{en:'Snezhana Vaneeva',ru:'Снежана Ванеева',es:'María González'},
+ phname:{en:'First and last name',ru:'Имя и фамилия',es:'Nombre y apellido'},
  phemail:{en:'you@email.com',ru:'you@email.com',es:'tu@email.com'},
- phproname:{en:'Nani Senior',ru:'Nani Senior',es:'Nani Senior'},
+ phproname:{en:'Your name for clients',ru:'Ваше имя для клиентов',es:'Tu nombre para clientes'},
  phhood:{en:'Midtown, Manhattan',ru:'Мидтаун, Манхэттен',es:'Midtown, Manhattan'},
  phaddr:{en:'Street, building, floor or suite',ru:'Улица, дом, этаж или кабинет',es:'Calle, número, piso o local'},
  phbio:{en:'Soft gel & precision nail art. 6+ years in NYC.',ru:'Гель и точный nail-арт. 6+ лет в Нью-Йорке.',es:'Soft gel y nail art de precisión. 6+ años en NYC.'},
@@ -830,7 +849,18 @@ const D = {
  nosvcyet:{en:'No services yet.',ru:'Услуг пока нет.',es:'Aún no hay servicios.'},
  emailpass:{en:'Email and password, please.',ru:'Введите email и пароль.',es:'Correo y contraseña, por favor.'},
  fillsvc:{en:'Fill name, duration, price',ru:'Заполни название, длительность, цену',es:'Completa nombre, duración y precio'},
+ svcdup:{en:'You already have a service with this name.',ru:'Услуга с таким названием у тебя уже есть.',es:'Ya tienes un servicio con este nombre.'},
  entername:{en:'Please enter your name.',ru:'Введите имя.',es:'Escribe tu nombre.'},
+ suwho:{en:'Who are you signing up as?',ru:'Кто вы?',es:'¿Cómo te registras?'},
+ rcl:{en:"I'm a client",ru:'Я клиент',es:'Soy cliente'}, rcls:{en:'I want to book an appointment',ru:'Хочу записаться к мастеру',es:'Quiero reservar una cita'},
+ rms:{en:"I'm a nail master",ru:'Я мастер маникюра',es:'Soy manicurista'}, rmss:{en:'I take clients and manage my schedule',ru:'Принимаю клиентов и веду своё расписание',es:'Atiendo clientes y llevo mi agenda'},
+ suwhocl:{en:'Client sign-up',ru:'Регистрация клиента',es:'Registro de cliente'}, suwhoms:{en:'Nail master sign-up',ru:'Регистрация мастера',es:'Registro de manicurista'},
+ suchange:{en:'Change',ru:'Изменить',es:'Cambiar'},
+ suone:{en:'One account per email and phone number.',ru:'Один аккаунт на один email и один номер телефона.',es:'Una cuenta por correo y número de teléfono.'},
+ needphone:{en:'Please enter your phone number (10 digits).',ru:'Укажите номер телефона (10 цифр).',es:'Escribe tu número de teléfono (10 dígitos).'},
+ phonetaken:{en:'This phone number is already registered. Sign in to your account.',ru:'Этот номер уже зарегистрирован. Войдите в свой аккаунт.',es:'Este número ya está registrado. Entra en tu cuenta.'},
+ emailtaken:{en:'This email is already registered. Sign in to your account.',ru:'Этот email уже зарегистрирован. Войдите в свой аккаунт.',es:'Este correo ya está registrado. Entra en tu cuenta.'},
+ pickrole:{en:'Choose who you are: a client or a nail master.',ru:'Выберите, кто вы: клиент или мастер маникюра.',es:'Elige quién eres: cliente o manicurista.'},
  confirmmail:{en:'Check your email to confirm, then sign in.',ru:'Проверьте почту и подтвердите email, затем войдите.',es:'Revisa tu correo para confirmar y luego entra.'},
  enteremail:{en:'Enter your email.',ru:'Введите email.',es:'Escribe tu correo.'},
  pass6:{en:'At least 6 characters.',ru:'Минимум 6 символов.',es:'Mínimo 6 caracteres.'},
@@ -838,6 +868,11 @@ const D = {
  passupdated:{en:'Password updated ✓',ru:'Пароль обновлён ✓',es:'Contraseña actualizada ✓'},
  finishsignup:{en:'Finish sign-up: name & role, then Create account.',ru:'Завершите регистрацию: имя и роль, затем «Создать аккаунт».',es:'Termina el registro: nombre y rol, luego "Crear cuenta".'},
  fillprofile:{en:'Fill your profile — license first.',ru:'Заполни профиль — начнём с лицензии.',es:'Completa tu perfil — primero la licencia.'},
+ licnf:{en:'This number is not in the New York State license registry. Check it: it is printed on your license, for example AENS-00-00000.',ru:'Такого номера нет в реестре лицензий штата Нью-Йорк. Проверь номер: он напечатан на лицензии, например AENS-00-00000.',es:'Este número no está en el registro de licencias del estado de Nueva York. Revísalo: está impreso en tu licencia, por ejemplo AENS-00-00000.'},
+ lictype:{en:'This license does not cover nail services. A Nail Specialty or Cosmetology license is needed.',ru:'Эта лицензия не даёт права на услуги маникюра. Нужна лицензия Nail Specialty или Cosmetology.',es:'Esta licencia no cubre servicios de uñas. Se necesita una licencia Nail Specialty o Cosmetology.'},
+ licexp:{en:'This license has expired.',ru:'Срок этой лицензии истёк.',es:'Esta licencia ha vencido.'},
+ licfound:{en:'Found in the NYS registry',ru:'Найдена в реестре штата',es:'Encontrada en el registro del estado'}, licuntil:{en:'valid until',ru:'действует до',es:'válida hasta'},
+ licoff:{en:'The state registry is not responding right now. The number is saved and will be checked later.',ru:'Реестр штата сейчас не отвечает. Номер сохранён, проверим позже.',es:'El registro del estado no responde ahora. El número se guardó y se revisará más tarde.'},
  licrequired:{en:'NYS license is required — registration is impossible without it.',ru:'Лицензия NYS обязательна — без неё регистрация невозможна.',es:'La licencia NYS es obligatoria — sin ella no hay registro.'},
  profilesaved:{en:'Profile saved 🕊 Pending verification.',ru:'Профиль сохранён 🕊 Ожидает проверки.',es:'Perfil guardado 🕊 Pendiente de verificación.'},
  nosvcadd:{en:'No services yet — add your first below.',ru:'Услуг пока нет — добавь первую ниже.',es:'Aún no hay servicios — agrega el primero abajo.'},
@@ -849,10 +884,16 @@ const D = {
  noschedyet:{en:'Master has not opened a schedule yet.',ru:'Мастер ещё не открыл график.',es:'La manicurista aún no ha abierto su horario.'},
  noslots:{en:'No open slots this day.',ru:'На этот день окон нет.',es:'No hay horarios libres este día.'},
  slottaken:{en:'This time was just taken. Please choose another.',ru:'Это время только что заняли. Выберите другое.',es:'Ese horario acaba de ocuparse. Elige otro.'},
+ move:{en:'Change',ru:'Изменить',es:'Cambiar'}, movehd:{en:'Changing your booking',ru:'Изменение записи',es:'Cambio de cita'}, movenow:{en:'Your booking',ru:'Ваша запись',es:'Tu cita'},
+ movepick:{en:'You can change the services, the day and the time.',ru:'Можно поменять услуги, день и время.',es:'Puedes cambiar los servicios, el día y la hora.'},
+ movetitle:{en:'Confirm the change',ru:'Подтвердите изменение',es:'Confirma el cambio'}, movebtn:{en:'Save my booking',ru:'Сохранить запись',es:'Guardar mi cita'},
+ moved:{en:'Booking changed:',ru:'Запись изменена:',es:'Cita cambiada:'},
+ movelate:{en:'Less than 24 hours before the visit: only the master can change the booking. Please message your master.',ru:'До визита меньше 24 часов: изменить запись может только мастер. Напишите мастеру.',es:'Faltan menos de 24 horas: solo tu manicurista puede cambiar la cita. Escríbele.'},
  modeclient:{en:'Book for myself',ru:'Записаться самой',es:'Reservar para mí'},
  modemaster:{en:'← My studio',ru:'← Моя студия',es:'← Mi estudio'},
  noselfbook:{en:'You cannot book yourself.',ru:'Нельзя записаться к самой себе.',es:'No puedes reservarte a ti misma.'},
- upto10:{en:'Up to 10 photos at once',ru:'До 10 фото за раз',es:'Hasta 10 fotos a la vez'},
+ upto10:{en:'Up to 10 photos at once. They upload right after you choose them.',ru:'До 10 фото за раз. Загрузка начнётся сразу после выбора.',es:'Hasta 10 fotos a la vez. Se suben en cuanto las eliges.'},
+ pfpick:{en:'Choose photos',ru:'Выбрать фото',es:'Elegir fotos'}, pfdone:{en:'Uploaded',ru:'Загружено',es:'Subidas'}, pffail:{en:'Not uploaded',ru:'Не загрузилось',es:'No se subieron'},
  uploading:{en:'Uploading',ru:'Загружаю',es:'Subiendo'},
  toomany:{en:'Maximum 10 photos at once.',ru:'Максимум 10 фото за раз.',es:'Máximo 10 fotos a la vez.'},
  plwin:{en:'Time per client',ru:'Время на одного клиента',es:'Tiempo por clienta'},
@@ -954,11 +995,18 @@ function authTab(m){ authMode=m;
   document.getElementById('f-signup').classList.toggle('hidden', m==='in');
   document.getElementById('a-go').textContent = m==='in' ? t('signin2') : t('signup2');
   document.getElementById('a-msg').textContent='';
+  suStep();
 }
-function pickRole(r){ signupRole=r;
-  document.getElementById('role-client').classList.toggle('active', r==='client');
-  document.getElementById('role-master').classList.toggle('active', r==='master');
+/* регистрация в два шага: сначала «клиент или мастер», потом форма — выбор нельзя пропустить, и на форме всё время видно, кто регистрируется */
+function suStep(){ const up=authMode==='up', pick=up&&!signupRole, form=up&&!!signupRole;
+  document.getElementById('su-pick').classList.toggle('hidden', !pick);
+  document.getElementById('su-form').classList.toggle('hidden', !form);
+  document.getElementById('a-fields').classList.toggle('hidden', pick);
+  document.getElementById('su-one').classList.toggle('hidden', !form);
+  if(form) document.getElementById('su-who-t').textContent=t(signupRole==='master'?'suwhoms':'suwhocl');
 }
+function pickRole(r){ signupRole=r; document.getElementById('a-msg').textContent=''; suStep(); if(r) window.scrollTo(0,0); }
+function phoneDigits(v){ let d=(v||'').replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1); return d; }   // «+1 (704) 390-2000» и «7043902000» — один номер
 async function doAuth(){
   const email=document.getElementById('a-email').value.trim();
   const pass=document.getElementById('a-pass').value;
@@ -969,9 +1017,13 @@ async function doAuth(){
     if(authMode==='up'){
       const name=document.getElementById('su-name').value.trim();
       const phone=document.getElementById('su-phone').value.trim();
+      if(!signupRole){ suStep(); return; }
       if(!name){ msg.textContent = t('entername'); return; }
+      if(phoneDigits(phone).length<10){ msg.textContent = t('needphone'); return; }
+      const {data:taken}=await db.rpc('phone_taken',{p:phone});   // один номер — один аккаунт; проверяем до создания входа, чтобы не оставалось аккаунтов без профиля
+      if(taken===true){ msg.textContent = t('phonetaken'); return; }
       const {data,error}=await db.auth.signUp({email,password:pass});
-      if(error) throw error;
+      if(error){ if(/already registered|already exists/i.test(error.message||'')){ msg.textContent = t('emailtaken'); return; } throw error; }
       if(!data.session){ msg.textContent = t('confirmmail'); return; }
       const {error:e2}=await db.from('profiles').insert({ id:data.user.id, role:signupRole, full_name:name, phone:phone||null, lang:L });
       if(e2 && !String(e2.message).includes('duplicate')) throw e2;
@@ -1065,6 +1117,7 @@ async function loadMasterDash(){
   if(m){ vl.textContent = m.verified ? t('verifok') : t('verifwait');
     document.getElementById('mp-proname').value=m.pro_name||'';
     document.getElementById('mp-license').value=(mp&&mp.license_number)||'';
+    licShow((mp&&mp.license_number)||'');
     document.getElementById('mp-hood').value=m.neighborhood||'';
     document.getElementById('mp-address').value=(mp&&mp.address)||'';
     document.getElementById('mp-bio').value=m.bio||'';
@@ -1082,9 +1135,34 @@ function mTab(name, btn){
   if(name==='revenue') loadRevenue();
   if(name==='chat') renderChat();
 }
+/* номер лицензии сверяется с открытым реестром штата Нью-Йорк: data.ny.gov, набор ucu3-8265 — действующие личные лицензии, обновляется ежедневно */
+function licNorm(v){ const x=(v||'').toUpperCase().replace(/\s+/g,''); const m=x.match(/^([A-Z]{2,6})-?(\d{2})-?(\d{5})$/); return m ? m[1]+'-'+m[2]+'-'+m[3] : x; }   // «aens2400000» → «AENS-24-00000»
+async function licLookup(lic){   // {ok:true, rec} — реестр ответил (rec=null: такого номера нет); {ok:false} — реестр недоступен
+  try{ const r=await fetch('https://data.ny.gov/resource/ucu3-8265.json?license_number='+encodeURIComponent(lic));
+    if(!r.ok) return {ok:false};
+    const a=await r.json(); return {ok:true, rec:(Array.isArray(a)&&a[0])||null}; }
+  catch(e){ return {ok:false}; }
+}
+function licVerdict(rec){   // '' — годится; иначе ключ текста с причиной
+  if(!rec) return 'licnf';
+  const ty=rec.license_type||'';
+  if(/Trainee/i.test(ty) || !/(Nail Specialty|Cosmetology)/i.test(ty)) return 'lictype';   // ученик работает только под присмотром; эстетика, ваксинг, барбер — не про ногти
+  if(rec.license_expiration_date && rec.license_expiration_date.slice(0,10) < nyNow().iso) return 'licexp';
+  return '';
+}
+function licNote(text, bad){ const el=document.getElementById('lic-reg'); el.textContent=text; el.style.color = bad ? 'var(--brick)' : 'var(--ink)'; }
+function licLine(rec){ const ty=(rec.license_type||'').replace(/^Appearance Enhancement Operator - /,'');
+  return '✓ '+t('licfound')+': '+rec.license_holder_name+' · '+ty+(rec.license_expiration_date ? ' · '+t('licuntil')+' '+bDateTxt(rec.license_expiration_date.slice(0,10)).replace(/^[^,]+, /,'') : ''); }
+async function licShow(lic){ licNote('',false); if(!lic) return;
+  const r=await licLookup(lic); if(!r.ok) return;
+  const v=licVerdict(r.rec); licNote(v ? '⚠ '+t(v) : licLine(r.rec), !!v); }
 async function saveMasterProfile(){
-  const lic=document.getElementById('mp-license').value.trim();
+  const lic=licNorm(document.getElementById('mp-license').value);
+  document.getElementById('mp-license').value=lic;
   if(lic.length<5){ toast(t('licrequired')); return; }
+  const reg=await licLookup(lic);
+  if(reg.ok){ const v=licVerdict(reg.rec);
+    if(v){ licNote('⚠ '+t(v), true); document.getElementById('mp-license').scrollIntoView({behavior:'smooth',block:'center'}); return; } }   // номера нет в реестре или лицензия не та — профиль не сохраняем
   const row={ id:ME.id, pro_name:document.getElementById('mp-proname').value.trim()||null,
     neighborhood:document.getElementById('mp-hood').value.trim()||null,
     bio:document.getElementById('mp-bio').value.trim()||null,
@@ -1099,14 +1177,16 @@ async function saveMasterProfile(){
     if(!e){ const path=ME.id+'/license'; } }
   toast(t('profilesaved'));
   await loadMasterDash();
+  if(!reg.ok) licNote(t('licoff'), false);
 }
-let SVC_ALL=[];
+let SVC_ALL=[], SVC_EVERY=[];
+function svcDup(name,exceptId){ return SVC_EVERY.some(x=>x.id!==exceptId&&svcNorm(x.name)===svcNorm(name)); }   // такое название у мастера уже есть
 async function loadServices(){
   const box=document.getElementById('svc-list'); const sel=document.getElementById('pf-svc');
   const {data}=await db.from('services').select('*').eq('master_id',ME.id).order('created_at');
   box.innerHTML=''; sel.innerHTML='<option value="">—</option>';
   const act=svcSort((data||[]).filter(s=>s.active!==false)), firstAdd=act.find(s=>s.is_addon);
-  SVC_ALL=act;
+  SVC_ALL=act; SVC_EVERY=data||[];
   act.forEach(s=>{
     if(s===firstAdd){ const hd=document.createElement('div'); hd.className='svc-hd'; hd.textContent=t('pstadd'); box.appendChild(hd); }
     const d=document.createElement('div'); d.className='svc tap'; d.id='svc-'+s.id; d.onclick=()=>svcEditSheet(s.id);
@@ -1166,6 +1246,7 @@ async function addService(){
   const price=Math.round(parseFloat(document.getElementById('ns-price').value)*100);
   const addon=document.getElementById('ns-addon').classList.contains('active');
   if(!name||isNaN(dur)||dur<0||(!addon&&dur<1)||isNaN(price)){ toast(t('fillsvc')); return; }   // 0 минут — только у дополнения
+  if(svcDup(name)){ toast(t('svcdup')); return; }
   // верхние границы — необязательны; пустое или «≤ от» = потолка нет
   const durToRaw=document.getElementById('ns-dur-to').value;
   const priceToRaw=document.getElementById('ns-price-to').value;
@@ -1228,6 +1309,7 @@ async function svcEditSave(id){
   const priceTo=isNaN(pTo)?null:Math.round(pTo*100);
   const addon=document.getElementById('es-addon').classList.contains('active');
   if(!name||isNaN(dur)||dur<0||(!addon&&dur<1)||isNaN(price)||price<0){ toast(t('fillsvc')); return; }
+  if(svcDup(name,id)){ toast(t('svcdup')); return; }
   if(durTo&&durTo<=dur){ toast(t('durtogt')); return; }
   if(priceTo!==null&&priceTo<=price){ toast(t('pricetogt')); return; }
   const btn=document.getElementById('es-go'); btn.disabled=true;
@@ -1372,25 +1454,27 @@ let uploadingPf=false;
 async function uploadWork(){
   if(uploadingPf) return;
   const files=[...document.getElementById('pf-file').files];
-  if(!files.length){ toast(t('choosephoto')); return; }
-  if(files.length>10){ toast(t('toomany')); return; }
-  uploadingPf=true;
-  const btn=document.querySelector('#mt-portfolio button');
+  const note=document.getElementById('pf-msg');
+  if(!files.length) return;
+  if(files.length>10){ note.textContent=t('toomany'); document.getElementById('pf-file').value=''; return; }
+  uploadingPf=true; note.textContent='';
+  const btn=document.getElementById('pf-pick');
   const label=btn.textContent; btn.disabled=true;
   const svc=document.getElementById('pf-svc').value||null;
-  let ok=0, fail=0;
+  let ok=0, fail=0, why='';
   for(let i=0;i<files.length;i++){
     btn.textContent=t('uploading')+' '+(i+1)+'/'+files.length+'…';
     const f=files[i];
     const path=ME.id+'/'+Date.now()+'_'+i+'_'+f.name.replace(/[^a-zA-Z0-9.]/g,'');
     const {error}=await db.storage.from('portfolio').upload(path,f);
-    if(error){ fail++; continue; }
+    if(error){ fail++; why=error.message||why; continue; }
     const {data:{publicUrl}}=db.storage.from('portfolio').getPublicUrl(path);
     const {error:e2}=await db.from('portfolio').insert({master_id:ME.id,image_url:publicUrl,service_id:svc});
-    if(e2) fail++; else ok++;
+    if(e2){ fail++; why=e2.message||why; } else ok++;
   }
   uploadingPf=false; btn.disabled=false; btn.textContent=label;
   document.getElementById('pf-file').value='';
+  note.textContent = (ok ? '✓ '+t('pfdone')+': '+ok+'. ' : '') + (fail ? '⚠ '+t('pffail')+': '+fail+(why?' ('+why+')':'')+'.' : '');
   toast(fail ? `✓ ${ok} · ⚠ ${fail}` : '✓ '+ok);
   loadPortfolio();
 }
@@ -1461,7 +1545,7 @@ async function bkSave(id,row,items){   // запись и её услуги со
   const {data,error}=await db.rpc('save_booking',{p_id:id||null,p:row,p_items:items});
   return {id:data,error};
 }
-function bkErr(error){ return /save_booking|booking_services/i.test(error.message||'')&&/find|exist|schema/i.test(error.message||'') ? t('plneedsvcsql') : /duplicate key|bookings_active_slot/i.test(error.message||'') ? t('plsameslot') : '⚠ '+error.message; }
+function bkErr(error){ return /master_not_verified/i.test(error.message||'') ? t('nvtitle') : /save_booking|booking_services/i.test(error.message||'')&&/find|exist|schema/i.test(error.message||'') ? t('plneedsvcsql') : /duplicate key|bookings_active_slot/i.test(error.message||'') ? t('plsameslot') : '⚠ '+error.message; }
 function plHM(m){ return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
 function plQ(k){ return `<button type="button" class="hq" onclick="this.closest('.hqw').classList.toggle('on')" aria-label="?">?</button>`; }   // кружок «?» — тап раскрывает подсказку t(k) в соседнем .hqt
 function plHr(h){ return (h%12||12)+' '+(h>=12&&h<24?'PM':'AM'); }   // 10 → «10 AM», 12 → «12 PM», 13 → «1 PM» — колонка времени в Day/Week
@@ -1886,6 +1970,8 @@ async function plSvcNewSave(){   // «+ Новая услуга» прямо в 
   const box=document.getElementById('pl-svl'); box.scrollTop=box.scrollHeight;
 }
 async function plNewSheet(){
+  if(!(MYMASTER&&MYMASTER.verified)){   // лицензия ещё не подтверждена: настраивать можно, записи — нет
+    plShow(`<h2>${t('nvtitle')}</h2><p class="sub" style="font-size:15px;line-height:1.5">${t('nvtext')}</p><div class="pl-actions"><button class="btn full" onclick="plHide()">${t('nvok')}</button></div>`); return; }
   const {data}=await db.from('services').select('*').eq('master_id',ME.id).order('created_at');
   PL_SVCS=(data||[]).filter(x=>x.active!==false);
   PL_PFX='nb'; PL_PICK=new Map();
@@ -1912,6 +1998,7 @@ async function plNewSheet(){
   setTimeout(()=>{ const n=document.getElementById('nb-name'); if(n) n.focus(); },300);
 }
 async function plSaveManual(force){
+  if(!(MYMASTER&&MYMASTER.verified)){ toast(t('nvtitle')); return; }
   const name=document.getElementById('nb-name').value.trim();
   const phone=document.getElementById('nb-phone').value.trim();
   const date=document.getElementById('nb-date').value, time=document.getElementById('nb-time').value;
@@ -2068,21 +2155,47 @@ async function loadMyBookings(){
   const todayIso=nyNow().iso, ADDR={};
   await Promise.all([...new Set(data.filter(b=>b.status==='confirmed'&&b.date>=todayIso).map(b=>b.master_id))]
     .map(async id=>{ const {data:a}=await db.rpc('master_address',{p_master:id}); if(a) ADDR[id]=a; }));
-  box.innerHTML='';
+  box.innerHTML=''; MYBK=data;
+  const nowNy=nyNow();
   data.forEach(b=>{
     const d=document.createElement('div'); d.className='bk-row';
     const canCancel = b.status==='confirmed';
+    const minsTo = Math.round((plD(b.date)-plD(nowNy.iso))/60000) + toMin(b.start_time.slice(0,5)) - nowNy.min;   // минут до визита, по времени Нью-Йорка
+    const canMove = canCancel && minsTo > MOVE_MIN_AHEAD, lateMove = canCancel && minsTo > 0 && !canMove;
     const addr = (b.status==='confirmed'&&b.date>=todayIso) ? ADDR[b.master_id] : null;
     d.innerHTML=`<div><div class="t1">${esc(bkSvcText(b))} · ${esc(b.masters?.pro_name||'')}</div>
       <div class="t2">${bDateTxt(b.date)} · ${fmtMin(toMin(b.start_time.slice(0,5)))} · ${money(b.price_cents)}</div></div>
       <div style="display:flex;gap:6px;align-items:center;order:3;margin-top:10px"><span class="status ${b.status}">${t('st_'+b.status)}</span>
+      ${canMove?`<button class="btn sm sec" onclick="moveBk('${b.id}')">${t('move')}</button>`:''}
       ${canCancel?`<button class="btn sm danger" onclick="cancelBk('${b.id}')">${t('cancel')}</button>`:''}</div>
+      ${lateMove?`<div class="note" style="flex-basis:100%;order:4;margin-top:8px">${t('movelate')}</div>`:''}
       ${addr?`<div class="t2" style="flex-basis:100%;order:2;margin-top:6px">📍 ${esc(addr)}</div>`:''}`;
     d.style.flexWrap='wrap'; d.firstElementChild.style.flexBasis='100%';   // услуга и день — на всю ширину; статус и «Отменить» уходят строкой ниже
     box.appendChild(d);
   });
 }
 async function cancelBk(id){ await db.from('bookings').update({status:'cancelled_client'}).eq('id',id); loadMyBookings(); }
+/* перенос записи клиентом: те же услуги и цена, новый день и время из свободных окон мастера; не позднее чем за 24 часа до визита */
+let MYBK=[]; const MOVE_MIN_AHEAD=24*60;
+async function moveBk(id){
+  const b=MYBK.find(x=>x.id===id); if(!b) return;
+  const {data:ms}=await db.from('masters').select('*').eq('id',b.master_id);
+  const m=(ms||[])[0]; if(!m){ toast('⚠'); return; }
+  await openMaster(m);
+  const ids=bkItems(b).map(x=>x.service_id).filter(Boolean);
+  B.move={ id:b.id, date:b.date, start:toMin(b.start_time.slice(0,5)), dur:bkDur(b), price:b.price_cents||0, ids:ids.slice().sort().join(',') };
+  // услуги записи уже отмечены — их можно оставить или поменять
+  B.sel=ids.map(id=>B.services.find(x=>x.id===id)).filter(Boolean);
+  if(!B.sel.some(x=>!x.is_addon)) B.sel=[];
+  const sb=document.getElementById('b-services');
+  sb.querySelectorAll('.svc').forEach(el=>{ el.classList.toggle('sel', B.sel.some(x=>x.id===el.dataset.sid)); if(el.classList.contains('addon')) el.classList.toggle('wait', !B.sel.length); });
+  const hd=document.createElement('p'); hd.className='move-hd'; hd.innerHTML=`<b>${t('movehd')}</b>${t('movenow')}: ${bDateTxt(b.date)} · ${fmtMin(B.move.start)}<br>${t('movepick')}`; sb.prepend(hd);
+  B.service=B.sel[0]||null;
+  if(B.sel.length){ buildDays(); document.getElementById('b-datecard').classList.remove('hidden'); }
+  document.getElementById('b-slots-wrap').classList.add('hidden');
+  document.getElementById('b-confirm').classList.add('hidden');
+}
+function bMoveSame(){ return !!B.move && B.sel.map(x=>x.id).sort().join(',')===B.move.ids; }   // услуги не меняли — время и цена записи остаются прежними
 
 async function openMaster(m){
   B={ master:m, services:[], schedule:[], sel:[], service:null, date:null, slot:null };
@@ -2167,6 +2280,7 @@ async function pickDay(iso, wd, btn){
   if(busyErr) ({data:booked}=await db.from('bookings').select('*, services(duration_min)')
     .eq('master_id',B.master.id).eq('date',iso).neq('status','cancelled_client').neq('status','cancelled_master'));
   const busy=(booked||[]).map(b=>{ const st=toMin(b.start_time); return [st, st+(bkDur(b))]; });
+  if(B.move && iso===B.move.date){ const k=busy.findIndex(x=>x[0]===B.move.start); if(k>=0) busy.splice(k,1); }   // переносимая запись сама себе не мешает
   // закрытые мастером часы и выходные (blocked_slots) — тоже занято; если таблицы нет, просто пропускаем
   const {data:blk}=await db.from('blocked_slots').select('*').eq('master_id',B.master.id).eq('date',iso);
   if((blk||[]).some(x=>x.kind==='dayoff')){ grid.innerHTML='<span class="note">'+t('noslots')+'</span>'; return; }
@@ -2211,12 +2325,14 @@ function bDateTxt(di){
   return DAYS[L][d.getDay()]+', '+dm;
 }
 function fmtMin(m){ let h=Math.floor(m/60), mm=m%60; const ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+String(mm).padStart(2,'0')+' '+ap; }
-function bSelDur(){ return B.sel.reduce((s,x)=>s+x.duration_min,0); }
+function bSelDur(){ return bMoveSame() ? B.move.dur : B.sel.reduce((s,x)=>s+x.duration_min,0); }
 function bSelPrice(){ const lo=B.sel.reduce((s,x)=>s+x.price_cents,0), hi=B.sel.reduce((s,x)=>s+(x.price_to_cents||x.price_cents),0); return hi>lo ? money(lo)+'–'+money(hi) : money(lo); }
 function showConfirm(){
   document.getElementById('c-line1').textContent=B.sel.map(x=>x.name).join(' + ')+' · '+B.master.pro_name;
   document.getElementById('c-line2').textContent=bDateTxt(B.date)+' · '+fmtMin(B.slot);
-  document.getElementById('c-price').textContent=bSelPrice();
+  document.getElementById('c-price').textContent=bMoveSame() ? money(B.move.price) : bSelPrice();
+  document.getElementById('c-title').textContent=t(B.move?'movetitle':'confirmtitle');
+  document.getElementById('c-go').textContent=t(B.move?'movebtn':'bookbtn');
   document.getElementById('b-confirm').classList.remove('hidden');
   document.getElementById('b-confirm').scrollIntoView({behavior:'smooth'});
 }
@@ -2224,6 +2340,15 @@ async function confirmBooking(){
   const hh=String(Math.floor(B.slot/60)).padStart(2,'0'), mm=String(B.slot%60).padStart(2,'0');
   if(B.master.id===ME.id){ toast(t('noselfbook')); return; }   // нельзя записаться к самой себе
   if(!B.sel.length){ toast(t('bfillsvc')); return; }
+  if(B.move){   // перенос: база сама проверяет, что запись этого клиента, до визита больше 24 часов и новое время свободно
+    const {error}=await db.rpc('move_booking',{p_id:B.move.id,p_date:B.date,p_time:hh+':'+mm,p_services:bMoveSame()?null:B.sel.map(x=>x.id)});
+    if(error){ const em=error.message||'';
+      if(/slot_taken|duplicate key|bookings_active_slot|booking_not_open/i.test(em)){ toast(t('slottaken')); B.slot=null; document.getElementById('b-confirm').classList.add('hidden');
+        const sb=document.querySelector('#b-days .bcal-d.sel'); if(sb) sb.click(); return; }
+      toast(/move_too_late/.test(em) ? t('movelate') : '⚠ '+em); return; }
+    toast('🕊 '+t('moved')+' '+bDateTxt(B.date)+' · '+fmtMin(B.slot));
+    await loadClientHome(); showView('client');
+    document.getElementById('my-bookings').scrollIntoView({behavior:'smooth',block:'center'}); return; }
   const {error}=await bkSave(null,{ master_id:B.master.id, client_id:ME.id, date:B.date, start_time:hh+':'+mm,
     duration_min:bSelDur(), price_cents:B.sel.reduce((s,x)=>s+x.price_cents,0) },
     B.sel.map(x=>({service_id:x.id,name:x.name,qty:1,duration_min:x.duration_min,price_cents:x.price_cents})));
