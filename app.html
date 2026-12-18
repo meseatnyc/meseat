@@ -331,17 +331,42 @@
   .rev-num { font-family:var(--ft); font-size:20px; }
   .rev-lbl { font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-top:3px; line-height:1.35; }
 
-  /* chat mockup */
-  .mock-tag { display:inline-block; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); border:1px solid rgba(191,167,90,.5); border-radius:10px; padding:3px 8px; margin-bottom:12px; }
-  .chat-thread { display:flex; flex-direction:column; gap:10px; max-height:340px; overflow-y:auto; padding:4px 0 10px; }
-  .bub { max-width:80%; padding:10px 13px; border-radius:14px; font-size:13.5px; line-height:1.45; }
+  /* chat: список переписок */
+  .ch-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid rgba(43,31,22,.08); cursor:pointer; }
+  .ch-row:first-child { padding-top:2px; }
+  .ch-row:last-child { border-bottom:none; padding-bottom:2px; }
+  .ch-who { min-width:0; flex:1; }
+  .ch-who b { display:block; font-size:16px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ch-who span { display:block; font-size:14px; color:var(--ink2); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ch-row.new .ch-who span { color:var(--ink); font-weight:600; }
+  .ch-when { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:6px; font-size:12px; color:var(--ink2); }
+  .ch-when i { width:11px; height:11px; border-radius:50%; background:var(--gold); }
+  .ch-n { display:inline-block; min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:var(--gold); color:var(--chocolate); font:700 12px/20px var(--fu); font-style:normal; text-align:center; vertical-align:3px; }
+  .mtabs .tab .ch-n { position:absolute; top:-5px; left:50%; margin-left:5px; }
+  /* chat: переписка */
+  #v-chat { margin-bottom:-90px; }   /* поле ввода прижато к низу экрана, без пустой полосы под ним */
+  .ch-msgs { display:flex; flex-direction:column; gap:8px; padding:4px 0 16px; min-height:46vh; }
+  .ch-day { align-self:center; font-size:11.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); margin:10px 0 2px; }
+  .bub { max-width:82%; padding:10px 13px; border-radius:14px; font-size:15.5px; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; }
   .bub.them { align-self:flex-start; background:#fff; border:var(--border); border-bottom-left-radius:5px; }
   .bub.me { align-self:flex-end; background:var(--chocolate); color:var(--milk); border-bottom-right-radius:5px; }
-  .bub .orig { display:block; font-size:11px; margin-top:6px; padding-top:6px; border-top:1px solid rgba(43,31,22,.12); color:var(--muted); font-style:italic; }
-  .bub.me .orig { border-top-color:rgba(252,250,246,.25); color:rgba(252,250,246,.7); }
-  .bub .trmark { display:block; font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); margin-bottom:4px; }
-  .chat-input { display:flex; gap:8px; align-items:center; margin-top:8px; }
-  .chat-input input { flex:1; }
+  .bub small { display:block; font-size:11px; margin-top:4px; text-align:right; opacity:.7; }
+  .bub img { display:block; width:220px; max-width:100%; height:220px; object-fit:cover; border-radius:9px; margin-bottom:6px; background:var(--pl-closed); cursor:pointer; }
+  .ch-compose { position:sticky; bottom:0; z-index:5; background:var(--cashmere); border-top:1px solid rgba(43,31,22,.14); padding:10px 0 calc(10px + env(safe-area-inset-bottom)); }
+  .ch-qps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:9px; }
+  .ch-qps .chip { display:block; text-align:center; padding:8px 4px; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; }
+  .ch-qpbox { background:var(--milk); border:var(--border); border-radius:12px; padding:13px; margin-bottom:9px; }
+  .ch-qptxt { font-size:16px; font-weight:600; line-height:1.4; }
+  .ch-pp { display:flex; align-items:flex-start; gap:8px; margin-bottom:9px; }
+  .ch-pp img { width:76px; height:76px; object-fit:cover; border-radius:10px; border:var(--border); }
+  .ch-inrow { display:flex; gap:8px; align-items:flex-end; }
+  .ch-inrow textarea { flex:1; min-width:0; min-height:46px; height:46px; max-height:120px; resize:none; padding:11px 13px; line-height:1.35; }
+  .ch-cam { flex:none; width:46px; height:46px; margin:0; display:flex; align-items:center; justify-content:center; border:var(--border); border-radius:12px; background:#fff; cursor:pointer; }
+  .ch-cam svg { width:24px; height:24px; fill:none; stroke:var(--chocolate); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .ch-inrow .btn { flex:none; width:auto; height:46px; margin:0; padding:0 16px; font-size:14.5px; }
+  .ch-zoom { position:fixed; inset:0; z-index:300; background:rgba(43,31,22,.96); display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none; }
+  .ch-zoom img { max-width:100%; max-height:100%; transform-origin:center center; will-change:transform; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .ch-zx { position:absolute; top:calc(12px + env(safe-area-inset-top)); right:12px; z-index:2; width:46px; height:46px; border-radius:50%; border:none; background:var(--milk); color:var(--chocolate); font-size:19px; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -461,6 +486,9 @@
 
     <div class="sect" data-i="mybookings">My bookings</div>
     <div class="card" id="my-bookings"><span class="note" data-i="nobookings">Nothing booked yet.</span></div>
+
+    <div class="sect"><span data-i="tchat">Messages</span> <i class="ch-n hidden" id="ch-cn"></i></div>
+    <div class="card" id="my-chats"><span class="note" data-i="chempty_c">No messages yet. You can message a master from their page or from your booking.</span></div>
   </div>
 
   <!-- ═══ CLIENT: MASTER PAGE + BOOKING ═══ -->
@@ -468,6 +496,7 @@
     <button class="chip sm" onclick="showView('client')" data-i="back">← Back</button>
     <h1 class="h" id="b-name">Master</h1>
     <p class="sub" id="b-meta"></p>
+    <button type="button" class="btn sec" style="margin:0 0 14px" onclick="chOpenMaster(B.master.id)" data-i="chwrite_m">Message the master</button>
     <div class="card">
       <div class="sect" style="margin-top:0" data-i="chooseservice">1 · Choose a service</div>
       <p class="note" style="margin:0 0 4px" data-i="bmulti">You can choose several services.</p>
@@ -489,6 +518,24 @@
     </div>
   </div>
 
+  <!-- ═══ CHAT: one conversation (client ↔ master) ═══ -->
+  <div id="v-chat" class="hidden">
+    <button class="chip sm" onclick="chBack()" data-i="back">← Back</button>
+    <h1 class="h" id="ch-name"></h1>
+    <div id="ch-msgs" class="ch-msgs"></div>
+    <div class="ch-compose">
+      <div id="ch-qpbox" class="ch-qpbox hidden"></div>
+      <div id="ch-qps" class="ch-qps hidden"></div>
+      <div id="ch-pp" class="ch-pp hidden"></div>
+      <div class="ch-inrow">
+        <input type="file" id="ch-file" accept="image/*" onchange="chPickPhoto()" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+        <label for="ch-file" class="ch-cam" id="ch-cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h3l1.4-2.2h6.2L16.5 8h3a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8z"/><circle cx="12" cy="13.2" r="3.4"/></svg></label>
+        <textarea id="ch-box" rows="1" maxlength="2000" oninput="chGrow(this)"></textarea>
+        <button type="button" class="btn gold" id="ch-go" onclick="chSend()" data-i="send">Send</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ═══ MASTER DASHBOARD ═══ -->
   <div id="v-master" class="hidden">
     <h1 class="h" data-i="mystudio">My studio</h1>
@@ -499,7 +546,7 @@
       <button class="tab" data-t="planner" onclick="mTab('planner',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span data-i="tplanner">Planner</span></button>
       <button class="tab" data-t="revenue" onclick="mTab('revenue',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.6 9.3c-.5-.9-1.4-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2 0 2.8 5.3 1.3 5.3 4.2 0 1.2-1.1 2-2.7 2-1.2 0-2.2-.5-2.7-1.4M12 6.2v1.7M12 16.1v1.7"/></svg><span data-i="trevenue">My Revenue</span></button>
       <button class="tab" data-t="portfolio" onclick="mTab('portfolio',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4"/></svg><span data-i="tportfolio">Portfolio</span></button>
-      <button class="tab" data-t="chat" onclick="mTab('chat',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 21v-4H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg><span data-i="tchat">Messages</span></button>
+      <button class="tab" data-t="chat" onclick="mTab('chat',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 21v-4H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg><span data-i="tchat">Messages</span><i class="ch-n hidden" id="ch-tabn"></i></button>
     </div>
 
     <div id="mt-profile">
@@ -610,21 +657,9 @@
       </div>
     </div>
 
-    <!-- ── MESSAGES (mockup) ── -->
+    <!-- ── MESSAGES: list of conversations ── -->
     <div id="mt-chat" class="hidden">
-      <div class="card" style="display:flex;gap:8px;align-items:center;justify-content:space-between">
-        <div style="font-size:12.5px" data-i="autotr">Auto-translate</div>
-        <button class="chip sm active" id="tr-toggle" onclick="this.classList.toggle('active');renderChat()">ON</button>
-      </div>
-      <div class="card">
-        <div class="mock-tag" data-i="mockup">Mock-up — not connected yet</div>
-        <div id="chat-thread" class="chat-thread"></div>
-        <div class="chat-input">
-          <input type="text" id="chat-box" data-ph="phmsg" placeholder="Write a message…">
-          <button class="btn sm gold" onclick="chatSend()" style="margin:0" data-i="send">Send</button>
-        </div>
-        <p class="note" data-i="chatnote">Real messaging arrives with the closed beta. Each side writes in their own language and reads in theirs — the original is one tap away.</p>
-      </div>
+      <div class="card" id="ch-list-m"><span class="spin"></span></div>
     </div>
 
     <div id="mt-portfolio" class="hidden">
@@ -837,12 +872,30 @@ const D = {
  revempty:{en:'No completed appointments in this period yet.',ru:'В этом периоде выполненных записей пока нет.',es:'Aún no hay citas completadas en este período.'},
  /* chat */
  tchat:{en:'Messages',ru:'Сообщения',es:'Mensajes'},
- autotr:{en:'Auto-translate',ru:'Автоперевод',es:'Traducción automática'},
- mockup:{en:'Mock-up — not connected yet',ru:'Макет — пока не подключено',es:'Maqueta — aún no conectado'},
- translated:{en:'Translated',ru:'Переведено',es:'Traducido'},
  send:{en:'Send',ru:'Отправить',es:'Enviar'},
- phmsg:{en:'Write a message…',ru:'Напиши сообщение…',es:'Escribe un mensaje…'},
- chatnote:{en:'Real messaging arrives with the closed beta. Each side writes in their own language and reads in theirs — the original is one tap away.',ru:'Реальные сообщения появятся в закрытой бете. Каждый пишет на своём языке и читает на своём — оригинал всегда на виду.',es:'Los mensajes reales llegan con la beta cerrada. Cada quien escribe en su idioma y lee en el suyo — el original siempre está a la vista.'},
+ chph:{en:'Message…',ru:'Сообщение…',es:'Mensaje…'},
+ chempty_m:{en:'No messages yet. A client can write to you from your page, and you can write to a client from their booking.',ru:'Сообщений пока нет. Клиент может написать тебе со страницы мастера, а ты клиенту из окна его записи.',es:'Aún no hay mensajes. Un cliente puede escribirte desde tu página, y tú a un cliente desde su cita.'},
+ chempty_c:{en:'No messages yet. You can message a master from their page or from your booking.',ru:'Сообщений пока нет. Написать мастеру можно с его страницы или из вашей записи.',es:'Aún no hay mensajes. Puedes escribir al profesional desde su página o desde tu cita.'},
+ chwrite_m:{en:'Message the master',ru:'Написать мастеру',es:'Escribir al profesional'},
+ chwrite:{en:'Message',ru:'Написать',es:'Escribir'},
+ chwrite_c:{en:'Message the client',ru:'Написать клиенту',es:'Escribir al cliente'},
+ chfirst_m:{en:'Your conversation with the client will be here.',ru:'Здесь будет переписка с клиентом.',es:'Aquí estará tu conversación con el cliente.'},
+ chfirst_c:{en:'Write your question to the master. You can attach a photo.',ru:'Напишите мастеру свой вопрос. Можно приложить фото.',es:'Escribe tu pregunta. Puedes adjuntar una foto.'},
+ chtoday:{en:'Today',ru:'Сегодня',es:'Hoy'},
+ chphoto:{en:'Photo',ru:'Фото',es:'Foto'},
+ chphotoerr:{en:'This photo could not be opened. Please choose another one.',ru:'Это фото не открылось. Нужно выбрать другое.',es:'No se pudo abrir esta foto. Elige otra.'},
+ chsenderr:{en:'Message not sent. Check the connection and send it again.',ru:'Сообщение не отправлено. Нужно проверить интернет и отправить ещё раз.',es:'Mensaje no enviado. Revisa la conexión y envíalo de nuevo.'},
+ chslow:{en:'Too many messages in one minute. Please wait a little.',ru:'Слишком много сообщений за минуту. Нужно немного подождать.',es:'Demasiados mensajes en un minuto. Espera un poco.'},
+ chopenerr:{en:'The conversation did not open. Please try again.',ru:'Переписка не открылась. Нужно попробовать ещё раз.',es:'No se pudo abrir la conversación. Inténtalo de nuevo.'},
+ /* готовые фразы мастера: каждая сторона читает их на своём языке */
+ qps_late:{en:'Running late',ru:'Задерживаюсь',es:'Voy con retraso'}, qps_early:{en:'Can take earlier',ru:'Приму раньше',es:'Puedo antes'}, qps_later:{en:'Come later?',ru:'Прийти позже?',es:'¿Venir más tarde?'},
+ qp_late:{en:"I'm running {n} behind. Thank you for waiting.",ru:'Задерживаюсь на {n}. Спасибо за ожидание.',es:'Voy con {n} de retraso. Gracias por esperar.'},
+ qp_early:{en:"I can take you earlier, even now. Let me know if you're coming.",ru:'Могу принять вас раньше, уже сейчас. Напишите, если придёте.',es:'Puedo atenderle antes, incluso ahora. Avíseme si viene.'},
+ qp_later:{en:'Could you come {n} later?',ru:'Можете прийти на {n} позже?',es:'¿Podría venir {n} más tarde?'},
+ qpown:{en:'Your own time',ru:'Своё время',es:'Tu propio tiempo'},
+ qpownph:{en:'minutes, for example 20',ru:'минуты, например 20',es:'minutos, por ejemplo 20'},
+ qpnote:{en:'The client will read this in their own language.',ru:'Клиент прочитает это на своём языке.',es:'El cliente lo leerá en su idioma.'},
+ qpno:{en:'Cancel',ru:'Отмена',es:'Cancelar'},
  /* statuses */
  st_confirmed:{en:'Confirmed',ru:'Подтверждено',es:'Confirmada'}, st_completed:{en:'Completed',ru:'Выполнено',es:'Completada'},
  st_cancelled_client:{en:'Cancelled by client',ru:'Отменено клиентом',es:'Cancelada por la clienta'},
@@ -985,11 +1038,11 @@ function setLang(l, btn){ L=l;
   if(ME && MYPROF && MYPROF.role==='master'){
     if(!document.getElementById('mt-planner').classList.contains('hidden')) renderPlanner();
     if(!document.getElementById('mt-revenue').classList.contains('hidden')) loadRevenue();
-    if(!document.getElementById('mt-chat').classList.contains('hidden')) renderChat();
     if(!document.getElementById('mt-services').classList.contains('hidden')) loadServices();
   }
   if(ME && MYPROF && !document.getElementById('v-client').classList.contains('hidden')) loadClientHome();   // и мастер в режиме клиента, и клиент
   if(typeof ATT!=='undefined' && ATT) attendRender();
+  if(ME && MYPROF){ chLists(); if(CH.cur && !document.getElementById('v-chat').classList.contains('hidden')){ chCompose(); chDraw(); } }   // переписка и списки — на новом языке
 }
 function langMenu(e){ e.stopPropagation(); document.getElementById('lang-menu').classList.toggle('hidden'); }
 document.addEventListener('click', e=>{ if(!e.target.closest('.lang-dd')) document.getElementById('lang-menu').classList.add('hidden'); });
@@ -1004,7 +1057,7 @@ function esc(s){ return (s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','
 
 /* ── views ── */
 function showView(v){
-  ['auth','client','book','master','forgot','newpass','attend'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
+  ['auth','client','book','master','forgot','newpass','attend','chat'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
   document.getElementById('v-'+v).classList.remove('hidden');
   document.getElementById('btn-logout').classList.toggle('hidden', v==='auth'||v==='forgot'||v==='newpass'||v==='attend');
   window.scrollTo(0,0);
@@ -1057,7 +1110,7 @@ async function doAuth(){
   }catch(e){ msg.textContent='⚠ '+e.message; }
   finally{ document.getElementById('a-go').disabled=false; }
 }
-async function logout(){ await db.auth.signOut(); ME=null;MYPROF=null;MYMASTER=null; MODE='master'; document.getElementById('btn-mode').classList.add('hidden'); showView('auth'); }
+async function logout(){ chStop(); await db.auth.signOut(); ME=null;MYPROF=null;MYMASTER=null; MODE='master'; document.getElementById('btn-mode').classList.add('hidden'); showView('auth'); }
 
 /* ── password reset ── */
 let RECOVERY=false;              // true, когда пришли по ссылке из письма
@@ -1138,6 +1191,7 @@ async function boot(){
     updateModeBtn();
   }
   else { await loadClientHome(); showView('client'); }
+  chStart();
 }
 
 /* мастер может пользоваться платформой и как клиент — та же учётка, переключатель режима */
@@ -1157,6 +1211,7 @@ async function toggleMode(){
   updateModeBtn();
   if(MODE==='client'){ await loadClientHome(); showView('client'); }
   else { await loadMasterDash(); showView('master'); }
+  chLists();
 }
 
 /* ═══════════ MASTER SIDE ═══════════ */
@@ -1184,7 +1239,7 @@ function mTab(name, btn){
     document.getElementById('mt-'+x).classList.toggle('hidden', x!==name));
   if(name==='planner') renderPlanner();
   if(name==='revenue') loadRevenue();
-  if(name==='chat') renderChat();
+  if(name==='chat') chRefresh();
 }
 /* номер лицензии сверяется с открытым реестром штата Нью-Йорк: data.ny.gov, набор ucu3-8265 — действующие личные лицензии, обновляется ежедневно */
 function licNorm(v){ const x=(v||'').toUpperCase().replace(/\s+/g,''); const m=x.match(/^([A-Z]{2,6})-?(\d{2})-?(\d{5})$/); return m ? m[1]+'-'+m[2]+'-'+m[3] : x; }   // «aens2400000» → «AENS-24-00000»
@@ -1829,6 +1884,7 @@ function plApptSheet(id,ask){
   plShow(`<h2>${esc(plName(b))}</h2>
     <p class="sub">${svcHtml}${fmtMin(st)}–${fmtMin(st+dur)} · ${money(b.price_cents)}<br>${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]} · <span class="status ${b.status}">${t('st_'+b.status)}</span>${bkAtt(b)?`<br><b>${t('att_'+bkAtt(b))}</b>`:''}${b.client_phone?`<br><a href="tel:${esc(b.client_phone)}" style="color:var(--chocolate)">${esc(b.client_phone)}</a>`:''}${!b.client_id?`<br><span class="badge gold">${t('plmanual')}</span>`:''}</p>
     <div class="pl-actions">
+      ${!ask&&b.client_id?`<button class="btn sec full" onclick="chOpenClient('${b.client_id}')">${t('chwrite_c')}</button>`:''}
       ${ask?`<p class="pl-ask">${t('plq_'+ask)}</p>
       <button class="btn danger" onclick="plSetBk('${b.id}','${ask==='cancel'?'cancelled_master':'no_show'}')">${t('plyes_'+ask)}</button>
       <button class="btn sec" onclick="plApptSheet('${b.id}')">${t('plno')}</button>`
@@ -2143,48 +2199,182 @@ async function loadRevenue(){
   });
 }
 
-/* ═══════════ CHAT MOCK-UP ═══════════ */
-// Демо-переписка: показывает, как работает автоперевод. Реальные сообщения — в закрытой бете.
-const CHAT_DEMO=[
-  { me:false, src:'en',
-    en:'Hello! Could I book a manicure on Saturday morning?',
-    ru:'Здравствуйте! Можно записаться на маникюр в субботу утром?',
-    es:'¡Hola! ¿Podría reservar una manicura el sábado por la mañana?' },
-  { me:true,  src:'ru',
-    en:'Hi! Yes — 10:00 AM and 12:30 PM are open.',
-    ru:'Здравствуйте! Да, свободно в 10:00 и в 12:30.',
-    es:'¡Hola! Sí — 10:00 AM y 12:30 PM están libres.' },
-  { me:false, src:'es',
-    en:"I'll take 10 AM. How long does the design take?",
-    ru:'Возьму 10 утра. Сколько времени займёт дизайн?',
-    es:'Tomo las 10 AM. ¿Cuánto tarda el diseño?' },
-  { me:true,  src:'ru',
-    en:'From 90 minutes, depends on complexity. Send a photo and I can be exact.',
-    ru:'От 90 минут, зависит от сложности. Пришлите фото — скажу точнее.',
-    es:'Desde 90 minutos, depende de la complejidad. Envíame una foto y te digo exacto.' }
-];
-let CHAT=[...CHAT_DEMO];
-function renderChat(){
-  const on=document.getElementById('tr-toggle').classList.contains('active');
-  const box=document.getElementById('chat-thread'); box.innerHTML='';
-  CHAT.forEach(m=>{
-    const d=document.createElement('div'); d.className='bub '+(m.me?'me':'them');
-    const orig=m[m.src];                                   // что реально написал человек
-    const shown = on ? m[L] : orig;                        // автоперевод вкл: читаем на своём
-    const translated = on && m.src!==L;                    // перевели? покажем метку и оригинал
-    d.innerHTML = (translated?`<span class="trmark">${t('translated')} · ${m.src.toUpperCase()}</span>`:'')
-      + esc(shown)
-      + (translated?`<span class="orig">${esc(orig)}</span>`:'');
-    box.appendChild(d);
-  });
-  box.scrollTop=box.scrollHeight;
+/* ═══════════ CHAT: клиент ↔ мастер ═══════════ */
+// Переписку и фото видят только двое. Писать в таблицы напрямую нельзя: открыть, отправить и «прочитано» делает база (chat_open, chat_send, chat_read).
+const CH={ list:[], cur:null, msgs:[], back:null, names:{}, urls:{}, sub:null, timer:null, qp:null, busy:false, photo:null, photoUrl:null, photoPath:null };
+function chSide(){ return (MYPROF && MYPROF.role==='master' && MODE==='master') ? 'master' : 'client'; }
+function chUnread(c){ if(!c.last_at || c.last_sender===ME.id) return false; const r = c.master_id===ME.id ? c.master_read_at : c.client_read_at; return !r || Date.parse(r) < Date.parse(c.last_at); }
+function chNY(ts){ const p={}; new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ts)).forEach(x=>p[x.type]=x.value);
+  return { iso:p.year+'-'+p.month+'-'+p.day, min:(+p.hour%24)*60+(+p.minute) }; }   // день и время сообщения по Нью-Йорку
+function chWhen(ts){ const x=chNY(ts); return x.iso===nyNow().iso ? fmtMin(x.min) : bDateTxt(x.iso).replace(/^[^,]+,\s*/,''); }
+function chMin(n){ const k=+String(n).split('–').pop();   // «20» → «20 минут», «1» → «1 минуту», «10–15» → «10–15 минут»
+  if(L==='ru'){ const a=k%10, b=k%100; return n+' '+(a===1&&b!==11 ? 'минуту' : a>=2&&a<=4&&(b<12||b>14) ? 'минуты' : 'минут'); }
+  if(L==='es') return n+' '+(k===1?'minuto':'minutos');
+  return n+' '+(k===1?'minute':'minutes'); }
+function chTpl(k,arg){ return t('qp_'+k).replace('{n}', chMin(arg||'10–15')); }   // готовая фраза — на языке того, кто читает
+function chText(m){ return m.tpl ? chTpl(m.tpl,m.tpl_arg) : (m.body||''); }
+function chPrev(c){ return c.last_tpl ? chTpl(c.last_tpl,c.last_tpl_arg) : (c.last_photo?'📷 ':'')+(c.last_text||(c.last_photo?t('chphoto'):'')); }
+function chName(c){ return c.master_id===ME.id ? (c.client_name||t('plclient')) : (CH.names[c.master_id]||'Master'); }
+function chOpenNow(){ return !!CH.cur && !document.getElementById('v-chat').classList.contains('hidden'); }
+
+/* списки переписок: у мастера — вкладка «Сообщения», у клиента — под «Моими записями» */
+async function chRefresh(){
+  if(!ME || !MYPROF) return;
+  const {data,error}=await db.from('chats').select('*').order('last_at',{ascending:false});
+  if(error) return;
+  CH.list=(data||[]).filter(c=>c.last_at);
+  const ids=[...new Set(CH.list.filter(c=>c.client_id===ME.id).map(c=>c.master_id))].filter(id=>!CH.names[id]);
+  if(ids.length){ const {data:ms}=await db.from('masters').select('id,pro_name').in('id',ids); (ms||[]).forEach(m=>{ CH.names[m.id]=m.pro_name||'Master'; }); }
+  chLists();
 }
-function chatSend(){
-  const el=document.getElementById('chat-box'); const v=el.value.trim();
-  if(!v) return;
-  CHAT.push({ me:true, en:v, ru:v, es:v, src:L });
-  el.value=''; renderChat();
+function chLists(){
+  if(!ME || !MYPROF) return;
+  const side=chSide(), mine=CH.list.filter(c=>side==='master' ? c.master_id===ME.id : c.client_id===ME.id), n=mine.filter(chUnread).length;
+  const html = mine.length ? mine.map(c=>{ const nw=chUnread(c);
+      return `<div class="ch-row ${nw?'new':''}" onclick="chOpenId('${c.id}')"><div class="ch-who"><b>${esc(chName(c))}</b><span>${c.last_sender===ME.id?'→ ':''}${esc(chPrev(c))}</span></div><div class="ch-when">${chWhen(c.last_at)}${nw?'<i></i>':''}</div></div>`; }).join('')
+    : `<span class="note">${t(side==='master'?'chempty_m':'chempty_c')}</span>`;
+  document.getElementById(side==='master'?'ch-list-m':'my-chats').innerHTML=html;
+  const tn=document.getElementById('ch-tabn'), cn=document.getElementById('ch-cn');
+  tn.textContent=n||''; tn.classList.toggle('hidden', !(side==='master'&&n));
+  cn.textContent=n||''; cn.classList.toggle('hidden', !(side==='client'&&n));
 }
+/* новые сообщения приходят сами; раз в 25 секунд и при возврате на страницу — проверка на случай, если связь моргнула */
+function chStart(){
+  if(!ME) return;
+  chRefresh();
+  if(!CH.sub && db.channel){ try{ CH.sub=db.channel('chat-'+ME.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},p=>chGot(p&&p.new||{})).subscribe(); }catch(e){ CH.sub=null; } }
+  if(!CH.timer) CH.timer=setInterval(()=>{ if(document.visibilityState==='visible') chTick(); }, 25000);
+}
+function chTick(){ if(!ME) return; if(chOpenNow()) chPull(); else chRefresh(); }
+function chGot(m){ if(chOpenNow() && m.chat_id===CH.cur.id) chPull(); else chRefresh(); }
+function chStop(){ if(CH.sub){ try{ db.removeChannel(CH.sub); }catch(e){} } if(CH.timer) clearInterval(CH.timer); chPhotoDrop();
+  Object.assign(CH,{ list:[], cur:null, msgs:[], back:null, names:{}, urls:{}, sub:null, timer:null, qp:null, busy:false }); }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') chTick(); });
+
+/* открыть переписку */
+async function chOpenMaster(mid){ const {data,error}=await db.rpc('chat_open',{p_master:mid}); if(error||!data){ toast(t('chopenerr')); return; } chOpenId(data); }
+async function chOpenClient(cid){ plHide(); const {data,error}=await db.rpc('chat_open',{p_master:ME.id,p_client:cid}); if(error||!data){ toast(t('chopenerr')); return; } chOpenId(data); }
+async function chOpenId(id){
+  const {data:c}=await db.from('chats').select('*').eq('id',id).maybeSingle();
+  if(!c){ toast(t('chopenerr')); return; }
+  if(c.client_id===ME.id && !CH.names[c.master_id]){ const {data:ms}=await db.from('masters').select('id,pro_name').in('id',[c.master_id]); (ms||[]).forEach(m=>{ CH.names[m.id]=m.pro_name||'Master'; }); }
+  const {data}=await db.from('chat_messages').select('*').eq('chat_id',id).order('id',{ascending:false}).limit(200);
+  const from=['client','book','master'].find(v=>!document.getElementById('v-'+v).classList.contains('hidden')); if(from) CH.back=from;
+  CH.cur=c; CH.msgs=(data||[]).reverse(); chPhotoDrop();
+  document.getElementById('ch-name').textContent=chName(c);
+  const box=document.getElementById('ch-box'); box.value=''; chGrow(box);
+  showView('chat'); chCompose(); await chDraw(true);
+  if(chUnread(c)){ await db.rpc('chat_read',{p_chat:id}); chRefresh(); }
+}
+function chBack(){ const v=CH.back||(chSide()==='master'?'master':'client'); CH.cur=null; CH.msgs=[]; CH.qp=null; chPhotoDrop(); showView(v); chRefresh(); }
+function chEnd(){ requestAnimationFrame(()=>window.scrollTo(0,document.documentElement.scrollHeight)); }
+function chGrow(el){ el.style.height='46px'; if(el.value) el.style.height=Math.min(120,el.scrollHeight+3)+'px'; }
+function chZoom(src){   // фото на весь экран: два пальца приближают (до 6 раз), один двигает, двойной тап приближает и возвращает
+  const d=document.createElement('div'); d.className='ch-zoom';
+  const x=document.createElement('button'); x.type='button'; x.className='ch-zx'; x.textContent='✕'; x.setAttribute('aria-label','✕');
+  const i=document.createElement('img'); i.src=src; i.alt=''; i.draggable=false;
+  d.appendChild(x); d.appendChild(i); document.body.appendChild(d);
+  let s=1, tx=0, ty=0, g=null, moved=false, tap=0, touch=false;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
+  const put=()=>{ const mx=Math.max(0,(i.offsetWidth*s-d.clientWidth)/2), my=Math.max(0,(i.offsetHeight*s-d.clientHeight)/2);   // фото не уезжает за край экрана
+    tx=Math.max(-mx,Math.min(mx,tx)); ty=Math.max(-my,Math.min(my,ty)); i.style.transform=`translate(${tx}px,${ty}px) scale(${s})`; };
+  const close=()=>d.remove();
+  x.onclick=e=>{ e.stopPropagation(); close(); };
+  d.onclick=()=>{ if(!touch) close(); };   // мышью: клик закрывает
+  d.addEventListener('touchstart',e=>{ touch=true; const t=e.touches;
+    if(t.length===2){ g={d:dist(t)||1, s}; moved=true; }
+    else if(t.length===1){ g={x:t[0].clientX-tx, y:t[0].clientY-ty, x0:t[0].clientX, y0:t[0].clientY}; moved=false; } },{passive:true});
+  d.addEventListener('touchmove',e=>{ e.preventDefault(); const t=e.touches; if(!g) return;
+    if(t.length===2 && g.d){ s=Math.max(1,Math.min(6,g.s*dist(t)/g.d)); moved=true; put(); }
+    else if(t.length===1 && g.x!==undefined){ if(Math.hypot(t[0].clientX-g.x0,t[0].clientY-g.y0)>8) moved=true; if(s>1){ tx=t[0].clientX-g.x; ty=t[0].clientY-g.y; put(); } } },{passive:false});
+  d.addEventListener('touchend',e=>{ if(e.target===x) return;
+    if(e.touches.length===1){ const t=e.touches[0]; g={x:t.clientX-tx, y:t.clientY-ty, x0:t.clientX, y0:t.clientY}; return; }   // один палец остался — им можно двигать
+    if(e.touches.length) return; g=null; if(moved) return;
+    const now=Date.now();
+    if(now-tap<320){ tap=0; s = s>1 ? 1 : 3; tx=0; ty=0; put(); }
+    else { tap=now; setTimeout(()=>{ if(tap===now && s===1) close(); },330); } },{passive:true});   // одиночный тап по неприближенному фото закрывает его
+}
+
+async function chDraw(toEnd){
+  if(!CH.cur) return;
+  const need=[...new Set(CH.msgs.filter(m=>m.photo_path&&!CH.urls[m.photo_path]).map(m=>m.photo_path))];
+  if(need.length){ const {data}=await db.storage.from('chat').createSignedUrls(need,3600); (data||[]).forEach(x=>{ if(x&&x.signedUrl&&x.path) CH.urls[x.path]=x.signedUrl; }); }   // ссылка на фото живёт час и выдаётся только участникам
+  if(!CH.cur) return;
+  let h='', day='';
+  CH.msgs.forEach(m=>{ const w=chNY(m.created_at);
+    if(w.iso!==day){ day=w.iso; h+=`<div class="ch-day">${day===nyNow().iso ? t('chtoday') : bDateTxt(day)}</div>`; }
+    const u=m.photo_path ? CH.urls[m.photo_path] : null, txt=chText(m);
+    h+=`<div class="bub ${m.sender_id===ME.id?'me':'them'}">${m.photo_path ? (u ? `<img src="${esc(u)}" alt="" onclick="chZoom(this.src)">` : '📷 '+t('chphoto')+(txt?'\n':'')) : ''}${esc(txt)}<small>${fmtMin(w.min)}</small></div>`; });
+  if(!CH.msgs.length) h=`<p class="note" style="text-align:center;margin:34px 12px">${t(CH.cur.master_id===ME.id?'chfirst_m':'chfirst_c')}</p>`;
+  document.getElementById('ch-msgs').innerHTML=h;
+  if(toEnd) chEnd();
+}
+async function chPull(){   // дочитать новые сообщения открытой переписки
+  if(!CH.cur) return; const id=CH.cur.id, last=CH.msgs.length ? CH.msgs[CH.msgs.length-1].id : 0;
+  const {data}=await db.from('chat_messages').select('*').eq('chat_id',id).gt('id',last).order('id');
+  if(!CH.cur || CH.cur.id!==id) return;
+  const add=(data||[]).filter(m=>!CH.msgs.some(x=>x.id===m.id)); if(!add.length) return;
+  CH.msgs.push(...add); await chDraw(true);
+  if(add.some(m=>m.sender_id!==ME.id)) db.rpc('chat_read',{p_chat:id}).then(()=>{},()=>{});
+}
+
+/* поле ввода, фото, готовые фразы */
+function chCompose(){ const mine=CH.cur.master_id===ME.id, q=document.getElementById('ch-qps');
+  q.innerHTML = mine ? ['late','early','later'].map(k=>`<button type="button" class="chip sm" onclick="chQp('${k}')">${t('qps_'+k)}</button>`).join('') : '';   // готовые фразы — только у мастера
+  document.getElementById('ch-box').placeholder=t('chph');
+  chQpDraw(); }
+function chBusy(on){ CH.busy=on; ['ch-go','ch-qpgo'].forEach(k=>{ const b=document.getElementById(k); if(b) b.disabled=on; }); }
+async function chPost(a){
+  if(CH.busy) return false; chBusy(true);   // второй тап по «Отправить» не уходит
+  const {error}=await db.rpc('chat_send',a); chBusy(false);
+  if(error){ toast(/chat_slow/.test(error.message||'') ? t('chslow') : t('chsenderr')); return false; }
+  await chPull(); return true;
+}
+async function chSend(){
+  if(!CH.cur || CH.busy) return;
+  const el=document.getElementById('ch-box'), v=el.value.trim();
+  if(!v && !CH.photo) return;
+  if(CH.photo && !CH.photoPath){ chBusy(true);
+    const path=CH.cur.id+'/'+chUuid()+'.jpg';
+    const {error}=await db.storage.from('chat').upload(path,CH.photo,{contentType:'image/jpeg'}); chBusy(false);
+    if(error){ toast(t('chsenderr')); return; }
+    CH.photoPath=path; }   // фото уже загружено: при повторной отправке второй раз не грузится
+  if(await chPost({p_chat:CH.cur.id,p_body:v,p_photo:CH.photoPath,p_tpl:null,p_tpl_arg:null})){ el.value=''; chGrow(el); chPhotoDrop(); }
+}
+function chUuid(){ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+  const b=new Uint8Array(16); crypto.getRandomValues(b); b[6]=b[6]&15|64; b[8]=b[8]&63|128; const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20); }
+function chPickPhoto(){   // фото уменьшается на телефоне до 2400 точек по длинной стороне: уходит быстро, а при приближении видны мелкие детали
+  const inp=document.getElementById('ch-file'), f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+  const url=URL.createObjectURL(f), img=new Image();
+  img.onload=()=>{ const k=Math.min(1,2400/Math.max(img.width,img.height)), c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+    c.toBlob(bl=>{ if(!bl){ toast(t('chphotoerr')); return; }
+      chPhotoDrop(); CH.photo=bl; CH.photoUrl=URL.createObjectURL(bl);
+      const p=document.getElementById('ch-pp'); p.innerHTML=`<img src="${CH.photoUrl}" alt=""><button type="button" class="chip sm" onclick="chPhotoDrop()" aria-label="✕">✕</button>`; p.classList.remove('hidden'); chEnd(); }, 'image/jpeg', 0.86); };
+  img.onerror=()=>{ URL.revokeObjectURL(url); toast(t('chphotoerr')); };
+  img.src=url;
+}
+function chPhotoDrop(){ if(CH.photoUrl){ try{ URL.revokeObjectURL(CH.photoUrl); }catch(e){} } CH.photo=null; CH.photoUrl=null; CH.photoPath=null;
+  const p=document.getElementById('ch-pp'); p.innerHTML=''; p.classList.add('hidden'); }
+function chQp(k){ CH.qp={k, own:false, n:0}; chQpDraw(); chEnd(); }
+function chQpArg(){ const q=CH.qp; return q.k==='early' ? null : q.own ? (q.n?String(q.n):'') : '10–15'; }   // '' — своё время ещё не вписано
+function chQpText(){ const a=chQpArg(); return a==='' ? t('qp_'+CH.qp.k).replace('{n}','…') : chTpl(CH.qp.k,a); }
+function chQpDraw(){ const q=CH.qp, box=document.getElementById('ch-qpbox');
+  document.getElementById('ch-qps').classList.toggle('hidden', !!q || !CH.cur || CH.cur.master_id!==ME.id);   // пока фраза открыта, кнопки фраз убраны
+  if(!q){ box.innerHTML=''; box.classList.add('hidden'); return; }
+  const pick = q.k!=='early' ? `<div class="chips" style="margin-top:11px"><button type="button" class="chip sm ${q.own?'':'active'}" onclick="chQpOwn(false)">${chMin('10–15')}</button><button type="button" class="chip sm ${q.own?'active':''}" onclick="chQpOwn(true)">${t('qpown')}</button></div>`
+      +(q.own?`<input type="number" id="ch-qpn" inputmode="numeric" min="1" max="180" placeholder="${t('qpownph')}" value="${q.n||''}" oninput="chQpN(this.value)" style="margin-top:9px">`:'') : '';
+  box.innerHTML=`<div class="ch-qptxt" id="ch-qptxt">${esc(chQpText())}</div>${pick}<p class="note">${t('qpnote')}</p>
+    <div class="row2" style="margin-top:11px"><button type="button" class="btn sec" style="margin:0" onclick="chQpHide()">${t('qpno')}</button><button type="button" class="btn gold" style="margin:0" id="ch-qpgo" onclick="chQpSend()">${t('send')}</button></div>`;
+  box.classList.remove('hidden'); }
+function chQpOwn(own){ CH.qp.own=own; chQpDraw(); if(own){ const i=document.getElementById('ch-qpn'); if(i) i.focus(); } }
+function chQpN(v){ const n=Math.floor(+v); CH.qp.n=(n>=1&&n<=180)?n:0; document.getElementById('ch-qptxt').textContent=chQpText(); }
+function chQpHide(){ CH.qp=null; chQpDraw(); }
+async function chQpSend(){ const q=CH.qp; if(!q || !CH.cur || CH.busy) return;
+  const a=chQpArg(); if(a===''){ const i=document.getElementById('ch-qpn'); if(i) i.focus(); return; }
+  if(await chPost({p_chat:CH.cur.id,p_body:null,p_photo:null,p_tpl:q.k,p_tpl_arg:a})) chQpHide(); }
 
 /* ═══════════ CLIENT SIDE ═══════════ */
 async function loadClientHome(){
@@ -2224,7 +2414,8 @@ async function loadMyBookings(){
     const addr = (b.status==='confirmed'&&b.date>=todayIso) ? ADDR[b.master_id] : null;
     d.innerHTML=`<div><div class="t1">${esc(bkSvcText(b))} · ${esc(b.masters?.pro_name||'')}</div>
       <div class="t2">${bDateTxt(b.date)} · ${fmtMin(toMin(b.start_time.slice(0,5)))} · ${money(b.price_cents)}</div></div>
-      <div style="display:flex;gap:6px;align-items:center;order:3;margin-top:10px"><span class="status ${b.status}">${t('st_'+b.status)}</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;order:3;margin-top:10px"><span class="status ${b.status}">${t('st_'+b.status)}</span>
+      <button class="btn sm sec" onclick="chOpenMaster('${b.master_id}')">${t('chwrite')}</button>
       ${canMove?`<button class="btn sm sec" onclick="moveBk('${b.id}')">${t('move')}</button>`:''}
       ${canCancel?`<button class="btn sm danger" onclick="cancelBk('${b.id}')">${t('cancel')}</button>`:''}</div>
       ${lateMove?`<div class="note" style="flex-basis:100%;order:4;margin-top:8px">${t('movelate')}</div>`:''}
