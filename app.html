@@ -86,7 +86,17 @@
   .svc .n { font-size:15px; font-weight:500; }
   .svc .n small { display:block; font-size:12.5px; font-weight:400; color:var(--ink2); margin-top:2px; }
   .svc .p { font-family:var(--ft); font-size:18px; white-space:nowrap; }
-  .svc.sel { background: rgba(191,167,90,.08); border-radius:10px; padding-left:10px; padding-right:10px; }
+  .svc.sel { background: var(--gold); border-radius:10px; padding-left:12px; padding-right:12px; margin:4px 0; border-bottom-color:transparent; }
+  .svc.sel .n { font-weight:700; }
+  .svc.sel .n::before { content:'✓'; display:inline-block; margin-right:8px; font-weight:700; }
+  .svc.sel .n small { color:var(--chocolate); padding-left:22px; }
+  /* «глаз» в поле пароля */
+  .pw { position:relative; }
+  .pw input { padding-right:52px; }
+  .pw-eye { position:absolute; right:3px; top:50%; transform:translateY(-50%); width:46px; height:44px; border:none; background:none; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .pw-eye svg { width:24px; height:24px; fill:none; stroke:var(--chocolate); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; opacity:.7; }
+  .pw-eye .off { display:none; }
+  .pw-eye.on .off { display:inline; }
 
   .slotgrid { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   .bk-row { display:flex; justify-content:space-between; align-items:center; padding: 12px 0; border-bottom:1px solid rgba(43,31,22,.08); }
@@ -428,7 +438,7 @@
       <label>Email</label>
       <input type="email" id="a-email" data-ph="phemail" placeholder="you@email.com" autocomplete="email">
       <label data-i="password">Password</label>
-      <input type="password" id="a-pass" placeholder="••••••••" autocomplete="current-password">
+      <div class="pw"><input type="password" id="a-pass" placeholder="••••••••" autocomplete="current-password"><button type="button" class="pw-eye" onclick="pwEye(this)" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 20L20 4"/></svg></button></div>
 
       <button class="btn" id="a-go" onclick="doAuth()" data-i="signin2">Sign in</button>
       <p class="note center hidden" id="su-one" data-i="suone">One account per email and phone number.</p>
@@ -459,9 +469,9 @@
     <p class="sub" data-i="newpasssub">Choose a new password for your account.</p>
     <div class="card">
       <label data-i="newpass">New password</label>
-      <input type="password" id="np-pass" placeholder="••••••••" autocomplete="new-password">
+      <div class="pw"><input type="password" id="np-pass" placeholder="••••••••" autocomplete="new-password"><button type="button" class="pw-eye" onclick="pwEye(this)" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 20L20 4"/></svg></button></div>
       <label data-i="newpass2">Repeat new password</label>
-      <input type="password" id="np-pass2" placeholder="••••••••" autocomplete="new-password">
+      <div class="pw"><input type="password" id="np-pass2" placeholder="••••••••" autocomplete="new-password"><button type="button" class="pw-eye" onclick="pwEye(this)" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 20L20 4"/></svg></button></div>
       <button class="btn" id="np-go" onclick="saveNewPass()" data-i="savepass">Save password</button>
       <p class="note center" id="np-msg"></p>
     </div>
@@ -1081,6 +1091,7 @@ function suStep(){ const up=authMode==='up', pick=up&&!signupRole, form=up&&!!si
   if(form) document.getElementById('su-who-t').textContent=t(signupRole==='master'?'suwhoms':'suwhocl');
 }
 function pickRole(r){ signupRole=r; document.getElementById('a-msg').textContent=''; suStep(); if(r) window.scrollTo(0,0); }
+function pwEye(b){ const i=b.parentElement.querySelector('input'), show=i.type==='password'; i.type=show?'text':'password'; b.classList.toggle('on',show); }   // «глаз»: показать или скрыть пароль; перечёркнутый глаз — пароль виден
 function phoneDigits(v){ let d=(v||'').replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1); return d; }   // «+1 (704) 390-2000» и «7043902000» — один номер
 async function doAuth(){
   const email=document.getElementById('a-email').value.trim();
@@ -2406,6 +2417,8 @@ async function loadMyBookings(){
     .map(async id=>{ const {data:a}=await db.rpc('master_address',{p_master:id}); if(a) ADDR[id]=a; }));
   box.innerHTML=''; MYBK=data;
   const nowNy=nyNow();
+  const bkKey=b=>b.date+' '+b.start_time, bkUp=b=>b.status==='confirmed' && (b.date>nowNy.iso || (b.date===nowNy.iso && toMin(b.start_time.slice(0,5))>=nowNy.min));
+  data.sort((a,b)=>{ const ua=bkUp(a), ub=bkUp(b); if(ua!==ub) return ua?-1:1; return ua ? bkKey(a).localeCompare(bkKey(b)) : bkKey(b).localeCompare(bkKey(a)); });   // сверху предстоящие (ближайшая первой), ниже прошедшие и отменённые (свежие первыми)
   data.forEach(b=>{
     const d=document.createElement('div'); d.className='bk-row';
     const canCancel = b.status==='confirmed';
