@@ -2174,7 +2174,7 @@ async function loadMyBookings(){
     box.appendChild(d);
   });
 }
-async function cancelBk(id){ await db.from('bookings').update({status:'cancelled_client'}).eq('id',id); loadMyBookings(); }
+async function cancelBk(id){ const {error}=await db.rpc('cancel_booking',{p_id:id}); if(error) toast('⚠ '+error.message); loadMyBookings(); }   // клиент не пишет в таблицу записей сам — отмену делает база
 /* перенос записи клиентом: те же услуги и цена, новый день и время из свободных окон мастера; не позднее чем за 24 часа до визита */
 let MYBK=[]; const MOVE_MIN_AHEAD=24*60;
 async function moveBk(id){
