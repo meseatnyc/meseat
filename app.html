@@ -442,6 +442,17 @@
     </div>
   </div>
 
+  <!-- ═══ "I'LL BE THERE" (link from the reminder email) ═══ -->
+  <div id="v-attend" class="hidden">
+    <h1 class="h" id="at-h"></h1>
+    <p class="sub" id="at-sub"></p>
+    <div class="card">
+      <div id="at-when" style="font-size:19px;font-weight:700"></div>
+      <div id="at-master" style="margin-top:4px"></div>
+      <button class="btn" id="at-go" style="margin-top:14px"></button>
+    </div>
+  </div>
+
   <!-- ═══ CLIENT: BROWSE ═══ -->
   <div id="v-client" class="hidden">
     <h1 class="h"><span data-i="findmaster">Find your master</span></h1>
@@ -866,6 +877,16 @@ const D = {
  pass6:{en:'At least 6 characters.',ru:'Минимум 6 символов.',es:'Mínimo 6 caracteres.'},
  passmismatch:{en:'Passwords do not match.',ru:'Пароли не совпадают.',es:'Las contraseñas no coinciden.'},
  passupdated:{en:'Password updated ✓',ru:'Пароль обновлён ✓',es:'Contraseña actualizada ✓'},
+ at_wait_h:{en:'Confirming…',ru:'Подтверждаем…',es:'Confirmando…'},
+ at_ok_h:{en:'Thank you! See you soon',ru:'Спасибо! Ждём вас',es:'¡Gracias! Te esperamos'}, at_ok_p:{en:'Your nail artist will get your confirmation.',ru:'Мастер получит ваше подтверждение.',es:'Tu manicurista recibirá tu confirmación.'},
+ at_already_h:{en:'Your visit is already confirmed',ru:'Визит уже подтверждён',es:'Tu visita ya está confirmada'}, at_already_p:{en:'See you soon.',ru:'Ждём вас.',es:'Te esperamos.'},
+ at_cancelled_h:{en:'This booking was cancelled',ru:'Эта запись отменена',es:'Esta cita fue cancelada'}, at_cancelled_p:{en:'Choose another time in MeSeat.',ru:'Выберите другое удобное время в MeSeat.',es:'Elige otro horario en MeSeat.'},
+ at_past_h:{en:'This visit has already passed',ru:'Этот визит уже прошёл',es:'Esta visita ya pasó'},
+ at_bad_h:{en:'This link did not work',ru:'Ссылка не сработала',es:'Este enlace no funcionó'}, at_bad_p:{en:'Open MeSeat and check your booking in "My bookings".',ru:'Откройте MeSeat и проверьте запись в «Моих записях».',es:'Abre MeSeat y revisa tu cita en «Mis citas».'},
+ at_err_h:{en:'Could not confirm',ru:'Не удалось подтвердить',es:'No se pudo confirmar'}, at_err_p:{en:'Check your internet connection and try again.',ru:'Проверьте интернет и попробуйте ещё раз.',es:'Revisa tu conexión a internet e inténtalo de nuevo.'},
+ at_retry:{en:'Try again',ru:'Попробовать ещё раз',es:'Intentar de nuevo'}, at_open:{en:'Open MeSeat',ru:'Открыть MeSeat',es:'Abrir MeSeat'},
+ att_yes:{en:'Client: confirmed ✅',ru:'Клиент: подтверждён ✅',es:'Cliente: confirmó ✅'}, att_no:{en:'Client: not confirmed',ru:'Клиент: не подтверждён',es:'Cliente: sin confirmar'},
+ att_no_s:{en:'not confirmed',ru:'не подтверждён',es:'sin confirmar'},
  finishsignup:{en:'Finish sign-up: name & role, then Create account.',ru:'Завершите регистрацию: имя и роль, затем «Создать аккаунт».',es:'Termina el registro: nombre y rol, luego "Crear cuenta".'},
  fillprofile:{en:'Fill your profile — license first.',ru:'Заполни профиль — начнём с лицензии.',es:'Completa tu perfil — primero la licencia.'},
  licnf:{en:'This number is not in the New York State license registry. Check it: it is printed on your license, for example AENS-00-00000.',ru:'Такого номера нет в реестре лицензий штата Нью-Йорк. Проверь номер: он напечатан на лицензии, например AENS-00-00000.',es:'Este número no está en el registro de licencias del estado de Nueva York. Revísalo: está impreso en tu licencia, por ejemplo AENS-00-00000.'},
@@ -968,6 +989,7 @@ function setLang(l, btn){ L=l;
     if(!document.getElementById('mt-services').classList.contains('hidden')) loadServices();
   }
   if(ME && MYPROF && !document.getElementById('v-client').classList.contains('hidden')) loadClientHome();   // и мастер в режиме клиента, и клиент
+  if(typeof ATT!=='undefined' && ATT) attendRender();
 }
 function langMenu(e){ e.stopPropagation(); document.getElementById('lang-menu').classList.toggle('hidden'); }
 document.addEventListener('click', e=>{ if(!e.target.closest('.lang-dd')) document.getElementById('lang-menu').classList.add('hidden'); });
@@ -982,9 +1004,9 @@ function esc(s){ return (s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','
 
 /* ── views ── */
 function showView(v){
-  ['auth','client','book','master','forgot','newpass'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
+  ['auth','client','book','master','forgot','newpass','attend'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
   document.getElementById('v-'+v).classList.remove('hidden');
-  document.getElementById('btn-logout').classList.toggle('hidden', v==='auth'||v==='forgot'||v==='newpass');
+  document.getElementById('btn-logout').classList.toggle('hidden', v==='auth'||v==='forgot'||v==='newpass'||v==='attend');
   window.scrollTo(0,0);
 }
 
@@ -1068,9 +1090,38 @@ db.auth.onAuthStateChange((event)=>{
   if(event==='PASSWORD_RECOVERY'){ RECOVERY=true; showView('newpass'); }
 });
 
+/* ── «Я приду»: ссылка из письма-напоминания (app.html?c=код) подтверждает визит без входа в аккаунт ── */
+let ATT=null, ATT_CODE;
+async function attendConfirm(code){
+  ATT={code,res:null}; showView('attend'); attendRender();
+  let res=null; try{ const r=await db.rpc('confirm_attendance',{p_code:code}); if(!r.error) res=r.data; }catch(e){}
+  ATT.res=res||{state:'error'};
+  let saved=null; try{ saved=localStorage.getItem('meseat_lang'); }catch(e){}
+  if(!saved && res && ['en','es','ru'].includes(res.lang) && res.lang!==L) setLang(res.lang);   // страница на том же языке, что и письмо
+  attendRender();
+}
+function attendRender(){
+  if(!ATT) return;
+  const r=ATT.res, s=r?r.state:'wait';
+  const k={wait:'at_wait',ok:'at_ok',already:'at_already',cancelled:'at_cancelled',past:'at_past',error:'at_err'}[s]||'at_bad';
+  document.getElementById('at-h').textContent=t(k+'_h');
+  document.getElementById('at-sub').textContent=D[k+'_p']?t(k+'_p'):'';
+  const has=!!(r&&r.date&&r.time);
+  document.getElementById('at-when').textContent=has?bDateTxt(r.date)+' · '+fmtMin(toMin(r.time)):'';
+  document.getElementById('at-master').textContent=has?(r.master||''):'';
+  const go=document.getElementById('at-go');
+  document.getElementById('btn-mode').classList.add('hidden');
+  go.classList.toggle('hidden', s==='wait');
+  go.textContent=t(s==='error'?'at_retry':'at_open');
+  go.onclick = s==='error' ? ()=>attendConfirm(ATT.code) : attendDone;
+}
+function attendDone(){ try{ history.replaceState(null,'',location.pathname); }catch(e){} ATT=null; boot(); }
+
 /* ── boot / routing ── */
 async function boot(){
   if(RECOVERY){ showView('newpass'); return; }   // не уводим с экрана нового пароля
+  if(ATT_CODE===undefined){ try{ ATT_CODE=new URLSearchParams(location.search).get('c')||''; }catch(e){ ATT_CODE=''; } }
+  if(ATT_CODE){ const c=ATT_CODE; ATT_CODE=''; attendConfirm(c); return; }
   // ссылка из письма может прийти как hash — на всякий случай ловим и его
   if(location.hash.includes('type=recovery')){ RECOVERY=true; showView('newpass'); return; }
   const {data:{session}}=await db.auth.getSession();
@@ -1515,6 +1566,14 @@ function plDayBlockRows(dateIso){ return PL.blocks.filter(b=>b.date===dateIso&&b
 function plDayBks(dateIso){ return PL.bks.filter(b=>b.date===dateIso&&!['cancelled_client','cancelled_master'].includes(b.status)).sort((a,b)=>a.start_time.localeCompare(b.start_time)); }
 function plSt(b){ return b.status==='completed'?'done':b.status==='no_show'?'noshow':''; }   // класс цвета записи по статусу
 function plName(b){ return b.client_name||PL.names[b.client_id]||t('plclient'); }
+// «Я приду»: 'yes' — клиент подтвердил визит; 'no' — до визита меньше суток (напоминание ушло), ответа нет; '' — пометка не нужна
+function bkAtt(b){
+  if(!b.client_id || b.status!=='confirmed') return '';
+  const st=toMin(b.start_time), t0=plD(b.date); t0.setHours(Math.floor(st/60),st%60,0,0);
+  const left=t0.getTime()-Date.now(); if(left<=0) return '';
+  if(b.attendance_confirmed_at) return 'yes';
+  return left<=24*3600*1000 ? 'no' : '';
+}
 function bkDur(b){ return b.duration_min||b.services?.duration_min||60; }   // своя длительность записи, иначе по услуге
 /* несколько услуг в записи: строки booking_services; у старых записей без строк — одна услуга из service_id */
 const BK_SEL='*, services(name,duration_min), booking_services(service_id,name,qty,duration_min,price_cents,position)';
@@ -1606,7 +1665,7 @@ function plRenderDay(){
     bks.filter(b=>Math.floor(toMin(b.start_time)/60)===hh).forEach(b=>{
       const st=toMin(b.start_time), dur=bkDur(b), [ln,lnN]=lanes[b.id]||[0,1];
       const side=lnN>1?`left:calc(${(ln/lnN*100).toFixed(2)}% + ${ln?2:0}px);right:calc(${((lnN-ln-1)/lnN*100).toFixed(2)}% + ${ln<lnN-1?2:0}px);`:'';
-      h+=`<div class="pl-appt ${plSt(b)}" style="top:${((st%60)/15)*PLQ}px;height:${(dur/15)*PLQ-4}px;${side}" onclick="event.stopPropagation();plApptSheet('${b.id}')"><b>${esc(plName(b))}</b><i>${esc(bkSvcText(b))} · ${fmtMin(st)}–${fmtMin(st+dur)}</i></div>`; });
+      h+=`<div class="pl-appt ${plSt(b)}" style="top:${((st%60)/15)*PLQ}px;height:${(dur/15)*PLQ-4}px;${side}" onclick="event.stopPropagation();plApptSheet('${b.id}')"><b>${esc(plName(b))}${bkAtt(b)==='yes'?' ✅':''}</b><i>${esc(bkSvcText(b))} · ${fmtMin(st)}–${fmtMin(st+dur)}${bkAtt(b)==='no'?' · '+t('att_no_s'):''}</i></div>`; });
     h+='</div></div>';
   }
   h+='</div>';
@@ -1768,7 +1827,7 @@ function plApptSheet(id,ask){
   const its=bkItems(b);   // несколько услуг — каждая своей строкой с её долей цены, ниже время и общая сумма
   const svcHtml=its.length>1 ? its.map(x=>esc(x.name)+(x.qty>1?' ×'+x.qty:'')+' · '+money(x.price_cents)).join('<br>')+'<br>' : esc(bkSvcText(b))+' · ';
   plShow(`<h2>${esc(plName(b))}</h2>
-    <p class="sub">${svcHtml}${fmtMin(st)}–${fmtMin(st+dur)} · ${money(b.price_cents)}<br>${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]} · <span class="status ${b.status}">${t('st_'+b.status)}</span>${b.client_phone?`<br><a href="tel:${esc(b.client_phone)}" style="color:var(--chocolate)">${esc(b.client_phone)}</a>`:''}${!b.client_id?`<br><span class="badge gold">${t('plmanual')}</span>`:''}</p>
+    <p class="sub">${svcHtml}${fmtMin(st)}–${fmtMin(st+dur)} · ${money(b.price_cents)}<br>${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]} · <span class="status ${b.status}">${t('st_'+b.status)}</span>${bkAtt(b)?`<br><b>${t('att_'+bkAtt(b))}</b>`:''}${b.client_phone?`<br><a href="tel:${esc(b.client_phone)}" style="color:var(--chocolate)">${esc(b.client_phone)}</a>`:''}${!b.client_id?`<br><span class="badge gold">${t('plmanual')}</span>`:''}</p>
     <div class="pl-actions">
       ${ask?`<p class="pl-ask">${t('plq_'+ask)}</p>
       <button class="btn danger" onclick="plSetBk('${b.id}','${ask==='cancel'?'cancelled_master':'no_show'}')">${t('plyes_'+ask)}</button>
