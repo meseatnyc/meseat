@@ -73,6 +73,18 @@
   .mtabs .tab svg { width:24px; height:24px; fill:none; stroke:var(--chocolate); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; opacity:.6; }
   .mtabs .tab.active svg { opacity:1; }
   .mtabs .tab.active svg { stroke-width:1.9; }
+  /* вкладки клиента: три равные колонки в том же виде, что у мастера */
+  .ctabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ctabs .tab { font-size:12px; letter-spacing:0; }
+  /* вкладки клиента стоят внизу экрана (выбор Соланж 18.12); body.cbot ставит showView, пока открыта страница клиента */
+  #v-client .ctabs { position:fixed; left:0; right:0; bottom:0; z-index:30; margin:0; background:var(--cashmere); border-bottom:none; border-top:1px solid rgba(43,31,22,.16); padding:9px 8px calc(3px + env(safe-area-inset-bottom)); }
+  #v-client .ctabs .tab { padding-bottom:6px; }
+  #v-client .ctabs .tab.active::after { bottom:auto; top:-10px; left:22%; right:22%; }
+  body.cbot .toast { bottom:92px; }
+  #my-bookings .bk-when { font-size:18px; font-weight:600; line-height:1.25; }
+  #my-bookings .bk-row .t1 { margin-top:4px; }
+  #my-bookings .bk-row .t2.bk-what { font-weight:400; margin-top:2px; }
+  #my-bookings .bk-more { margin-top:12px; }
 
   .m-card { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; cursor:pointer; }
   .m-name { font-family:var(--ft); font-size:21px; }
@@ -490,15 +502,26 @@
 
   <!-- ═══ CLIENT: BROWSE ═══ -->
   <div id="v-client" class="hidden">
+    <div class="tabs mtabs ctabs">
+      <button class="tab active" data-c="masters" onclick="cTab('masters')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.6 6.5-5.6s6.5 2 6.5 5.6"/><path d="M15.5 5.2a3.4 3.4 0 0 1 0 6.6M18 14.9c2.1.7 3.5 2.4 3.5 5.1"/></svg><span data-i="ctmasters">Masters</span></button>
+      <button class="tab" data-c="bookings" onclick="cTab('bookings')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span data-i="tbookings">Bookings</span></button>
+      <button class="tab" data-c="chats" onclick="cTab('chats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 21v-4H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg><span data-i="tchat">Messages</span><i class="ch-n hidden" id="ch-cn"></i></button>
+    </div>
+    <div id="c-masters">
     <h1 class="h"><span data-i="findmaster">Find your master</span></h1>
     <p class="sub" data-i="verifiedonly">Every master here is licensed by NYS and verified by us.</p>
     <div id="masters-list"><span class="spin"></span></div>
+    </div>
 
-    <div class="sect" data-i="mybookings">My bookings</div>
+    <div id="c-bookings" class="hidden">
+    <h1 class="h"><span data-i="mybookings">My bookings</span></h1>
     <div class="card" id="my-bookings"><span class="note" data-i="nobookings">Nothing booked yet.</span></div>
+    </div>
 
-    <div class="sect"><span data-i="tchat">Messages</span> <i class="ch-n hidden" id="ch-cn"></i></div>
+    <div id="c-chats" class="hidden">
+    <h1 class="h"><span data-i="tchat">Messages</span></h1>
     <div class="card" id="my-chats"><span class="note" data-i="chempty_c">No messages yet. You can message a master from their page or from your booking.</span></div>
+    </div>
   </div>
 
   <!-- ═══ CLIENT: MASTER PAGE + BOOKING ═══ -->
@@ -714,6 +737,11 @@ const D = {
  findmaster:{en:'Find your master',ru:'Найдите своего мастера',es:'Encuentra a tu manicurista'},
  verifiedonly:{en:'Every master here is licensed by NYS and verified by us.',ru:'Каждый мастер лицензирован штатом Нью-Йорк и проверен нами.',es:'Cada manicurista tiene licencia del Estado de Nueva York, verificada por nosotros.'},
  mybookings:{en:'My bookings',ru:'Мои записи',es:'Mis citas'},
+ ctmasters:{en:'Masters',ru:'Мастера',es:'Manicuristas'},
+ bkall:{en:'All bookings',ru:'Все записи',es:'Todas las citas'},
+ bkmore:{en:'Show {n} more',ru:'Показать ещё {n}',es:'Mostrar {n} más'},
+ bkless:{en:'Show less',ru:'Свернуть',es:'Mostrar menos'},
+ bknoup:{en:'No upcoming bookings.',ru:'Предстоящих записей нет.',es:'No tienes próximas citas.'},
  nobookings:{en:'Nothing booked yet.',ru:'Пока ничего не забронировано.',es:'Aún no tienes citas.'},
  nobookings2:{en:'No appointments yet. Your open slots are live — clients can find you.',ru:'Записей пока нет. Твои свободные окна открыты — клиенты тебя найдут.',es:'Aún no hay citas. Tus horarios están abiertos — las clientas pueden encontrarte.'},
  back:{en:'← Back',ru:'← Назад',es:'← Atrás'},
@@ -1069,6 +1097,7 @@ function esc(s){ return (s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','
 function showView(v){
   ['auth','client','book','master','forgot','newpass','attend','chat'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
   document.getElementById('v-'+v).classList.remove('hidden');
+  document.body.classList.toggle('cbot', v==='client');
   document.getElementById('btn-logout').classList.toggle('hidden', v==='auth'||v==='forgot'||v==='newpass'||v==='attend');
   window.scrollTo(0,0);
 }
@@ -1197,11 +1226,11 @@ async function boot(){
     return; }
   MYPROF=prof;
   if(prof.role==='master'){
-    if(MODE==='client'){ await loadClientHome(); showView('client'); }
+    if(MODE==='client'){ await loadClientHome(); cTabFirst(); showView('client'); }
     else { await loadMasterDash(); showView('master'); }
     updateModeBtn();
   }
-  else { await loadClientHome(); showView('client'); }
+  else { await loadClientHome(); cTabFirst(); showView('client'); }
   chStart();
 }
 
@@ -1220,7 +1249,7 @@ function updVerif(){
 async function toggleMode(){
   MODE = MODE==='master' ? 'client' : 'master';
   updateModeBtn();
-  if(MODE==='client'){ await loadClientHome(); showView('client'); }
+  if(MODE==='client'){ await loadClientHome(); cTabFirst(); showView('client'); }
   else { await loadMasterDash(); showView('master'); }
   chLists();
 }
@@ -2388,7 +2417,15 @@ async function chQpSend(){ const q=CH.qp; if(!q || !CH.cur || CH.busy) return;
   if(await chPost({p_chat:CH.cur.id,p_body:null,p_photo:null,p_tpl:q.k,p_tpl_arg:a})) chQpHide(); }
 
 /* ═══════════ CLIENT SIDE ═══════════ */
-async function loadClientHome(){
+/* страница клиента: три вкладки — на экране один раздел */
+function cTab(n){
+  document.querySelectorAll('#v-client .ctabs .tab').forEach(b=>b.classList.toggle('active', b.dataset.c===n));
+  ['masters','bookings','chats'].forEach(x=>document.getElementById('c-'+x).classList.toggle('hidden', x!==n));
+  window.scrollTo(0,0);
+}
+function cTabFirst(){ BKV.open=false; BKV.n=5; drawMyBookings(); cTab(MYBK.some(bkUp)?'bookings':'masters'); }
+async function loadClientHome(){ await Promise.all([loadCatalog(), loadMyBookings()]); }
+async function loadCatalog(){
   const box=document.getElementById('masters-list');
   const {data,error}=await db.from('masters').select('*').eq('verified',true).neq('id',ME.id); // свою карточку не показываем — записаться к себе нельзя
   box.innerHTML='';
@@ -2405,37 +2442,53 @@ async function loadClientHome(){
       <div style="text-align:right"><span class="badge">NYS ✓</span></div>`;
     box.appendChild(d);
   }
-  loadMyBookings();
 }
+function bkUp(b){ const n=nyNow(); return b.status==='confirmed' && (b.date>n.iso || (b.date===n.iso && toMin(b.start_time.slice(0,5))>=n.min)); }   // предстоящая запись, по времени Нью-Йорка
+let MYADDR={}; const BKV={open:false,n:5,focus:null};   // список записей клиента: свёрнут до двух ближайших, раскрывается по 5
 async function loadMyBookings(){
   const {data}=await db.from('bookings').select(BK_SEL+', masters(pro_name,neighborhood)').eq('client_id',ME.id).order('date').order('start_time');
-  const box=document.getElementById('my-bookings');
-  if(!(data||[]).length){ box.innerHTML='<span class="note">'+t('nobookings')+'</span>'; return; }
+  const list=data||[], todayIso=nyNow().iso, ADDR={};
   // точный адрес база отдаёт только тому, у кого есть действующая запись к этому мастеру
-  const todayIso=nyNow().iso, ADDR={};
-  await Promise.all([...new Set(data.filter(b=>b.status==='confirmed'&&b.date>=todayIso).map(b=>b.master_id))]
+  await Promise.all([...new Set(list.filter(b=>b.status==='confirmed'&&b.date>=todayIso).map(b=>b.master_id))]
     .map(async id=>{ const {data:a}=await db.rpc('master_address',{p_master:id}); if(a) ADDR[id]=a; }));
-  box.innerHTML=''; MYBK=data;
-  const nowNy=nyNow();
-  const bkKey=b=>b.date+' '+b.start_time, bkUp=b=>b.status==='confirmed' && (b.date>nowNy.iso || (b.date===nowNy.iso && toMin(b.start_time.slice(0,5))>=nowNy.min));
-  data.sort((a,b)=>{ const ua=bkUp(a), ub=bkUp(b); if(ua!==ub) return ua?-1:1; return ua ? bkKey(a).localeCompare(bkKey(b)) : bkKey(b).localeCompare(bkKey(a)); });   // сверху предстоящие (ближайшая первой), ниже прошедшие и отменённые (свежие первыми)
-  data.forEach(b=>{
-    const d=document.createElement('div'); d.className='bk-row';
+  const bkKey=b=>b.date+' '+b.start_time;
+  list.sort((a,b)=>{ const ua=bkUp(a), ub=bkUp(b); if(ua!==ub) return ua?-1:1; return ua ? bkKey(a).localeCompare(bkKey(b)) : bkKey(b).localeCompare(bkKey(a)); });   // сверху предстоящие (ближайшая первой), ниже прошедшие и отменённые (свежие первыми)
+  MYBK=list; MYADDR=ADDR; drawMyBookings();
+}
+function drawMyBookings(){
+  const box=document.getElementById('my-bookings'), data=MYBK;
+  if(!data.length){ box.innerHTML='<span class="note">'+t('nobookings')+'</span>'; return; }
+  const nowNy=nyNow(), todayIso=nowNy.iso, up=data.filter(bkUp);
+  if(BKV.focus){ const i=data.findIndex(b=>b.id===BKV.focus); if(i>=2){ BKV.open=true; BKV.n=Math.max(BKV.n, Math.ceil((i+1)/5)*5); } }   // только что сделанная запись должна быть видна
+  const rows = BKV.open ? data.slice(0,BKV.n) : up.slice(0,2);
+  box.innerHTML = rows.length ? '' : '<span class="note">'+t('bknoup')+'</span>';
+  rows.forEach(b=>{
+    const d=document.createElement('div'); d.className='bk-row'; d.id='bk-'+b.id;
     const canCancel = b.status==='confirmed';
     const minsTo = Math.round((plD(b.date)-plD(nowNy.iso))/60000) + toMin(b.start_time.slice(0,5)) - nowNy.min;   // минут до визита, по времени Нью-Йорка
     const canMove = canCancel && minsTo > MOVE_MIN_AHEAD, lateMove = canCancel && minsTo > 0 && !canMove;
-    const addr = (b.status==='confirmed'&&b.date>=todayIso) ? ADDR[b.master_id] : null;
-    d.innerHTML=`<div><div class="t1">${esc(bkSvcText(b))} · ${esc(b.masters?.pro_name||'')}</div>
-      <div class="t2">${bDateTxt(b.date)} · ${fmtMin(toMin(b.start_time.slice(0,5)))} · ${money(b.price_cents)}</div></div>
+    const addr = (b.status==='confirmed'&&b.date>=todayIso) ? MYADDR[b.master_id] : null;
+    d.innerHTML=`<div><div class="bk-when">${bDateTxt(b.date)} · ${fmtMin(toMin(b.start_time.slice(0,5)))}</div>
+      <div class="t1">${esc(b.masters?.pro_name||'')}</div>
+      <div class="t2 bk-what">${esc(bkSvcText(b))} · ${money(b.price_cents)}</div></div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;order:3;margin-top:10px"><span class="status ${b.status}">${t('st_'+b.status)}</span>
       <button class="btn sm sec" onclick="chOpenMaster('${b.master_id}')">${t('chwrite')}</button>
       ${canMove?`<button class="btn sm sec" onclick="moveBk('${b.id}')">${t('move')}</button>`:''}
       ${canCancel?`<button class="btn sm danger" onclick="cancelBk('${b.id}')">${t('cancel')}</button>`:''}</div>
       ${lateMove?`<div class="note" style="flex-basis:100%;order:4;margin-top:8px">${t('movelate')}</div>`:''}
       ${addr?`<div class="t2" style="flex-basis:100%;order:2;margin-top:6px">📍 ${esc(addr)}</div>`:''}`;
-    d.style.flexWrap='wrap'; d.firstElementChild.style.flexBasis='100%';   // услуга и день — на всю ширину; статус и «Отменить» уходят строкой ниже
+    d.style.flexWrap='wrap'; d.firstElementChild.style.flexBasis='100%';   // день, мастер и услуги — на всю ширину; статус и кнопки уходят строкой ниже
     box.appendChild(d);
   });
+  const left=data.length-rows.length, more=document.createElement('div'); more.className='bk-more';
+  if(!BKV.open){ if(left>0) more.innerHTML=`<button class="btn sec" onclick="bkAll(true)">${t('bkall')} (${data.length})</button>`; }
+  else more.innerHTML=(left>0?`<button class="btn sec" onclick="bkAll(true,5)">${t('bkmore').replace('{n}',Math.min(5,left))}</button>`:'')+`<button class="btn sec" onclick="bkAll(false)">${t('bkless')}</button>`;
+  if(more.innerHTML) box.appendChild(more);
+}
+function bkAll(open,add){ BKV.n = !open ? 5 : add ? BKV.n+add : 5; BKV.open=open; drawMyBookings(); if(!open) window.scrollTo(0,0); }
+function bkFocus(id){   // после записи или переноса: вкладка «Записи», сразу к этой записи — там адрес
+  BKV.focus=id; drawMyBookings(); BKV.focus=null; cTab('bookings');
+  (document.getElementById('bk-'+id)||document.getElementById('my-bookings')).scrollIntoView({behavior:'smooth',block:'center'});
 }
 async function cancelBk(id){ const {error}=await db.rpc('cancel_booking',{p_id:id}); if(error) toast('⚠ '+error.message); loadMyBookings(); }   // клиент не пишет в таблицу записей сам — отмену делает база
 /* перенос записи клиентом: те же услуги и цена, новый день и время из свободных окон мастера; не позднее чем за 24 часа до визита */
@@ -2610,9 +2663,8 @@ async function confirmBooking(){
         const sb=document.querySelector('#b-days .bcal-d.sel'); if(sb) sb.click(); return; }
       toast(/move_too_late/.test(em) ? t('movelate') : '⚠ '+em); return; }
     toast('🕊 '+t('moved')+' '+bDateTxt(B.date)+' · '+fmtMin(B.slot));
-    await loadClientHome(); showView('client');
-    document.getElementById('my-bookings').scrollIntoView({behavior:'smooth',block:'center'}); return; }
-  const {error}=await bkSave(null,{ master_id:B.master.id, client_id:ME.id, date:B.date, start_time:hh+':'+mm,
+    await loadClientHome(); showView('client'); bkFocus(B.move.id); return; }
+  const {id:newId,error}=await bkSave(null,{ master_id:B.master.id, client_id:ME.id, date:B.date, start_time:hh+':'+mm,
     duration_min:bSelDur(), price_cents:B.sel.reduce((s,x)=>s+x.price_cents,0) },
     B.sel.map(x=>({service_id:x.id,name:x.name,qty:1,duration_min:x.duration_min,price_cents:x.price_cents})));
   if(error){
@@ -2623,8 +2675,7 @@ async function confirmBooking(){
       document.getElementById('b-slots').before(n); n.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     toast(bkErr(error)); return; }
   toast('🕊 '+t('booked')+' '+bDateTxt(B.date)+' · '+fmtMin(B.slot));
-  await loadClientHome(); showView('client');
-  document.getElementById('my-bookings').scrollIntoView({behavior:'smooth',block:'center'});   // сразу к записи — там адрес
+  await loadClientHome(); showView('client'); bkFocus(newId);
 }
 
 /* свайп по календарю: влево — вперёд, вправо — назад (то же, что стрелки). Вертикальная прокрутка и тапы по отрезкам не затронуты */
