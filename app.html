@@ -309,6 +309,13 @@
   .pl-block.brk{ background:repeating-linear-gradient(135deg, rgba(228,221,204,.9) 0 8px, rgba(228,221,204,.55) 8px 16px); }
   .opt-need{ color:var(--brick); font-weight:600; font-size:13.5px; margin:6px 0 0; }
   .move-hd{ font-size:14.5px; line-height:1.45; color:var(--ink); background:var(--beige,#E4DDCC); border-radius:12px; padding:12px 14px; margin:0 0 12px; }
+  .lk-url{ font-size:18px; font-weight:700; color:var(--bronze); line-height:1.35; margin:2px 0 12px; overflow-wrap:anywhere; -webkit-user-select:all; user-select:all; }
+  .lk-url span{ color:var(--ink2); font-weight:500; }
+  .lk-in{ display:flex; align-items:center; gap:6px; }
+  .lk-in span{ font-size:16px; color:var(--ink2); white-space:nowrap; }
+  .lk-in input{ flex:1; min-width:0; margin:0; }
+  .lk-err{ color:var(--brick); font-weight:600; }
+  .lk-a{ color:var(--bronze); text-decoration:underline; }
   .move-hd b{ display:block; font-size:16px; margin-bottom:2px; }
   .su-q{ font-size:15px; font-weight:600; color:var(--ink); margin:2px 0 12px; }
   .role-card{ display:block; width:100%; text-align:left; padding:16px 18px; margin:0 0 10px; border-radius:14px; border:1px solid rgba(43,31,22,.28); background:transparent; cursor:pointer; font-family:var(--fu); color:var(--ink); }
@@ -423,8 +430,10 @@
 
   <!-- ═══ AUTH ═══ -->
   <div id="v-auth">
+    <button class="chip sm hidden" id="a-linkback" onclick="showView('book')" data-i="lk_backm">← Back to the page</button>
     <h1 class="h" data-i="welcome">Welcome.</h1>
     <p class="sub" data-i="welcomesub">Your chair, your clients, your schedule — all yours.</p>
+    <div class="move-hd hidden" id="a-link"></div>
     <div class="card">
       <div class="tabs">
         <button class="tab active" id="t-signin" onclick="authTab('in')" data-i="signin">Sign in</button>
@@ -500,6 +509,13 @@
     </div>
   </div>
 
+  <!-- ═══ MASTER LINK: nothing behind this address ═══ -->
+  <div id="v-nolink" class="hidden">
+    <h1 class="h" data-i="lk_none_h">This page is not available</h1>
+    <p class="sub" data-i="lk_none_p">The link may be mistyped, or this page is not open yet.</p>
+    <div class="card"><button class="btn" style="margin-top:0" onclick="linkClean();boot()" data-i="at_open">Open MeSeat</button></div>
+  </div>
+
   <!-- ═══ CLIENT: BROWSE ═══ -->
   <div id="v-client" class="hidden">
     <div class="tabs mtabs ctabs">
@@ -526,10 +542,11 @@
 
   <!-- ═══ CLIENT: MASTER PAGE + BOOKING ═══ -->
   <div id="v-book" class="hidden">
-    <button class="chip sm" onclick="showView('client')" data-i="back">← Back</button>
+    <button class="chip sm" id="b-back" onclick="showView('client')" data-i="back">← Back</button>
+    <button class="chip sm hidden" id="b-in" onclick="linkAuth(true)" data-i="lk_in">Already have an account? Sign in</button>
     <h1 class="h" id="b-name">Master</h1>
     <p class="sub" id="b-meta"></p>
-    <button type="button" class="btn sec" style="margin:0 0 14px" onclick="chOpenMaster(B.master.id)" data-i="chwrite_m">Message the master</button>
+    <button type="button" class="btn sec" id="b-msg" style="margin:0 0 14px" onclick="chOpenMaster(B.master.id)" data-i="chwrite_m">Message the master</button>
     <div class="card">
       <div class="sect" style="margin-top:0" data-i="chooseservice">1 · Choose a service</div>
       <p class="note" style="margin:0 0 4px" data-i="bmulti">You can choose several services.</p>
@@ -547,6 +564,7 @@
       <div class="sect" style="margin-top:0" id="c-title" data-i="confirmtitle">Confirm booking</div>
       <div class="bk-row"><div><div class="t1" id="c-line1"></div><div class="t2" id="c-line2"></div></div><div class="p" id="c-price" style="font-family:var(--ft);font-size:22px"></div></div>
       <p class="note" data-i="holdnote">You pay the master directly at your visit. Card payment in the app is coming later.</p>
+      <p class="note hidden" id="c-guest" style="font-weight:600;color:var(--ink)" data-i="lk_gnote">To book, sign in or create an account. Your choice will be kept.</p>
       <button class="btn gold" id="c-go" onclick="confirmBooking()" data-i="bookbtn">Book this slot</button>
     </div>
   </div>
@@ -583,6 +601,7 @@
     </div>
 
     <div id="mt-profile">
+      <div class="card hidden" id="lk-card"></div>
       <div class="card">
         <label data-i="proname">Professional name (shown to clients)</label>
         <input type="text" id="mp-proname" data-ph="phproname" placeholder="Your name for clients">
@@ -975,6 +994,30 @@ const D = {
  at_past_h:{en:'This visit has already passed',ru:'Этот визит уже прошёл',es:'Esta visita ya pasó'},
  at_bad_h:{en:'This link did not work',ru:'Ссылка не сработала',es:'Este enlace no funcionó'}, at_bad_p:{en:'Open MeSeat and check your booking in "My bookings".',ru:'Откройте MeSeat и проверьте запись в «Моих записях».',es:'Abre MeSeat y revisa tu cita en «Mis citas».'},
  at_err_h:{en:'Could not confirm',ru:'Не удалось подтвердить',es:'No se pudo confirmar'}, at_err_p:{en:'Check your internet connection and try again.',ru:'Проверьте интернет и попробуйте ещё раз.',es:'Revisa tu conexión a internet e inténtalo de nuevo.'},
+ lk_title:{en:'Your link for clients',ru:'Твоя ссылка для клиентов',es:'Tu enlace para clientes'},
+ lk_copy:{en:'Copy',ru:'Скопировать',es:'Copiar'}, lk_share:{en:'Share',ru:'Поделиться',es:'Compartir'},
+ lk_copied:{en:'Link copied',ru:'Ссылка скопирована',es:'Enlace copiado'},
+ lk_copyfail:{en:'Could not copy. Press and hold the link to copy it.',ru:'Скопировать не получилось. Нажми на ссылку и удерживай.',es:'No se pudo copiar. Mantén pulsado el enlace para copiarlo.'},
+ lk_note_ok:{en:'Send it to your clients or put it in your Instagram bio. It opens your page right away.',ru:'Отправь её клиентам или поставь в шапку Instagram. По ней сразу открывается твоя страница.',es:'Envíalo a tus clientes o ponlo en tu bio de Instagram. Abre tu página directamente.'},
+ lk_note_wait:{en:'The link will start working for clients once your profile is verified.',ru:'Ссылка заработает для клиентов, когда профиль пройдёт проверку.',es:'El enlace funcionará para los clientes cuando tu perfil esté verificado.'},
+ lk_edit:{en:'Change the address (only once)',ru:'Изменить адрес (можно один раз)',es:'Cambiar la dirección (solo una vez)'},
+ lk_edit_note:{en:'Latin letters, numbers and hyphens, 3 to 30 characters. Once saved, the address is fixed, so the links you have already shared keep working.',ru:'Латинские буквы, цифры и дефис, от 3 до 30 знаков. После сохранения адрес закрепляется, чтобы уже отправленные ссылки продолжали работать.',es:'Letras latinas, números y guiones, de 3 a 30 caracteres. Al guardar, la dirección queda fija para que los enlaces ya compartidos sigan funcionando.'},
+ lk_save:{en:'Save',ru:'Сохранить',es:'Guardar'}, lk_cancel:{en:'Cancel',ru:'Отмена',es:'Cancelar'},
+ lk_sure:{en:'Fix this address? It cannot be changed later.',ru:'Закрепить этот адрес? Потом поменять его нельзя.',es:'¿Fijar esta dirección? Después no se podrá cambiar.'},
+ lk_yes:{en:'Yes, fix it',ru:'Да, закрепить',es:'Sí, fijarla'},
+ lk_taken:{en:'This address is taken. Try another one.',ru:'Этот адрес занят. Попробуй другой.',es:'Esta dirección está ocupada. Prueba otra.'},
+ lk_bad:{en:'Only Latin letters, numbers and hyphens, 3 to 30 characters.',ru:'Только латинские буквы, цифры и дефис, от 3 до 30 знаков.',es:'Solo letras latinas, números y guiones, de 3 a 30 caracteres.'},
+ lk_locked:{en:'The address is already fixed.',ru:'Адрес уже закреплён.',es:'La dirección ya está fijada.'},
+ lk_saved:{en:'Address saved',ru:'Адрес сохранён',es:'Dirección guardada'},
+ lk_own:{en:'This is your own link. Clients who open it see your page.',ru:'Это твоя ссылка. Клиенты по ней видят твою страницу.',es:'Este es tu enlace. Los clientes que lo abren ven tu página.'},
+ lk_none_h:{en:'This page is not available',ru:'Страница недоступна',es:'Esta página no está disponible'},
+ lk_none_p:{en:'The link may be mistyped, or this page is not open yet.',ru:'Возможно, в ссылке ошибка или эта страница ещё не открыта.',es:'Puede que el enlace tenga un error o que esta página aún no esté abierta.'},
+ lk_in:{en:'Already have an account? Sign in',ru:'Уже есть аккаунт? Войти',es:'¿Ya tienes cuenta? Entrar'},
+ lk_gnote:{en:'To book, sign in or create an account. Your choice will be kept.',ru:'Чтобы записаться, войдите или создайте аккаунт. Ваш выбор сохранится.',es:'Para reservar, entra o crea una cuenta. Tu selección se conservará.'},
+ lk_auth:{en:'Booking with',ru:'Запись к мастеру:',es:'Reserva con'},
+ lk_authp:{en:'Sign in or create an account to finish booking.',ru:'Войдите или создайте аккаунт, чтобы завершить запись.',es:'Entra o crea una cuenta para terminar la reserva.'},
+ lk_authn:{en:'Sign in or create an account to book.',ru:'Войдите или создайте аккаунт, чтобы записаться.',es:'Entra o crea una cuenta para reservar.'},
+ lk_backm:{en:'← Back to the page',ru:'← К странице мастера',es:'← Volver a la página'},
  at_retry:{en:'Try again',ru:'Попробовать ещё раз',es:'Intentar de nuevo'}, at_open:{en:'Open MeSeat',ru:'Открыть MeSeat',es:'Abrir MeSeat'},
  att_yes:{en:'Client: confirmed ✅',ru:'Клиент: подтверждён ✅',es:'Cliente: confirmó ✅'}, att_no:{en:'Client: not confirmed',ru:'Клиент: не подтверждён',es:'Cliente: sin confirmar'},
  att_no_s:{en:'not confirmed',ru:'не подтверждён',es:'sin confirmar'},
@@ -1069,6 +1112,7 @@ function setLang(l, btn){ L=l;
   document.getElementById('lang-cur').textContent=l.toUpperCase()+' ▾';
   document.getElementById('lang-menu').classList.add('hidden');
   updateModeBtn(); updVerif();   // эти две строки заполняются скриптом — переводим вместе с остальным
+  if(typeof lkDraw==='function'){ lkDraw(); linkAuthDraw(); }
   document.querySelectorAll('[data-i]').forEach(el=>{ const k=el.getAttribute('data-i'); if(D[k]&&D[k][l]) el.textContent=D[k][l]; });
   document.querySelectorAll('[data-ph]').forEach(el=>{ const k=el.getAttribute('data-ph'); if(D[k]&&D[k][l]) el.placeholder=D[k][l]; });
   if (authMode) authTab(authMode);
@@ -1095,10 +1139,11 @@ function esc(s){ return (s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','
 
 /* ── views ── */
 function showView(v){
-  ['auth','client','book','master','forgot','newpass','attend','chat'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
+  ['auth','client','book','master','forgot','newpass','attend','chat','nolink'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
   document.getElementById('v-'+v).classList.remove('hidden');
   document.body.classList.toggle('cbot', v==='client');
-  document.getElementById('btn-logout').classList.toggle('hidden', v==='auth'||v==='forgot'||v==='newpass'||v==='attend');
+  document.getElementById('btn-logout').classList.toggle('hidden', !ME||v==='auth'||v==='forgot'||v==='newpass'||v==='attend');   // гость по ссылке мастера не вошёл — «Выйти» ему не нужно
+  if(v==='auth') linkAuthDraw();
   window.scrollTo(0,0);
 }
 
@@ -1150,7 +1195,7 @@ async function doAuth(){
   }catch(e){ msg.textContent='⚠ '+e.message; }
   finally{ document.getElementById('a-go').disabled=false; }
 }
-async function logout(){ chStop(); await db.auth.signOut(); ME=null;MYPROF=null;MYMASTER=null; MODE='master'; document.getElementById('btn-mode').classList.add('hidden'); showView('auth'); }
+async function logout(){ chStop(); await db.auth.signOut(); ME=null;MYPROF=null;MYMASTER=null; LINKM=null; PEND=null; MODE='master'; document.getElementById('btn-mode').classList.add('hidden'); showView('auth'); }
 
 /* ── password reset ── */
 let RECOVERY=false;              // true, когда пришли по ссылке из письма
@@ -1210,6 +1255,90 @@ function attendRender(){
 }
 function attendDone(){ try{ history.replaceState(null,'',location.pathname); }catch(e){} ATT=null; boot(); }
 
+/* ── личная ссылка мастера: meseat.nyc/<адрес> (404.html переводит на app.html?m=<адрес>) ── */
+let LINK, LINKM=null, PEND=null, LKE=null;   // LINK — адрес из ссылки; LINKM — мастер, которого смотрит гость; PEND — выбор гостя до входа; LKE — правка адреса в Профиле
+const LK_HOST='meseat.nyc/';
+function linkClean(){ LINK=''; LINKM=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} }
+async function linkOpen(){   // true — показана страница мастера (или «страница недоступна»); false — идём обычным путём
+  const slug=LINK; let m=null;
+  try{ const r=await db.from('masters').select('*').eq('slug',slug).maybeSingle(); m=r.data||null; }catch(e){}   // без входа база отдаёт только проверенных мастеров
+  if(!m){ PEND=null; if(!ME){ showView('nolink'); return true; } linkClean(); toast(t('lk_none_h')); return false; }
+  if(ME && m.id===ME.id){ PEND=null; linkClean(); toast(t('lk_own')); return false; }
+  if(!ME){ LINKM=m; await openMaster(m); return true; }
+  const pend=(PEND && PEND.slug===slug) ? PEND : null; PEND=null;
+  linkClean();
+  if(MYPROF.role==='master') MODE='client';   // мастер открыл ссылку коллеги — смотрит её как клиент
+  await loadClientHome(); cTabFirst();
+  await openMaster(m); updateModeBtn();
+  db.rpc('link_visit',{p_slug:slug}).then(()=>{},()=>{});   // база отмечает: этот клиент пришёл по ссылке этого мастера
+  if(pend) await linkRestore(pend);
+  return true;
+}
+function linkAuth(signin){   // гость нажал «Записаться» или «Войти»
+  PEND = (B.master && B.sel.length && B.date && B.slot!=null) ? { slug:LINK, ids:B.sel.map(x=>x.id), date:B.date, slot:B.slot } : null;
+  showView('auth'); authTab(signin?'in':'up'); if(!signin) pickRole('client');
+}
+function linkAuthDraw(){   // на экране входа: к кому запись и на какое время
+  const box=document.getElementById('a-link'), bk=document.getElementById('a-linkback'), on=!ME && !!LINK && !!LINKM;
+  box.classList.toggle('hidden', !on); bk.classList.toggle('hidden', !on);
+  if(on) box.innerHTML='<b>'+esc(t('lk_auth')+' '+(LINKM.pro_name||''))+'</b>'+(PEND ? esc(bDateTxt(PEND.date)+' · '+fmtMin(PEND.slot))+'<br>' : '')+esc(t(PEND?'lk_authp':'lk_authn'));
+}
+async function linkRestore(p){   // после входа: те же услуги, день и время, что были выбраны до него
+  B.sel=p.ids.map(id=>B.services.find(x=>x.id===id)).filter(Boolean);
+  if(!B.sel.some(x=>!x.is_addon)){ B.sel=[]; return; }
+  document.querySelectorAll('#b-services .svc').forEach(el=>{ el.classList.toggle('sel', B.sel.some(x=>x.id===el.dataset.sid)); if(el.classList.contains('addon')) el.classList.remove('wait'); });
+  B.service=B.sel[0];
+  const d=plD(p.date); B.cal=new Date(d.getFullYear(), d.getMonth(), 1); bDrawMonth();
+  document.getElementById('b-datecard').classList.remove('hidden');
+  const day=[...document.querySelectorAll('#b-days .bcal-d.on')].find(b=>(b.getAttribute('onclick')||'').includes("'"+p.date+"'"));
+  if(!day) return;
+  await pickDay(p.date, d.getDay(), day);
+  const chip=[...document.querySelectorAll('#b-slots .chip')].find(c=>c.textContent===fmtMin(p.slot));
+  if(chip) chip.click(); else toast(t('slottaken'));   // пока человек входил, время заняли — показаны свежие окна
+}
+/* «Твоя ссылка» в Профиле мастера. Адрес составляет база; поправить его можно один раз */
+function lkUrl(){ return 'https://'+LK_HOST+MYMASTER.slug; }
+function lkDraw(){
+  const box=document.getElementById('lk-card'); if(!box) return;
+  const m=MYMASTER; if(!m || !m.slug){ box.classList.add('hidden'); box.innerHTML=''; return; }
+  box.classList.remove('hidden');
+  let h=`<label style="margin-top:0">${t('lk_title')}</label>`;
+  if(!LKE) h+=`<div class="lk-url" id="lk-url"><span>${LK_HOST}</span>${esc(m.slug)}</div>
+    <div class="row2"><button type="button" class="btn sec" style="margin:0" onclick="lkCopy()">${t('lk_copy')}</button>${navigator.share?`<button type="button" class="btn sec" style="margin:0" onclick="lkShare()">${t('lk_share')}</button>`:''}</div>
+    <p class="note">${t(m.verified?'lk_note_ok':'lk_note_wait')}</p>`
+    +(m.slug_edited ? '' : `<p class="note"><a href="#" class="lk-a" onclick="lkEdit();return false">${t('lk_edit')}</a></p>`);
+  else if(!LKE.sure) h+=`<div class="lk-in"><span>${LK_HOST}</span><input type="text" id="lk-in" value="${esc(LKE.v)}" maxlength="30" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" oninput="lkType(this)"></div>
+    <p class="note">${t('lk_edit_note')}</p>${LKE.err?`<p class="note lk-err">${esc(LKE.err)}</p>`:''}
+    <div class="row2" style="margin-top:11px"><button type="button" class="btn sec" style="margin:0" onclick="LKE=null;lkDraw()">${t('lk_cancel')}</button><button type="button" class="btn gold" style="margin:0" onclick="lkSave()">${t('lk_save')}</button></div>`;
+  else h+=`<div class="lk-url"><span>${LK_HOST}</span>${esc(LKE.v)}</div>
+    <p class="note" style="font-weight:600;color:var(--ink)">${t('lk_sure')}</p>
+    <div class="row2" style="margin-top:11px"><button type="button" class="btn sec" style="margin:0" onclick="LKE.sure=false;lkDraw()">${t('back')}</button><button type="button" class="btn gold" style="margin:0" id="lk-yes" onclick="lkYes()">${t('lk_yes')}</button></div>`;
+  box.innerHTML=h;
+}
+function lkEdit(){ LKE={ v:MYMASTER.slug, sure:false, err:'' }; lkDraw(); const i=document.getElementById('lk-in'); if(i) i.focus(); }
+function lkType(i){ const v=i.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+/,''); if(v!==i.value) i.value=v; LKE.v=v; }   // пробелы и чужие знаки сразу становятся дефисом
+function lkSave(){
+  const v=(LKE.v||'').replace(/-+$/,''); LKE.v=v;
+  if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) || v.length<3 || v.length>30){ LKE.err=t('lk_bad'); lkDraw(); return; }
+  if(v===MYMASTER.slug){ LKE=null; lkDraw(); return; }   // адрес тот же — попытка не тратится
+  LKE.err=''; LKE.sure=true; lkDraw();
+}
+async function lkYes(){
+  const b=document.getElementById('lk-yes'); if(b) b.disabled=true;
+  const {data,error}=await db.rpc('set_my_slug',{p:LKE.v});
+  if(error){ const em=error.message||'';
+    LKE.sure=false; LKE.err = /slug_taken/.test(em) ? t('lk_taken') : /slug_format/.test(em) ? t('lk_bad') : /slug_locked/.test(em) ? t('lk_locked') : '⚠ '+em;
+    lkDraw(); return; }
+  MYMASTER.slug=data||LKE.v; MYMASTER.slug_edited=true; LKE=null; lkDraw(); toast(t('lk_saved'));
+}
+async function lkCopy(){
+  const u=lkUrl(); let ok=false;
+  try{ await navigator.clipboard.writeText(u); ok=true; }catch(e){}
+  if(!ok){ try{ const a=document.createElement('textarea'); a.value=u; a.setAttribute('readonly',''); a.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(a); a.select(); a.setSelectionRange(0,u.length); ok=document.execCommand('copy'); a.remove(); }catch(e){} }
+  toast(t(ok?'lk_copied':'lk_copyfail'));
+}
+async function lkShare(){ try{ await navigator.share({ title:'MeSeat', text:(MYMASTER.pro_name||'MeSeat'), url:lkUrl() }); }catch(e){} }
+
 /* ── boot / routing ── */
 async function boot(){
   if(RECOVERY){ showView('newpass'); return; }   // не уводим с экрана нового пароля
@@ -1218,13 +1347,15 @@ async function boot(){
   // ссылка из письма может прийти как hash — на всякий случай ловим и его
   if(location.hash.includes('type=recovery')){ RECOVERY=true; showView('newpass'); return; }
   const {data:{session}}=await db.auth.getSession();
-  if(!session){ showView('auth'); return; }
+  if(LINK===undefined){ try{ LINK=(new URLSearchParams(location.search).get('m')||'').trim().toLowerCase(); }catch(e){ LINK=''; } if(!/^[a-z0-9-]{3,30}$/.test(LINK)) LINK=''; }
+  if(!session){ ME=null; if(LINK && await linkOpen()) return; showView('auth'); return; }
   ME=session.user;
   const {data:prof}=await db.from('profiles').select('*').eq('id',ME.id).maybeSingle();
   if(!prof){ showView('auth'); authTab('up');
     document.getElementById('a-msg').textContent = t('finishsignup');
     return; }
   MYPROF=prof;
+  if(LINK && await linkOpen()){ chStart(); return; }
   if(prof.role==='master'){
     if(MODE==='client'){ await loadClientHome(); cTabFirst(); showView('client'); }
     else { await loadMasterDash(); showView('master'); }
@@ -1257,7 +1388,7 @@ async function toggleMode(){
 /* ═══════════ MASTER SIDE ═══════════ */
 async function loadMasterDash(){
   const {data:m}=await db.from('masters').select('*').eq('id',ME.id).maybeSingle();
-  MYMASTER=m||null;
+  MYMASTER=m||null; LKE=null; lkDraw();
   const {data:mp}=m ? await db.from('masters_private').select('*').eq('id',ME.id).maybeSingle() : {data:null};   // номер лицензии и точный адрес — отдельно, их читает только сам мастер
   const vl=document.getElementById('m-verifline');
   if(m){ vl.textContent = m.verified ? t('verifok') : t('verifwait');
@@ -2533,6 +2664,11 @@ async function openMaster(m){
   if(!B.services.length) sb.innerHTML='<span class="note">'+t('nosvcyet')+'</span>';
   document.getElementById('b-datecard').classList.add('hidden');
   document.getElementById('b-confirm').classList.add('hidden');
+  const guest=!ME;   // гость пришёл по ссылке мастера и ещё не вошёл
+  document.getElementById('b-back').classList.toggle('hidden', guest);
+  document.getElementById('b-in').classList.toggle('hidden', !guest);
+  document.getElementById('b-msg').classList.toggle('hidden', guest);
+  document.getElementById('c-guest').classList.toggle('hidden', !guest);
   showView('book');
 }
 function pickService(s, el){   // тап отмечает или снимает услугу — можно выбрать несколько
@@ -2653,6 +2789,7 @@ function showConfirm(){
   document.getElementById('b-confirm').scrollIntoView({behavior:'smooth'});
 }
 async function confirmBooking(){
+  if(!ME){ linkAuth(false); return; }   // гость: сначала вход или регистрация, выбор запоминаем
   const hh=String(Math.floor(B.slot/60)).padStart(2,'0'), mm=String(B.slot%60).padStart(2,'0');
   if(B.master.id===ME.id){ toast(t('noselfbook')); return; }   // нельзя записаться к самой себе
   if(!B.sel.length){ toast(t('bfillsvc')); return; }
