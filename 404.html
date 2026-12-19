@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeSeat</title>
+<script>
+/* meseat.nyc/<master address> → app.html?m=<master address>. GitHub Pages serves this file for every path that has no file of its own. */
+(function(){
+  var p = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p) && p.length >= 3 && p.length <= 30) { location.replace('/app.html?m=' + p); return; }
+  document.addEventListener('DOMContentLoaded', function(){ document.getElementById('nf').style.display = 'block'; });
+})();
+</script>
+<style>
+  body { margin:0; background:#F0E9DB; color:#2B1F16; font:16px/1.5 -apple-system, system-ui, sans-serif; text-align:center; padding:72px 24px; }
+  h1 { font-size:22px; margin:0 0 10px; }
+  a { color:#7A5E14; }
+</style>
+</head>
+<body>
+<div id="nf" style="display:none">
+  <h1>Page not found</h1>
+  <p><a href="/">meseat.nyc</a></p>
+</div>
+</body>
+</html>
