@@ -77,10 +77,12 @@
   /* вкладки клиента: три равные колонки в том же виде, что у мастера */
   .ctabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .ctabs .tab { font-size:12px; letter-spacing:0; }
-  /* вкладки клиента стоят внизу экрана (выбор Соланж 18.12); body.cbot ставит showView, пока открыта страница клиента */
-  #v-client .ctabs { position:fixed; left:0; right:0; bottom:0; z-index:30; margin:0; background:var(--cashmere); border-bottom:none; border-top:1px solid rgba(43,31,22,.16); padding:9px 8px calc(3px + env(safe-area-inset-bottom)); }
-  #v-client .ctabs .tab { padding-bottom:6px; }
-  #v-client .ctabs .tab.active::after { bottom:auto; top:-10px; left:22%; right:22%; }
+  /* вкладки клиента и мастера стоят внизу экрана и не двигаются при прокрутке (выбор Соланж 18–19.12); body.cbot ставит showView, пока открыта страница с вкладками */
+  #v-client .ctabs, #v-master > .mtabs { position:fixed; left:0; right:0; bottom:0; z-index:30; margin:0; background:var(--cashmere); border-bottom:none; border-top:1px solid rgba(43,31,22,.16); padding:9px 8px calc(3px + env(safe-area-inset-bottom)); }
+  #v-client .ctabs .tab, #v-master > .mtabs .tab { padding-bottom:6px; }
+  #v-master > .mtabs { padding-left:4px; padding-right:4px; }
+  #v-client .ctabs .tab.active::after, #v-master > .mtabs .tab.active::after { bottom:auto; top:-10px; left:22%; right:22%; }
+  #v-master .pl-selbar { bottom:calc(76px + env(safe-area-inset-bottom)); }   /* панель выбранного времени стоит над вкладками */
   body.cbot .toast { bottom:92px; }
   #my-bookings .bk-when { font-size:18px; font-weight:600; line-height:1.25; }
   #my-bookings .bk-row .t1 { margin-top:4px; }
@@ -1142,7 +1144,7 @@ function esc(s){ return (s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','
 function showView(v){
   ['auth','client','book','master','forgot','newpass','attend','chat','nolink'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
   document.getElementById('v-'+v).classList.remove('hidden');
-  document.body.classList.toggle('cbot', v==='client');
+  document.body.classList.toggle('cbot', v==='client'||v==='master');
   document.getElementById('btn-logout').classList.toggle('hidden', !ME||v==='auth'||v==='forgot'||v==='newpass'||v==='attend');   // гость по ссылке мастера не вошёл — «Выйти» ему не нужно
   if(v==='auth') linkAuthDraw();
   window.scrollTo(0,0);
