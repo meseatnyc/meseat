@@ -38,6 +38,7 @@
   .chip { display:inline-flex; align-items:center; padding:8px 15px; border-radius:20px; border:1px solid rgba(43,31,22,.28); background:transparent; font-family:var(--fu); font-size:13.5px; font-weight:500; color:var(--chocolate); cursor:pointer; white-space:nowrap; }
   .chip.active { background: var(--chocolate); color: var(--milk); border-color: var(--chocolate); }
   .chip.sm { padding:6px 11px; font-size:12.5px; }
+  .chip.back { padding:9px 16px; font-size:15px; font-weight:600; border:1.5px solid var(--chocolate); background:var(--chocolate); color:var(--milk); }   /* «Назад»: тёмная, крупная — её должно быть видно сразу */
   .chips { display:flex; gap:8px; flex-wrap:wrap; }
 
   h1.h { font-family: var(--ft); font-weight:400; font-size: 30px; margin: 18px 0 4px; }
@@ -542,7 +543,7 @@
 
   <!-- ═══ CLIENT: MASTER PAGE + BOOKING ═══ -->
   <div id="v-book" class="hidden">
-    <button class="chip sm" id="b-back" onclick="showView('client')" data-i="back">← Back</button>
+    <button class="chip sm back" id="b-back" onclick="showView('client')" data-i="back">← Back</button>
     <button class="chip sm hidden" id="b-in" onclick="linkAuth(true)" data-i="lk_in">Already have an account? Sign in</button>
     <h1 class="h" id="b-name">Master</h1>
     <p class="sub" id="b-meta"></p>
@@ -571,7 +572,7 @@
 
   <!-- ═══ CHAT: one conversation (client ↔ master) ═══ -->
   <div id="v-chat" class="hidden">
-    <button class="chip sm" onclick="chBack()" data-i="back">← Back</button>
+    <button class="chip sm back" onclick="chBack()" data-i="back">← Back</button>
     <h1 class="h" id="ch-name"></h1>
     <div id="ch-msgs" class="ch-msgs"></div>
     <div class="ch-compose">
