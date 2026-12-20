@@ -70,10 +70,11 @@
   .tab.active::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:var(--chocolate); }
   /* вкладки мастера: шесть равных колонок, иконка + подпись */
   .mtabs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; overflow:visible; }   /* шесть равных колонок — иконки на равном расстоянии */
-  .mtabs .tab { display:flex; flex-direction:column; align-items:center; gap:5px; padding:2px 0 9px; min-width:0; font-size:10px; letter-spacing:-.02em; }
-  .mtabs .tab svg { width:24px; height:24px; fill:none; stroke:var(--chocolate); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; opacity:.6; }
+  .mtabs .tab { display:flex; flex-direction:column; align-items:center; gap:5px; padding:2px 0 9px; min-width:0; font-size:10px; letter-spacing:-.02em; color:#4A3D31; font-weight:600; }   /* 20.12: внизу экрана значки читались бледно — темнее и плотнее */
+  .mtabs .tab.active { color:var(--chocolate); }
+  .mtabs .tab svg { width:24px; height:24px; fill:none; stroke:var(--chocolate); stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; opacity:.82; }
   .mtabs .tab.active svg { opacity:1; }
-  .mtabs .tab.active svg { stroke-width:1.9; }
+  .mtabs .tab.active svg { stroke-width:2.2; }
   /* вкладки клиента: три равные колонки в том же виде, что у мастера */
   .ctabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .ctabs .tab { font-size:12px; letter-spacing:0; }
@@ -604,7 +605,6 @@
     </div>
 
     <div id="mt-profile">
-      <div class="card hidden" id="lk-card"></div>
       <div class="card">
         <label data-i="proname">Professional name (shown to clients)</label>
         <input type="text" id="mp-proname" data-ph="phproname" placeholder="Your name for clients">
@@ -627,6 +627,7 @@
         <div class="chips"><button class="chip" id="mp-duo" onclick="this.classList.toggle('active')" data-i="duoavail">Available for Duo Session</button></div>
         <button class="btn" onclick="saveMasterProfile()" data-i="saveprofile">Save profile</button>
       </div>
+      <div class="card hidden" id="lk-card"></div>
     </div>
 
     <div id="mt-services" class="hidden">
