@@ -193,14 +193,15 @@
   .pl-topbar{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
   .pl-hint{ font-size:12.5px; color:var(--muted); margin-bottom:8px; line-height:1.4; }
   /* day */
-  .pl-day{ position:relative; }
-  .pl-hour{ display:flex; border-top:1.5px solid rgba(43,31,22,.3); }
-  .pl-hour .t{ width:52px; flex:none; font-size:13px; font-weight:600; color:var(--chocolate); padding-top:3px; white-space:nowrap; letter-spacing:-.01em; }   /* «10 AM» — US формат */
+  .pl-day{ position:relative; padding-top:9px; }   /* место для первой подписи: она стоит по центру верхней линии */
+  .pl-hour{ display:flex; border-top:1.5px solid transparent; }   /* линия часа рисуется только в сетке (.slot::before), подпись стоит по её центру */
+  .pl-hour .slot::before{ content:''; position:absolute; left:0; right:0; top:-1.5px; border-top:1.5px solid rgba(43,31,22,.3); pointer-events:none; }
+  .pl-hour .t{ width:52px; flex:none; font-size:13px; font-weight:600; color:var(--chocolate); padding-top:0; line-height:1; align-self:flex-start; transform:translateY(calc(-50% - .75px)); white-space:nowrap; letter-spacing:-.01em; }   /* «10 AM» — US формат */
   .pl-hour .slot{ flex:1; position:relative; height:calc(var(--plq)*4); }
   .pl-q{ position:absolute; left:0; right:0; height:var(--plq); border-top:1px dashed rgba(43,31,22,.28); }
   .pl-q[data-i="0"]{ border-top:none; }
   .pl-q[data-i="2"]{ border-top:1px solid rgba(43,31,22,.22); }
-  .pl-q::after{ content:attr(data-m); position:absolute; left:-52px; top:2px; font-size:11px; font-weight:500; color:rgba(95,83,72,.8); }   /* 15 / 30 / 45 без двоеточий, под линией своего отрезка */
+  .pl-q::after{ content:attr(data-m); position:absolute; left:-52px; top:0; line-height:1; transform:translateY(calc(-50% - .5px)); font-size:11px; font-weight:500; color:rgba(95,83,72,.8); }   /* 15 / 30 / 45 без двоеточий, по центру линии своего отрезка */
   .pl-q[data-i="0"]::after{ content:''; }
   .pl-q.closed{ background:var(--pl-closed); cursor:pointer; }
   .pl-q.free{ background:rgba(191,209,190,.34); cursor:pointer; }
@@ -233,7 +234,7 @@
   .pl-wkhead div.today b{ color:inherit; }
   .pl-wkstack{ position:relative; }
   .pl-wkbg{ display:grid; grid-template-columns:42px repeat(7,1fr); gap:3px; }
-  .pl-wkbg .wt{ font-size:11.5px; font-weight:600; color:var(--muted); border-top:1px solid rgba(43,31,22,.14); padding-top:2px; white-space:nowrap; letter-spacing:-.02em; }
+  .pl-wkbg .wt{ font-size:11.5px; font-weight:600; color:var(--muted); border-top:1px solid transparent; padding-top:0; line-height:1; position:relative; top:-6px; white-space:nowrap; letter-spacing:-.02em; }   /* «10 AM» по центру линии часа */
   .pl-wkbg .wc{ height:40px; background:#fff; border-top:1px solid rgba(43,31,22,.14); border-radius:2px; }
   .pl-wkbg .wc.off{ background:var(--pl-closed); }
   .pl-wkov{ position:absolute; top:0; left:0; right:0; display:grid; grid-template-columns:42px repeat(7,1fr); gap:3px; pointer-events:none; }
