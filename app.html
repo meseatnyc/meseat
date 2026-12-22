@@ -889,6 +889,7 @@ const D = {
  plfillname:{en:'Enter the client\'s name.',ru:'Введи имя клиента.',es:'Escribe el nombre de la clienta.'},
  plfillsvc:{en:'Choose a service.',ru:'Выбери услугу.',es:'Elige un servicio.'},
  bfillsvc:{en:'Choose a service.',ru:'Выберите услугу.',es:'Elige un servicio.'},
+ bfilltime:{en:'Choose a time.',ru:'Выберите время.',es:'Elige una hora.'},
  plsvcs:{en:'Services',ru:'Услуги',es:'Servicios'}, pltotal:{en:'Total',ru:'Итого',es:'Total'},
  plnewsvc:{en:'+ New service',ru:'+ Новая услуга',es:'+ Nuevo servicio'},
  plnewsvcadd:{en:'Add to my services',ru:'Добавить в мои услуги',es:'Agregar a mis servicios'},
@@ -2762,6 +2763,7 @@ function bDrawMonth(){
 }
 async function pickDay(iso, wd, btn){
   B.date=iso; B.slot=null;
+  document.getElementById('b-confirm').classList.add('hidden');   // сменили день — старое подтверждение убираем, пока не выбрано новое время
   const om=document.getElementById('b-slotmsg'); if(om) om.remove();
   document.querySelectorAll('#b-days .bcal-d').forEach(x=>x.classList.remove('sel'));
   btn.classList.add('sel');
@@ -2829,6 +2831,7 @@ function showConfirm(){
   document.getElementById('b-confirm').scrollIntoView({behavior:'smooth'});
 }
 async function confirmBooking(){
+  if(B.slot==null){ document.getElementById('b-confirm').classList.add('hidden'); toast(t('bfilltime')); return; }   // время не выбрано — запись не отправляем
   if(!ME){ linkAuth(false); return; }   // гость: сначала вход или регистрация, выбор запоминаем
   const hh=String(Math.floor(B.slot/60)).padStart(2,'0'), mm=String(B.slot%60).padStart(2,'0');
   if(B.master.id===ME.id){ toast(t('noselfbook')); return; }   // нельзя записаться к самой себе
