@@ -146,7 +146,7 @@
   .day-btn.sel { background:var(--chocolate); color:var(--milk); border-color:var(--chocolate); }
   .day-btn.sel .dw { color:rgba(252,250,246,.7); }
   .bcal{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
-  .bcal-d{ aspect-ratio:1; border-radius:10px; border:1.5px solid transparent; background:none; padding:0; display:flex; align-items:center; justify-content:center; font-family:var(--fu); font-size:16px; font-weight:500; color:var(--muted); opacity:.45; }
+  .bcal-d{ aspect-ratio:1; border-radius:10px; border:1.5px solid transparent; background:none; padding:0; display:flex; align-items:center; justify-content:center; font-family:var(--ft); font-size:21px; line-height:1; font-weight:600; color:var(--muted); opacity:.45; }
   .bcal-d.on{ background:#fff; border-color:rgba(43,31,22,.15); color:var(--ink); font-weight:600; opacity:1; cursor:pointer; }
   .bcal-d.today{ border-color:var(--gold); }
   .bcal-d.sel{ background:var(--chocolate); color:var(--milk); border-color:var(--chocolate); }
@@ -230,7 +230,7 @@
   .pl-wkhead{ display:grid; grid-template-columns:42px repeat(7,1fr); gap:3px; margin-bottom:6px; }
   .pl-wkhead div{ text-align:center; font-size:12px; font-weight:600; color:var(--muted); cursor:pointer; }
   .pl-wkhead div.today{ color:var(--gold); }
-  .pl-wkhead div b{ display:block; font-size:15px; font-weight:600; line-height:1.25; color:var(--chocolate); }
+  .pl-wkhead div b{ display:block; font-family:var(--ft); font-size:20px; font-weight:600; line-height:18.75px; color:var(--chocolate); }   /* числа календаря тем же шрифтом, что заголовок: у него мелкий рост, 20px на вид как прежние 15px */
   .pl-wkhead div.today b{ color:inherit; }
   .pl-wkstack{ position:relative; }
   .pl-wkbg{ display:grid; grid-template-columns:42px repeat(7,1fr); gap:3px; }
@@ -247,9 +247,9 @@
   .pl-mdays div{ text-align:center; font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
   .pl-mgrid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
   .pl-mcell{ background:#fff; border-radius:10px; padding:6px 4px 7px; display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; border:1.5px solid transparent; }
-  .pl-mcell span{ font-size:16px; font-weight:600; line-height:1; }
+  .pl-mcell span{ font-family:var(--ft); font-size:21px; font-weight:600; line-height:16px; }
   .pl-mcell.off{ background:var(--pl-closed); color:var(--muted); }
-  .pl-mcell.off span{ font-weight:500; }
+  .pl-mcell.off span{ font-weight:600; }
   .pl-mcell.other{ opacity:.25; cursor:default; }
   .pl-mcell.today{ border-color:var(--gold); }
   .pl-mcell.sel{ border-color:var(--chocolate); }
