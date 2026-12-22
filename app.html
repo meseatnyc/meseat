@@ -64,6 +64,8 @@
   .btn.gold { background: var(--gold); color: var(--chocolate); font-weight:500; }
   .btn.danger { background: transparent; border:1px solid rgba(185,106,91,.5); color: var(--red); }
   .btn[disabled] { opacity:.5; cursor:default; }
+  #b-datecard, #b-slots-wrap{ scroll-margin:12px 0 96px; }   /* при автопрокрутке календарь не прячется под нижние вкладки */
+  .btn.saved, .btn.saved[disabled] { background:#E4DDCC; color:var(--ink2); opacity:1; }   /* сохранено, менять нечего: бледная кнопка «Сохранено ✓» */
 
   .tabs { display:flex; gap:18px; border-bottom:1px solid rgba(43,31,22,.12); margin: 14px 0 16px; overflow-x:auto; scrollbar-width:none; }
   .tab { background:none; border:none; font-family:var(--fu); font-size:14.5px; font-weight:500; color:var(--ink2); padding: 0 2px 10px; cursor:pointer; position:relative; white-space:nowrap; }
@@ -638,8 +640,8 @@
         <label>Instagram</label>
         <input type="text" id="mp-insta" placeholder="@yourhandle">
         <label data-i="duo">Duo Session</label>
-        <div class="chips"><button class="chip" id="mp-duo" onclick="this.classList.toggle('active')" data-i="duoavail">Available for Duo Session</button></div>
-        <button class="btn" onclick="saveMasterProfile()" data-i="saveprofile">Save profile</button>
+        <div class="chips"><button class="chip" id="mp-duo" onclick="this.classList.toggle('active');mpMark(true)" data-i="duoavail">Available for Duo Session</button></div>
+        <button class="btn" id="mp-save" onclick="saveMasterProfile()" data-i="saveprofile">Save profile</button>
       </div>
       <div class="card hidden" id="lk-card"></div>
     </div>
@@ -813,6 +815,7 @@ const D = {
  minshort:{en:'min',ru:'мин',es:'min'},
  rangenote:{en:'Leave "to" empty for a fixed price. Fill it for an "from–to" range — there is no upper cap, you decide it.',ru:'Оставь «до» пустым для фиксированной цены. Заполнишь — получится диапазон «от–до». Верхнего потолка нет, его задаёшь ты.',es:'Deja "hasta" vacío para un precio fijo. Llénalo para un rango "desde–hasta" — no hay tope, tú lo decides.'},
  addbtn:{en:'+ Add service',ru:'+ Добавить услугу',es:'+ Agregar servicio'},
+ saved_ok:{en:'Saved ✓',ru:'Сохранено ✓',es:'Guardado ✓'},
  saveschedule:{en:'Save schedule',ru:'Сохранить график',es:'Guardar horario'},
  saving:{en:'Saving…',ru:'Сохраняю…',es:'Guardando…'},
  savedok:{en:'Saved ✓',ru:'Сохранено ✓',es:'Guardado ✓'},
@@ -1560,6 +1563,12 @@ async function toggleMode(){
 }
 
 /* ═══════════ MASTER SIDE ═══════════ */
+/* «Сохранить профиль»: пока в профиле ничего не меняли — бледная «Сохранено ✓»; после любой правки — обычная кнопка */
+function mpMark(dirty){
+  const b=document.getElementById('mp-save'), saved=!dirty && !!MYMASTER, k=saved?'saved_ok':'saveprofile';
+  b.disabled=saved; b.classList.toggle('saved',saved); b.setAttribute('data-i',k); b.textContent=t(k);
+}
+['input','change'].forEach(ev=>document.getElementById('mt-profile').addEventListener(ev,e=>{ if(e.target.closest('#mt-profile > .card:first-child')) mpMark(true); }));
 async function loadMasterDash(){
   const {data:m}=await db.from('masters').select('*').eq('id',ME.id).maybeSingle();
   MYMASTER=m||null; LKE=null; lkDraw();
@@ -1575,6 +1584,7 @@ async function loadMasterDash(){
     document.getElementById('mp-insta').value=m.instagram||'';
     document.getElementById('mp-duo').classList.toggle('active', !!m.duo_session);
   } else vl.textContent = t('fillprofile');
+  mpMark(false);
   await Promise.all([loadServices(), loadPortfolio()]);
 }
 function mTab(name, btn){
@@ -1859,7 +1869,7 @@ function hwDraw(){
       <input type="date" value="${HW.open||''}" onchange="hwSet('open',this.value||null)" style="max-width:200px">
       <p class="note" style="margin:6px 0 10px">${t('hw_openhint')}</p>
       <p class="opt-need ${HW.dirty?'':'hidden'}" style="margin-bottom:8px">${t('hw_unsaved')}</p>
-      <button class="btn" id="btn-savesched" onclick="saveSchedule()">${t('saveschedule')}</button>
+      ${HW.dirty ? `<button class="btn" id="btn-savesched" onclick="saveSchedule()">${t('saveschedule')}</button>` : `<button class="btn saved" id="btn-savesched" disabled>${t('saved_ok')}</button>`}
       <button class="btn sec" style="margin-top:8px" onclick="hwGo('q1')">${t('hw_redo')}</button>
       <button class="btn sec" style="margin-top:8px" onclick="plHide()">${t('plclose')}</button>`;
   }
@@ -2933,6 +2943,9 @@ function pickService(s, el){   // тап отмечает или снимает 
   document.getElementById('b-datecard').classList.remove('hidden');
   document.getElementById('b-slots-wrap').classList.add('hidden');
   document.getElementById('b-confirm').classList.add('hidden');
+  if(i<0 && !s.is_addon){   // выбрали основную услугу — экран сам едет к календарю. Есть дополнения: календарь встаёт у низа экрана, дополнения остаются на виду; нет дополнений: «Выберите день» встаёт наверх
+    const dc=document.getElementById('b-datecard'), hasAdd=B.services.some(x=>x.is_addon);
+    requestAnimationFrame(()=>dc.scrollIntoView({behavior:'smooth',block:hasAdd?'nearest':'start'})); }
 }
 /* «сегодня» и «сейчас» для записи клиента — по времени Нью-Йорка, где работает мастер, а не по часам телефона и не по UTC */
 function nyNow(){
@@ -3020,6 +3033,7 @@ async function pickDay(iso, wd, btn){
     grid.appendChild(b);
   });
   if(!slots.length) grid.innerHTML='<span class="note">'+t('noslots')+'</span>';
+  requestAnimationFrame(()=>wrap.scrollIntoView({behavior:'smooth',block:'nearest'}));   // выбрали день — свободное время само выезжает на экран
 }
 function toMin(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
 /* дата для клиента: «Вт, 5 января» на языке страницы; год дописывается, только если он не текущий */
