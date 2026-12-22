@@ -321,6 +321,10 @@
   .lk-in input{ flex:1; min-width:0; margin:0; }
   .lk-err{ color:var(--brick); font-weight:600; }
   .lk-a{ color:var(--bronze); text-decoration:underline; }
+  .iv-msg{ font-size:15.5px; line-height:1.45; background:#fff; border:var(--border); border-radius:12px; padding:12px 14px; margin:12px 0 0; overflow-wrap:anywhere; -webkit-user-select:all; user-select:all; }
+  .iv-lang{ display:flex; gap:8px; margin-top:2px; }
+  .iv-lang .chip{ flex:1; justify-content:center; }
+  a.btn{ display:block; text-align:center; text-decoration:none; box-sizing:border-box; }
   .move-hd b{ display:block; font-size:16px; margin-bottom:2px; }
   .su-q{ font-size:15px; font-weight:600; color:var(--ink); margin:2px 0 12px; }
   .role-card{ display:block; width:100%; text-align:left; padding:16px 18px; margin:0 0 10px; border-radius:14px; border:1px solid rgba(43,31,22,.28); background:transparent; cursor:pointer; font-family:var(--fu); color:var(--ink); }
@@ -512,6 +516,14 @@
       <div id="at-master" style="margin-top:4px"></div>
       <button class="btn" id="at-go" style="margin-top:14px"></button>
     </div>
+  </div>
+
+  <!-- ═══ BOOKING SENT BY THE MASTER (link from a text message) ═══ -->
+  <div id="v-invite" class="hidden">
+    <h1 class="h" id="iv-h"></h1>
+    <p class="sub" id="iv-sub"></p>
+    <div class="card" id="iv-card"></div>
+    <div id="iv-act"></div>
   </div>
 
   <!-- ═══ MASTER LINK: nothing behind this address ═══ -->
@@ -1028,6 +1040,46 @@ const D = {
  lk_authp:{en:'Sign in or create an account to finish booking.',ru:'Войдите или создайте аккаунт, чтобы завершить запись.',es:'Entra o crea una cuenta para terminar la reserva.'},
  lk_authn:{en:'Sign in or create an account to book.',ru:'Войдите или создайте аккаунт, чтобы записаться.',es:'Entra o crea una cuenta para reservar.'},
  lk_backm:{en:'← Back to the page',ru:'← К странице мастера',es:'← Volver a la página'},
+ iv_btn:{en:'Send booking to client',ru:'Отправить запись клиенту',es:'Enviar la cita al cliente'},
+ iv_again:{en:'Send again',ru:'Отправить ещё раз',es:'Enviar otra vez'},
+ iv_sub:{en:'The client opens the link, signs in or creates an account, and the booking appears in their MeSeat.',ru:'Клиент откроет ссылку, войдёт или создаст аккаунт, и запись появится у него в MeSeat.',es:'El cliente abre el enlace, entra o crea una cuenta, y la cita aparece en su MeSeat.'},
+ iv_lang:{en:'Message language',ru:'Язык сообщения',es:'Idioma del mensaje'},
+ iv_open:{en:'Open Messages',ru:'Открыть «Сообщения»',es:'Abrir Mensajes'},
+ iv_copy:{en:'Copy text',ru:'Скопировать текст',es:'Copiar el texto'},
+ iv_copied:{en:'Text copied',ru:'Текст скопирован',es:'Texto copiado'},
+ iv_copyfail:{en:'Could not copy. Press and hold the text to copy it.',ru:'Скопировать не получилось. Нажми на текст и удерживай.',es:'No se pudo copiar. Mantén pulsado el texto.'},
+ iv_press:{en:'In Messages, press Send yourself.',ru:'В «Сообщениях» останется нажать «Отправить».',es:'En Mensajes solo falta pulsar Enviar.'},
+ iv_phone:{en:'Client\'s phone number',ru:'Телефон клиента',es:'Teléfono del cliente'},
+ iv_phonep:{en:'Add the number: the message goes to it, and only the owner of this number can open the booking.',ru:'Добавь номер: на него уйдёт сообщение, и открыть запись сможет только его владелец.',es:'Agrega el número: allí irá el mensaje y solo su dueño podrá abrir la cita.'},
+ iv_next:{en:'Next',ru:'Дальше',es:'Siguiente'},
+ iv_bad10:{en:'Enter a 10-digit phone number.',ru:'Введи номер из 10 цифр.',es:'Escribe un número de 10 dígitos.'},
+ iv_prep:{en:'Message prepared',ru:'Сообщение подготовлено',es:'Mensaje preparado'},
+ iv_in:{en:'Client is in MeSeat',ru:'Клиент в MeSeat',es:'Cliente en MeSeat'},
+ iv_h:{en:'Your booking',ru:'Ваша запись',es:'Su cita'},
+ iv_new:{en:'Create an account to see the address, reschedule and message the master.',ru:'Создайте аккаунт, чтобы увидеть адрес, переносить запись и писать мастеру.',es:'Cree una cuenta para ver la dirección, cambiar la cita y escribir al profesional.'},
+ iv_old:{en:'You already have a MeSeat account. Sign in, and this booking will be there.',ru:'У вас уже есть аккаунт MeSeat. Войдите, и эта запись будет в нём.',es:'Ya tiene una cuenta de MeSeat. Entre y esta cita estará allí.'},
+ iv_mine:{en:'Add this booking to your account?',ru:'Добавить эту запись в ваш аккаунт?',es:'¿Agregar esta cita a su cuenta?'},
+ iv_create:{en:'Create account',ru:'Создать аккаунт',es:'Crear cuenta'},
+ iv_signin:{en:'Sign in',ru:'Войти',es:'Entrar'},
+ iv_have:{en:'I already have an account',ru:'У меня уже есть аккаунт',es:'Ya tengo cuenta'},
+ iv_add:{en:'Add booking',ru:'Добавить запись',es:'Agregar la cita'},
+ iv_auth:{en:'Booking with',ru:'Ваша запись к мастеру:',es:'Su cita con'},
+ iv_authp:{en:'Use the phone number that received the message.',ru:'Укажите номер телефона, на который пришло сообщение.',es:'Use el número de teléfono que recibió el mensaje.'},
+ iv_authin:{en:'Sign in, and the booking will be in your account.',ru:'Войдите, и запись будет в вашем аккаунте.',es:'Entre y la cita estará en su cuenta.'},
+ iv_ok:{en:'The booking is in your account',ru:'Запись в вашем аккаунте',es:'La cita está en su cuenta'},
+ iv_ph_h:{en:'The phone number does not match',ru:'Номер телефона не совпал',es:'El número no coincide'},
+ iv_ph_p:{en:'The master has a different number for this booking. Reply to the master\'s message to have it corrected, then open the link again.',ru:'У мастера в этой записи указан другой номер. Ответьте мастеру на сообщение, чтобы номер исправили, и откройте ссылку ещё раз.',es:'El profesional tiene otro número en esta cita. Responda a su mensaje para corregirlo y abra el enlace otra vez.'},
+ iv_used_h:{en:'This link has already been used',ru:'Эта ссылка уже использована',es:'Este enlace ya se usó'},
+ iv_used_p:{en:'If this is your booking, sign in: it is in your account.',ru:'Если это ваша запись, войдите: она в вашем аккаунте.',es:'Si es su cita, entre: está en su cuenta.'},
+ iv_past_h:{en:'This link is no longer valid',ru:'Ссылка больше не действует',es:'Este enlace ya no es válido'},
+ iv_past_p:{en:'The visit has already started or passed.',ru:'Время визита уже наступило или прошло.',es:'La hora de la visita ya llegó o pasó.'},
+ iv_cancelled_h:{en:'This booking was cancelled',ru:'Эта запись отменена',es:'Esta cita fue cancelada'},
+ iv_cancelled_p:{en:'To choose another time, message the master.',ru:'Чтобы выбрать другое время, напишите мастеру.',es:'Para elegir otra hora, escriba al profesional.'},
+ iv_bad_h:{en:'The link did not work',ru:'Ссылка не сработала',es:'El enlace no funcionó'},
+ iv_bad_p:{en:'Ask the master to send it again.',ru:'Попросите мастера отправить её ещё раз.',es:'Pida al profesional que lo envíe otra vez.'},
+ iv_err_h:{en:'Could not open the booking',ru:'Не удалось открыть запись',es:'No se pudo abrir la cita'},
+ iv_err_p:{en:'Check your internet connection and try again.',ru:'Проверьте интернет и попробуйте ещё раз.',es:'Revise su conexión e inténtelo otra vez.'},
+ iv_own:{en:'This is your own link. The client will see their booking here.',ru:'Это твоя ссылка. Клиент увидит по ней свою запись.',es:'Este es tu enlace. El cliente verá aquí su cita.'},
  at_retry:{en:'Try again',ru:'Попробовать ещё раз',es:'Intentar de nuevo'}, at_open:{en:'Open MeSeat',ru:'Открыть MeSeat',es:'Abrir MeSeat'},
  att_yes:{en:'Client: confirmed ✅',ru:'Клиент: подтверждён ✅',es:'Cliente: confirmó ✅'}, att_no:{en:'Client: not confirmed',ru:'Клиент: не подтверждён',es:'Cliente: sin confirmar'},
  att_no_s:{en:'not confirmed',ru:'не подтверждён',es:'sin confirmar'},
@@ -1134,6 +1186,7 @@ function setLang(l, btn){ L=l;
   }
   if(ME && MYPROF && !document.getElementById('v-client').classList.contains('hidden')) loadClientHome();   // и мастер в режиме клиента, и клиент
   if(typeof ATT!=='undefined' && ATT) attendRender();
+  if(typeof INVD!=='undefined' && INVD && !document.getElementById('v-invite').classList.contains('hidden')) inviteRender();
   if(ME && MYPROF){ chLists(); if(CH.cur && !document.getElementById('v-chat').classList.contains('hidden')){ chCompose(); chDraw(); } }   // переписка и списки — на новом языке
 }
 function langMenu(e){ e.stopPropagation(); document.getElementById('lang-menu').classList.toggle('hidden'); }
@@ -1150,7 +1203,7 @@ function esc(s){ return (s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','
 
 /* ── views ── */
 function showView(v){
-  ['auth','client','book','master','forgot','newpass','attend','chat','nolink'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
+  ['auth','client','book','master','forgot','newpass','attend','chat','nolink','invite'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
   document.getElementById('v-'+v).classList.remove('hidden');
   document.body.classList.toggle('cbot', v==='client'||v==='master');
   document.getElementById('btn-logout').classList.toggle('hidden', !ME||v==='auth'||v==='forgot'||v==='newpass'||v==='attend');   // гость по ссылке мастера не вошёл — «Выйти» ему не нужно
@@ -1166,6 +1219,7 @@ function authTab(m){ authMode=m;
   document.getElementById('a-go').textContent = m==='in' ? t('signin2') : t('signup2');
   document.getElementById('a-msg').textContent='';
   suStep();
+  if(typeof INVD!=='undefined' && INVD) linkAuthDraw();
 }
 /* регистрация в два шага: сначала «клиент или мастер», потом форма — выбор нельзя пропустить, и на форме всё время видно, кто регистрируется */
 function suStep(){ const up=authMode==='up', pick=up&&!signupRole, form=up&&!!signupRole;
@@ -1206,7 +1260,7 @@ async function doAuth(){
   }catch(e){ msg.textContent='⚠ '+e.message; }
   finally{ document.getElementById('a-go').disabled=false; }
 }
-async function logout(){ chStop(); BYE=true; try{ await db.auth.signOut(); }finally{ BYE=false; } document.getElementById('a-msg').textContent=''; ME=null;MYPROF=null;MYMASTER=null; LINKM=null; PEND=null; MODE='master'; document.getElementById('btn-mode').classList.add('hidden'); showView('auth'); }
+async function logout(){ chStop(); BYE=true; try{ await db.auth.signOut(); }finally{ BYE=false; } document.getElementById('a-msg').textContent=''; ME=null;MYPROF=null;MYMASTER=null; LINKM=null; PEND=null; INVD=null; MODE='master'; document.getElementById('btn-mode').classList.add('hidden'); showView('auth'); }
 
 /* ── password reset ── */
 let RECOVERY=false;              // true, когда пришли по ссылке из письма
@@ -1285,6 +1339,56 @@ function attendRender(){
 }
 function attendDone(){ try{ history.replaceState(null,'',location.pathname); }catch(e){} ATT=null; boot(); }
 
+/* ── запись, которую мастер сделал сам и отправил клиенту: app.html?i=<код>. До входа видны только мастер, услуги, день, время и цена ── */
+let INV, INVD=null;   // INV — код из ссылки; INVD — что база ответила по нему
+function inviteClean(){ INV=''; INVD=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} }
+async function inviteLoad(){
+  let r=null; try{ const x=await db.rpc('invite_show',{p_code:INV}); if(!x.error) r=x.data; }catch(e){}
+  INVD=r||{state:'error'};
+  try{ INVD.lang=new URLSearchParams(location.search).get('l')||'en'; }catch(e){}
+  if(['en','es','ru'].includes(INVD.lang) && !INVD.langset){ INVD.langset=true; let saved=null; try{ saved=localStorage.getItem('meseat_lang'); }catch(e){} if(!saved && INVD.lang!==L) setLang(INVD.lang); }   // страница на языке сообщения
+}
+async function inviteOpen(){   // показывает экран записи; после регистрации или входа по этой ссылке запись добавляется сразу
+  const go=INVD && INVD.go; await inviteLoad();
+  if(go && ME && INVD.state==='ok'){ await inviteAccept(); return; }
+  if(ME && INVD.booking_id){ await inviteGo(INVD.booking_id); return; }   // клиент открыл то же сообщение ещё раз — сразу его запись
+  showView('invite'); inviteRender();
+}
+async function inviteGo(id){
+  inviteClean(); if(MYPROF.role==='master') MODE='client';
+  await loadClientHome(); showView('client'); updateModeBtn(); bkFocus(id); chStart();
+}
+function inviteCard(r){ return `<div style="font-size:19px;font-weight:700">${bDateTxt(r.date)} · ${fmtMin(toMin(r.time))}</div>
+  <div style="margin-top:4px;font-weight:600">${esc(r.master||'')}</div>
+  <div style="margin-top:4px">${(r.services||[]).map(x=>esc(x.name)+(x.qty>1?' ×'+(+x.qty):'')).join(' + ')} · ${money(r.price_cents||0)}</div>`; }
+function inviteRender(){
+  const r=INVD; if(!r) return;
+  const ok=r.state==='ok', own=ok&&ME&&r.mine;
+  const k={phone:'iv_ph',used:'iv_used',past:'iv_past',cancelled:'iv_cancelled',error:'iv_err'}[r.state]||'iv_bad';
+  document.getElementById('iv-h').textContent=t(ok?'iv_h':k+'_h');
+  document.getElementById('iv-sub').textContent = !ok ? t(k+'_p') : own ? t('iv_own') : ME ? t('iv_mine') : t(r.has_account?'iv_old':'iv_new');
+  const card=document.getElementById('iv-card'), has=!!(r.date&&r.time);
+  card.classList.toggle('hidden',!has); card.innerHTML=has?inviteCard(r):'';
+  const btn=(txt,fn,sec)=>`<button class="btn${sec?' sec':''}" onclick="${fn}">${t(txt)}</button>`;
+  document.getElementById('iv-act').innerHTML =
+    r.state==='error' ? btn('at_retry','inviteOpen()') :
+    r.state==='used'&&!ME ? btn('iv_signin','inviteAuth(true)') :
+    !ok ? btn('at_open','inviteClean();boot()') :
+    own ? btn('at_open','inviteClean();boot()') :
+    ME ? btn('iv_add','inviteAccept()') :
+    r.has_account ? btn('iv_signin','inviteAuth(true)') :
+    btn('iv_create','inviteAuth(false)')+btn('iv_have','inviteAuth(true)',true);
+}
+function inviteAuth(signin){
+  INVD.go=true; showView('auth'); authTab(signin?'in':'up');
+  if(!signin){ pickRole('client'); const n=document.getElementById('su-name'); if(!n.value) n.value=INVD.name||''; }
+}
+async function inviteAccept(){
+  let r=null; try{ const x=await db.rpc('invite_accept',{p_code:INV}); if(!x.error) r=x.data; }catch(e){}
+  if(!r || r.state!=='ok'){ INVD=Object.assign({},INVD,{go:false},r||{state:'error'}); showView('invite'); inviteRender(); return; }
+  await inviteGo(r.booking_id); toast(t('iv_ok'));
+}
+
 /* ── личная ссылка мастера: meseat.nyc/<адрес> (404.html переводит на app.html?m=<адрес>) ── */
 let LINK, LINKM=null, PEND=null, LKE=null;   // LINK — адрес из ссылки; LINKM — мастер, которого смотрит гость; PEND — выбор гостя до входа; LKE — правка адреса в Профиле
 const LK_HOST='meseat.nyc/';
@@ -1311,6 +1415,8 @@ function linkAuth(signin){   // гость нажал «Записаться» �
 function linkAuthDraw(){   // на экране входа: к кому запись и на какое время
   const box=document.getElementById('a-link'), bk=document.getElementById('a-linkback'), on=!ME && !!LINK && !!LINKM;
   box.classList.toggle('hidden', !on); bk.classList.toggle('hidden', !on);
+  const iv=!ME && !!INV && !!INVD && INVD.state==='ok';
+  if(iv){ box.classList.remove('hidden'); box.innerHTML='<b>'+esc(t('iv_auth')+' '+(INVD.master||''))+'</b>'+esc(bDateTxt(INVD.date)+' · '+fmtMin(toMin(INVD.time)))+'<br>'+esc(t(authMode==='up'?'iv_authp':'iv_authin')); return; }
   if(on) box.innerHTML='<b>'+esc(t('lk_auth')+' '+(LINKM.pro_name||''))+'</b>'+(PEND ? esc(bDateTxt(PEND.date)+' · '+fmtMin(PEND.slot))+'<br>' : '')+esc(t(PEND?'lk_authp':'lk_authn'));
 }
 async function linkRestore(p){   // после входа: те же услуги, день и время, что были выбраны до него
@@ -1378,13 +1484,15 @@ async function boot(){
   if(location.hash.includes('type=recovery')){ RECOVERY=true; showView('newpass'); return; }
   const {data:{session}}=await db.auth.getSession();
   if(LINK===undefined){ try{ LINK=(new URLSearchParams(location.search).get('m')||'').trim().toLowerCase(); }catch(e){ LINK=''; } if(!/^[a-z0-9-]{3,30}$/.test(LINK)) LINK=''; }
-  if(!session){ ME=null; if(LINK && await linkOpen()) return; showView('auth'); return; }
+  if(INV===undefined){ try{ INV=(new URLSearchParams(location.search).get('i')||'').trim().toLowerCase(); }catch(e){ INV=''; } if(!/^[a-z0-9]{16,64}$/.test(INV)) INV=''; }
+  if(!session){ ME=null; if(INV){ await inviteOpen(); return; } if(LINK && await linkOpen()) return; showView('auth'); return; }
   ME=session.user;
   const {data:prof}=await db.from('profiles').select('*').eq('id',ME.id).maybeSingle();
   if(!prof){ showView('auth'); authTab('up');
     document.getElementById('a-msg').textContent = t('finishsignup');
     return; }
   MYPROF=prof;
+  if(INV){ await inviteOpen(); return; }
   if(LINK && await linkOpen()){ chStart(); return; }
   if(prof.role==='master'){
     if(MODE==='client'){ await loadClientHome(); await cEnter(); }
@@ -2083,9 +2191,10 @@ function plApptSheet(id,ask){
   const its=bkItems(b);   // несколько услуг — каждая своей строкой с её долей цены, ниже время и общая сумма
   const svcHtml=its.length>1 ? its.map(x=>esc(x.name)+(x.qty>1?' ×'+x.qty:'')+' · '+money(x.price_cents)).join('<br>')+'<br>' : esc(bkSvcText(b))+' · ';
   plShow(`<h2>${esc(plName(b))}</h2>
-    <p class="sub">${svcHtml}${fmtMin(st)}–${fmtMin(st+dur)} · ${money(b.price_cents)}<br>${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]} · <span class="status ${b.status}">${t('st_'+b.status)}</span>${bkAtt(b)?`<br><b>${t('att_'+bkAtt(b))}</b>`:''}${b.client_phone?`<br><a href="tel:${esc(b.client_phone)}" style="color:var(--chocolate)">${esc(b.client_phone)}</a>`:''}${!b.client_id?`<br><span class="badge gold">${t('plmanual')}</span>`:''}</p>
+    <p class="sub">${svcHtml}${fmtMin(st)}–${fmtMin(st+dur)} · ${money(b.price_cents)}<br>${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]} · <span class="status ${b.status}">${t('st_'+b.status)}</span>${bkAtt(b)?`<br><b>${t('att_'+bkAtt(b))}</b>`:''}${b.client_phone?`<br><a href="tel:${esc(b.client_phone)}" style="color:var(--chocolate)">${esc(b.client_phone)}</a>`:''}${!b.client_id?`<br><span class="badge gold">${t('plmanual')}</span>`:b.invite_at?`<br><span class="badge gold">${t('iv_in')}</span>`:''}${!b.client_id&&b.invite_at?`<br>${t('iv_prep')}: ${ivDay(b.invite_at)}`:''}</p>
     <div class="pl-actions">
       ${!ask&&b.client_id?`<button class="btn sec full" onclick="chOpenClient('${b.client_id}')">${t('chwrite_c')}</button>`:''}
+      ${!ask&&ivCan(b)?`<button class="btn sec full" onclick="ivSheet('${b.id}')">${t(b.invite_at?'iv_again':'iv_btn')}</button>`:''}
       ${ask?`<p class="pl-ask">${t('plq_'+ask)}</p>
       <button class="btn danger" onclick="plSetBk('${b.id}','${ask==='cancel'?'cancelled_master':'no_show'}')">${t('plyes_'+ask)}</button>
       <button class="btn sec" onclick="plApptSheet('${b.id}')">${t('plno')}</button>`
@@ -2102,6 +2211,65 @@ function plApptSheet(id,ask){
       <button class="btn danger full" onclick="plApptSheet('${b.id}','cancel')">${t('plcancel')}</button>
       <button class="btn sec full" onclick="plHide()">${t('plclose')}</button>`}
     </div>`);
+}
+/* ── «Отправить запись клиенту»: сообщение со ссылкой уходит с телефона мастера, MeSeat сам ничего не шлёт ── */
+let IVS=null;   // {id, code, lang}
+function ivCan(b){ const d=plD(b.date), m=toMin(b.start_time); d.setHours(Math.floor(m/60),m%60,0,0); return !b.client_id && b.status==='confirmed' && Date.now()<d.getTime(); }
+function ivDay(ts){ return new Intl.DateTimeFormat(L==='en'?'en-US':L,{day:'numeric',month:'long',timeZone:'America/New_York'}).format(new Date(ts)); }
+function ivText(b,l,code){
+  const d=plD(b.date), dt=new Intl.DateTimeFormat(l==='en'?'en-US':l,{day:'numeric',month:'long'}).format(d);
+  const wd=l==='en'?DAYS.en[d.getDay()]:DAYS[l][d.getDay()].toLowerCase(), when=wd+', '+dt+', '+fmtMin(toMin(b.start_time));
+  const nm=(b.client_name||'').trim().split(/\s+/)[0]||'', sv=bkSvcText(b), man=/mani|маник/i.test(sv), ped=/pedi|педик/i.test(sv);
+  const url='https://meseat.nyc/app.html?i='+code+(l==='en'?'':'&l='+l);
+  if(l==='ru') return `Здравствуйте${nm?', '+nm:''}! Вы записаны${man&&ped?' на маникюр и педикюр':man?' на маникюр':ped?' на педикюр':''}: ${when}. Откройте свою запись в MeSeat: там адрес, перенос и сообщения мастеру. ${url}`;
+  if(l==='es') return `¡Hola${nm?', '+nm:''}! Tiene cita${man&&ped?' de manicura y pedicura':man?' de manicura':ped?' de pedicura':''}: ${when}. Abra su cita en MeSeat para ver la dirección, cambiarla o escribirme: ${url}`;
+  return `Hi${nm?' '+nm:''}! You're booked${man&&ped?' for a manicure and pedicure':man?' for a manicure':ped?' for a pedicure':''}: ${when}. Open your booking in MeSeat to see the address, reschedule or message me: ${url}`;
+}
+async function ivSheet(id){
+  const b=PL.bks.find(x=>x.id===id); if(!b) return;
+  if(phoneDigits(b.client_phone).length!==10){   // без номера некому отправить и нечего сверить
+    plShow(`<h2>${t('iv_btn')}</h2><p class="sub">${t('iv_phonep')}</p>
+      <label>${t('iv_phone')}</label><input type="tel" id="iv-phone" placeholder="+1 ..." value="${esc(b.client_phone||'')}">
+      <div class="pl-actions" style="margin-top:14px"><button class="btn full" id="iv-go" onclick="ivPhone('${b.id}')">${t('iv_next')}</button>
+      <button class="btn sec full" onclick="plApptSheet('${b.id}')">${t('plback')}</button></div>`);
+    return; }
+  const {data,error}=await db.rpc('invite_create',{p_booking:b.id});
+  if(error||!data){ toast('⚠ '+((error&&error.message)||'')); return; }
+  let l='en'; try{ l=localStorage.getItem('meseat_ivlang')||'en'; }catch(e){}
+  IVS={id:b.id,code:data,lang:['en','ru','es'].includes(l)?l:'en'}; ivDraw();
+}
+async function ivPhone(id){
+  const v=document.getElementById('iv-phone').value.trim(); if(phoneDigits(v).length!==10){ toast(t('iv_bad10')); return; }
+  const btn=document.getElementById('iv-go'); btn.disabled=true;
+  const {error}=await db.from('bookings').update({client_phone:v}).eq('id',id); btn.disabled=false;
+  if(error){ toast('⚠ '+error.message); return; }
+  const b=PL.bks.find(x=>x.id===id); if(b) b.client_phone=v; ivSheet(id);
+}
+function ivLang(l){ IVS.lang=l; try{ localStorage.setItem('meseat_ivlang',l); }catch(e){} ivDraw(); }
+function ivDraw(){
+  const b=PL.bks.find(x=>x.id===IVS.id); if(!b) return;
+  const txt=ivText(b,IVS.lang,IVS.code);
+  plShow(`<h2>${t('iv_btn')}</h2>
+    <p class="sub"><b>${esc(plName(b))}</b> · ${esc(b.client_phone)}<br>${t('iv_sub')}</p>
+    <label>${t('iv_lang')}</label>
+    <div class="iv-lang">${['en','ru','es'].map(l=>`<button type="button" class="chip${l===IVS.lang?' active':''}" onclick="ivLang('${l}')">${l.toUpperCase()}</button>`).join('')}</div>
+    <div class="iv-msg" id="iv-txt">${esc(txt)}</div>
+    <p class="note">${t('iv_press')}</p>
+    <div class="pl-actions" style="margin-top:12px">
+      <a class="btn full" id="iv-sms" href="sms:+1${phoneDigits(b.client_phone)}?&body=${encodeURIComponent(txt)}" onclick="ivMark()">${t('iv_open')}</a>
+      <button class="btn sec full" onclick="ivCopy()">${t('iv_copy')}</button>
+      <button class="btn sec full" onclick="plApptSheet('${b.id}')">${t('plback')}</button>
+    </div>`);
+}
+function ivMark(){   // отметка «сообщение подготовлено»: нажала ли мастер «Отправить» в телефоне, узнать нельзя
+  const b=PL.bks.find(x=>x.id===IVS.id); if(b) b.invite_at=new Date().toISOString();
+  db.rpc('invite_mark',{p_booking:IVS.id}).then(()=>{},()=>{});
+}
+async function ivCopy(){
+  const txt=document.getElementById('iv-txt').textContent; let ok=false;
+  try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){}
+  if(!ok){ try{ const a=document.createElement('textarea'); a.value=txt; a.setAttribute('readonly',''); a.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(a); a.select(); a.setSelectionRange(0,txt.length); ok=document.execCommand('copy'); a.remove(); }catch(e){} }
+  if(ok) ivMark(); toast(t(ok?'iv_copied':'iv_copyfail'));
 }
 async function plSetBk(id,status){
   const upd={status};
