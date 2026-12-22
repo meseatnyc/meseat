@@ -990,6 +990,7 @@ const D = {
  enteremail:{en:'Enter your email.',ru:'Введите email.',es:'Escribe tu correo.'},
  pass6:{en:'At least 6 characters.',ru:'Минимум 6 символов.',es:'Mínimo 6 caracteres.'},
  passmismatch:{en:'Passwords do not match.',ru:'Пароли не совпадают.',es:'Las contraseñas no coinciden.'},
+ sesslost:{en:'You were signed out. Please sign in again.',ru:'Вы вышли из аккаунта. Войдите снова.',es:'Se cerró tu sesión. Inicia sesión de nuevo.'},
  passupdated:{en:'Password updated ✓',ru:'Пароль обновлён ✓',es:'Contraseña actualizada ✓'},
  at_wait_h:{en:'Confirming…',ru:'Подтверждаем…',es:'Confirmando…'},
  at_ok_h:{en:'Thank you! See you soon',ru:'Спасибо! Ждём вас',es:'¡Gracias! Te esperamos'}, at_ok_p:{en:'Your nail artist will get your confirmation.',ru:'Мастер получит ваше подтверждение.',es:'Tu manicurista recibirá tu confirmación.'},
@@ -1133,7 +1134,8 @@ function setLang(l, btn){ L=l;
 function langMenu(e){ e.stopPropagation(); document.getElementById('lang-menu').classList.toggle('hidden'); }
 document.addEventListener('click', e=>{ if(!e.target.closest('.lang-dd')) document.getElementById('lang-menu').classList.add('hidden'); });
 function t(k){ return (D[k]&&D[k][L])||k; }
-function toast(msg){ const e=document.getElementById('toast'); e.textContent=msg; e.classList.add('show'); setTimeout(()=>e.classList.remove('show'), 2600); }
+function toast(msg){ if(ME && /permission denied|JWT expired|row-level security/i.test(msg||'')){ sessCheck(msg); return; } toastShow(msg); }
+function toastShow(msg){ const e=document.getElementById('toast'); e.textContent=msg; e.classList.add('show'); setTimeout(()=>e.classList.remove('show'), 2600); }
 function money(c){ return '$'+(c/100).toFixed(c%100?2:0); }
 function durText(s){ if(!s.duration_min && !s.duration_to_min) return t('svc0');   // дополнение «в то же окно»
   return (s.duration_to_min ? s.duration_min+'–'+s.duration_to_min : s.duration_min)+' '+t('minshort'); }
@@ -1199,7 +1201,7 @@ async function doAuth(){
   }catch(e){ msg.textContent='⚠ '+e.message; }
   finally{ document.getElementById('a-go').disabled=false; }
 }
-async function logout(){ chStop(); await db.auth.signOut(); ME=null;MYPROF=null;MYMASTER=null; LINKM=null; PEND=null; MODE='master'; document.getElementById('btn-mode').classList.add('hidden'); showView('auth'); }
+async function logout(){ chStop(); BYE=true; try{ await db.auth.signOut(); }finally{ BYE=false; } document.getElementById('a-msg').textContent=''; ME=null;MYPROF=null;MYMASTER=null; LINKM=null; PEND=null; MODE='master'; document.getElementById('btn-mode').classList.add('hidden'); showView('auth'); }
 
 /* ── password reset ── */
 let RECOVERY=false;              // true, когда пришли по ссылке из письма
@@ -1230,7 +1232,26 @@ async function saveNewPass(){
 // ссылка из письма приводит с событием PASSWORD_RECOVERY
 db.auth.onAuthStateChange((event)=>{
   if(event==='PASSWORD_RECOVERY'){ RECOVERY=true; showView('newpass'); }
+  if(event==='SIGNED_OUT' && ME && !BYE) setTimeout(sessLost,0);
 });
+/* вход перестал действовать (пароль сменили на другом устройстве, вышли в другой вкладке): экран входа и понятная фраза */
+let BYE=false, SESSCHK=false;
+function sessLost(){
+  if(!ME) return;
+  chStop(); plHide();
+  ME=null;MYPROF=null;MYMASTER=null; LINKM=null; PEND=null; MODE='master';
+  document.getElementById('btn-mode').classList.add('hidden');
+  showView('auth'); authTab('in');
+  document.getElementById('a-msg').textContent=t('sesslost');
+  toastShow(t('sesslost'));
+}
+async function sessCheck(msg){   // ошибка доступа: входа уже нет — на экран входа; вход жив — показываем саму ошибку
+  if(SESSCHK) return; SESSCHK=true;
+  let ses=null, ok=false;
+  try{ ses=(await db.auth.getSession()).data.session; ok=true; }catch(e){}
+  SESSCHK=false;
+  if(ok && !ses) sessLost(); else if(msg) toastShow(msg);
+}
 
 /* ── «Я приду»: ссылка из письма-напоминания (app.html?c=код) подтверждает визит без входа в аккаунт ── */
 let ATT=null, ATT_CODE;
@@ -2396,7 +2417,7 @@ function chOpenNow(){ return !!CH.cur && !document.getElementById('v-chat').clas
 async function chRefresh(){
   if(!ME || !MYPROF) return;
   const {data,error}=await db.from('chats').select('*').order('last_at',{ascending:false});
-  if(error) return;
+  if(error){ if(/permission denied|JWT expired/i.test(error.message||'')) sessCheck(); return; }
   CH.list=(data||[]).filter(c=>c.last_at);
   const ids=[...new Set(CH.list.filter(c=>c.client_id===ME.id).map(c=>c.master_id))].filter(id=>!CH.names[id]);
   if(ids.length){ const {data:ms}=await db.from('masters').select('id,pro_name').in('id',ids); (ms||[]).forEach(m=>{ CH.names[m.id]=m.pro_name||'Master'; }); }
