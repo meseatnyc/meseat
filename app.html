@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MeSeat — Beta</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -369,6 +369,8 @@
   .rev-big { font-family:var(--ft); font-size:42px; line-height:1.05; }
   .rev-cap { font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-top:4px; }
   .rev-split { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(43,31,22,.1); }
+  .rev-wait { margin-top:14px; padding-top:12px; border-top:1px solid rgba(43,31,22,.1); font-size:14px; color:var(--bronze); }
+  .rev-wait small { display:block; margin-top:3px; font-size:12px; font-weight:400; color:var(--muted); }
   .rev-num { font-family:var(--ft); font-size:20px; }
   .rev-lbl { font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-top:3px; line-height:1.35; }
 
@@ -630,6 +632,7 @@
         <div class="lic-note">🛡 <span data-i="licnote">We verify every license with NYS. Your profile stays hidden from clients until verified — usually under 24 hours.</span></div>
         <label data-i="licphoto">License photo</label>
         <input type="file" id="mp-licfile" accept="image/*">
+        <p class="note hidden" id="mp-licmsg" style="color:var(--brick);font-weight:600;margin:6px 0 0"></p>
         <label data-i="hood">Neighborhood</label>
         <input type="text" id="mp-hood" data-ph="phhood" placeholder="Midtown, Manhattan">
         <label data-i="address">Exact address</label>
@@ -722,6 +725,7 @@
           <div><div class="rev-num" id="rev-up-cnt">—</div><div class="rev-lbl" data-i="revbookings">Bookings</div></div>
           <div><div class="rev-num" id="rev-lost">—</div><div class="rev-lbl" data-i="revlost">Cancelled / no-show</div></div>
         </div>
+        <div class="rev-wait hidden" id="rev-wait"><b><span data-i="revwait">Waiting to be marked</span>: <span id="rev-wait-cnt"></span></b><small data-i="revwaithint">Mark each one “Completed” or “No-show”.</small></div>
       </div>
       <div class="card">
         <div class="sect" style="margin-top:0" data-i="revbysvc">By service</div>
@@ -949,6 +953,8 @@ const D = {
  revbeta:{en:'During beta clients pay you directly and MeSeat takes nothing. The fee is shown at your personal rate so you see your real numbers when Stripe goes live.',ru:'В бете клиенты платят тебе напрямую, MeSeat не берёт ничего. Комиссия показана по твоей персональной ставке — так реальные цифры видны заранее, до подключения Stripe.',es:'Durante la beta las clientas te pagan directamente y MeSeat no cobra nada. La comisión se muestra con tu tarifa personal para que veas tus números reales cuando llegue Stripe.'},
  revupcoming:{en:'Upcoming (not yet completed)',ru:'Предстоящие (ещё не выполнены)',es:'Próximas (aún no completadas)'},
  revexpected:{en:'Expected',ru:'Ожидается',es:'Esperado'}, revbookings:{en:'Bookings',ru:'Записей',es:'Citas'},
+ revwait:{en:'Waiting to be marked',ru:'Ждут отметки',es:'Pendientes de marcar'},
+ revwaithint:{en:'These visits are over. Mark each one “Completed” or “No-show”.',ru:'Эти визиты уже прошли. Отметь «Выполнено» или «Неявка».',es:'Estas citas ya pasaron. Marca cada una como «Completada» o «Ausencia».'},
  revlost:{en:'Cancelled / no-show',ru:'Отмены / неявки',es:'Canceladas / ausencias'},
  revbysvc:{en:'By service',ru:'По услугам',es:'Por servicio'},
  revempty:{en:'No completed appointments in this period yet.',ru:'В этом периоде выполненных записей пока нет.',es:'Aún no hay citas completadas en este período.'},
@@ -1095,6 +1101,7 @@ const D = {
  licfound:{en:'Found in the NYS registry',ru:'Найдена в реестре штата',es:'Encontrada en el registro del estado'}, licuntil:{en:'valid until',ru:'действует до',es:'válida hasta'},
  licoff:{en:'The state registry is not responding right now. The number is saved and will be checked later.',ru:'Реестр штата сейчас не отвечает. Номер сохранён, проверим позже.',es:'El registro del estado no responde ahora. El número se guardó y se revisará más tarde.'},
  licrequired:{en:'NYS license is required — registration is impossible without it.',ru:'Лицензия NYS обязательна — без неё регистрация невозможна.',es:'La licencia NYS es obligatoria — sin ella no hay registro.'},
+ licphotofail:{en:"Profile saved, but the license photo didn't upload. Try again.",ru:'Профиль сохранён, но фото лицензии не загрузилось. Попробуй ещё раз.',es:'Perfil guardado, pero la foto de la licencia no se subió. Inténtalo de nuevo.'},
  profilesaved:{en:'Profile saved 🕊 Pending verification.',ru:'Профиль сохранён 🕊 Ожидает проверки.',es:'Perfil guardado 🕊 Pendiente de verificación.'},
  nosvcadd:{en:'No services yet — add your first below.',ru:'Услуг пока нет — добавь первую ниже.',es:'Aún no hay servicios — agrega el primero abajo.'},
  durtogt:{en:'Duration "to" must be greater than "from".',ru:'«До» по длительности должно быть больше «от».',es:'La duración "hasta" debe ser mayor que "desde".'},
@@ -1200,8 +1207,9 @@ function setLang(l, btn){ L=l;
 function langMenu(e){ e.stopPropagation(); document.getElementById('lang-menu').classList.toggle('hidden'); }
 document.addEventListener('click', e=>{ if(!e.target.closest('.lang-dd')) document.getElementById('lang-menu').classList.add('hidden'); });
 function t(k){ return (D[k]&&D[k][L])||k; }
-function toast(msg){ if(ME && /permission denied|JWT expired|row-level security/i.test(msg||'')){ sessCheck(msg); return; } toastShow(msg); }
-function toastShow(msg){ const e=document.getElementById('toast'); e.textContent=msg; e.classList.add('show'); setTimeout(()=>e.classList.remove('show'), 2600); }
+function toast(msg,ms){ if(ME && /permission denied|JWT expired|row-level security/i.test(msg||'')){ sessCheck(msg); return; } toastShow(msg,ms); }
+let TOAST_T=0;
+function toastShow(msg,ms){ const e=document.getElementById('toast'); e.textContent=msg; e.classList.add('show'); clearTimeout(TOAST_T); TOAST_T=setTimeout(()=>e.classList.remove('show'), ms||2600); }
 function money(c){ return '$'+(c/100).toFixed(c%100?2:0); }
 function durText(s){ if(!s.duration_min && !s.duration_to_min) return t('svc0');   // дополнение «в то же окно»
   return (s.duration_to_min ? s.duration_min+'–'+s.duration_to_min : s.duration_min)+' '+t('minshort'); }
@@ -1633,11 +1641,12 @@ async function saveMasterProfile(){
   if(error){ toast('⚠ '+error.message); return; }
   const {error:pErr}=await db.from('masters_private').upsert({ id:ME.id, license_number:lic, address:document.getElementById('mp-address').value.trim()||null });
   if(pErr){ toast('⚠ '+pErr.message); return; }
-  const f=document.getElementById('mp-licfile').files[0];
-  if(f){ const {error:e}=await db.storage.from('licenses').upload(ME.id+'/license_'+Date.now(), f, {upsert:true});
-    if(!e){ const path=ME.id+'/license'; } }
-  toast(t('profilesaved'));
+  const f=document.getElementById('mp-licfile').files[0]; let licFail=false;
+  if(f){ try{ const {error:e}=await db.storage.from('licenses').upload(ME.id+'/license_'+Date.now(), f, {upsert:true}); licFail=!!e; }catch(e){ licFail=true; } }
+  toast(t(licFail?'licphotofail':'profilesaved'), licFail?6000:0);
   await loadMasterDash();
+  const lm=document.getElementById('mp-licmsg'); lm.textContent=licFail?t('licphotofail'):''; lm.classList.toggle('hidden',!licFail);
+  if(licFail) mpMark(true);   // фото не дошло: кнопка остаётся рабочей, выбранный файл на месте — можно нажать ещё раз
   if(!reg.ok) licNote(t('licoff'), false);
 }
 let SVC_ALL=[], SVC_EVERY=[];
@@ -2212,12 +2221,16 @@ function plDayPanel(di){
   if(!win){   // выходной: записи, сделанные мастером вручную, всё равно показываем и открываем
     h+=`<p class="note">${t('offday')}</p>`+bks.map(b=>bkRow(b,toMin(b.start_time),bkDur(b))).join('')+acts;
     p.innerHTML=h; return; }
+  // закрытое для клиентов время без записи: «Личное время» и перерыв — ни в «свободно», ни в свободные окна оно не идёт
+  const dr=PL.sched.find(x=>x.weekday===dt.getDay()), stops=plDayBlocks(di).map(([a,b])=>({st:a,en:b}));
+  if(dr&&dr.break_start&&dr.break_min) stops.push({st:toMin(dr.break_start),en:toMin(dr.break_start)+dr.break_min});
+  const line=bks.map(b=>({st:toMin(b.start_time),en:toMin(b.start_time)+bkDur(b),b})).concat(stops).sort((x,y)=>x.st-y.st);
   let cursor=win[0], rows='', busy=0;
   const gap=(a,b)=>`<div class="pl-drow gap"><div class="dt">${fmtMin(a)}–${fmtMin(b)}</div><div><div class="dn">${t('plfreeslot')}<span class="pl-pill">${b-a} ${t('minshort')}</span></div></div></div>`;
-  bks.forEach(b=>{ const st=toMin(b.start_time), dur=bkDur(b); busy+=Math.max(0,st+dur-Math.max(cursor,st));   // наложенные записи не считаем дважды
-    if(st-cursor>=15) rows+=gap(cursor,st);
-    rows+=bkRow(b,st,dur);
-    cursor=Math.max(cursor,st+dur); });
+  line.forEach(x=>{ busy+=Math.max(0,Math.min(x.en,win[1])-Math.max(cursor,x.st));   // наложенное не считаем дважды, вне рабочих часов — не считаем вовсе
+    if(Math.min(x.st,win[1])-cursor>=15) rows+=gap(cursor,Math.min(x.st,win[1]));
+    if(x.b) rows+=bkRow(x.b,x.st,x.en-x.st);
+    cursor=Math.max(cursor,x.en); });
   if(win[1]-cursor>=15) rows+=gap(cursor,win[1]);
   const freeMin=win[1]-win[0]-busy;
   h+=`<p class="note" style="margin-top:0">${bks.length} ${t('plbookings')} · ${freeMin>0?(t('plfreeh')+' '+(freeMin/60).toFixed(1).replace('.0','')+' h'):t('plnogaps')}</p>${rows}`;
@@ -2568,7 +2581,7 @@ async function plReopen(di,a,b){
 }
 
 /* ═══════════ MY REVENUE ═══════════ */
-let REVP='week';
+let REVP='week', REVN=0;
 function revPeriod(p, btn){
   REVP=p;
   document.querySelectorAll('#mt-revenue .chip').forEach(b=>b.classList.toggle('active', b.dataset.p===p));
@@ -2585,11 +2598,19 @@ function feeRate(){ return (MYMASTER && MYMASTER.fee_rate!=null) ? Number(MYMAST
 async function loadRevenue(){
   let q=db.from('bookings').select(BK_SEL).eq('master_id',ME.id);
   const r=revRange(); if(r){ q=q.gte('date',r[0]).lte('date',r[1]); }
-  const {data,error}=await q;
-  if(error){ document.getElementById('rev-net').textContent='—'; toast('⚠ '+error.message); return; }
+  const n=++REVN; const {data,error}=await q;
+  if(n!==REVN) return;   // пока шёл ответ, период сменили — этот ответ уже не нужен
+  if(error){   // не загрузилось: прочерк во всех цифрах, старые числа не остаются на экране
+    ['rev-gross','rev-fee','rev-net','rev-cnt','rev-up-sum','rev-up-cnt','rev-lost'].forEach(k=>document.getElementById(k).textContent='—');
+    document.getElementById('rev-wait').classList.add('hidden'); document.getElementById('rev-by-svc').innerHTML='';
+    toast('⚠ '+error.message); return; }
   const rows=data||[];
   const done=rows.filter(b=>b.status==='completed');
-  const up=rows.filter(b=>b.status==='confirmed');
+  const now=nyNow(), gone=b=>b.date<now.iso || (b.date===now.iso && toMin(b.start_time)+bkDur(b)<=now.min);   // визит уже прошёл (по времени Нью-Йорка)
+  const up=rows.filter(b=>b.status==='confirmed' && !gone(b));
+  const wait=rows.filter(b=>b.status==='confirmed' && gone(b));   // прошли, но не отмечены «Выполнено» или «Неявка» — в доход не попали
+  document.getElementById('rev-wait-cnt').textContent=wait.length;
+  document.getElementById('rev-wait').classList.toggle('hidden', !wait.length);
   const lost=rows.filter(b=>['cancelled_client','cancelled_master','no_show'].includes(b.status));
   const gross=done.reduce((s,b)=>s+(b.price_cents||0),0);
   const fee=Math.round(gross*feeRate());
@@ -2748,14 +2769,17 @@ async function chPost(a){
 }
 async function chSend(){
   if(!CH.cur || CH.busy) return;
-  const el=document.getElementById('ch-box'), v=el.value.trim();
+  const el=document.getElementById('ch-box'), raw=el.value, v=raw.trim();
   if(!v && !CH.photo) return;
   if(CH.photo && !CH.photoPath){ chBusy(true);
     const path=CH.cur.id+'/'+chUuid()+'.jpg';
     const {error}=await db.storage.from('chat').upload(path,CH.photo,{contentType:'image/jpeg'}); chBusy(false);
     if(error){ toast(t('chsenderr')); return; }
     CH.photoPath=path; }   // фото уже загружено: при повторной отправке второй раз не грузится
-  if(await chPost({p_chat:CH.cur.id,p_body:v,p_photo:CH.photoPath,p_tpl:null,p_tpl_arg:null})){ el.value=''; chGrow(el); chPhotoDrop(); }
+  if(await chPost({p_chat:CH.cur.id,p_body:v,p_photo:CH.photoPath,p_tpl:null,p_tpl_arg:null})){
+    // стираем только отправленное: то, что успели дописать, пока сообщение уходило, остаётся в поле
+    el.value = el.value===raw ? '' : el.value.startsWith(raw) ? el.value.slice(raw.length).replace(/^\s+/,'') : el.value;
+    chGrow(el); chPhotoDrop(); }
 }
 function chUuid(){ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
   const b=new Uint8Array(16); crypto.getRandomValues(b); b[6]=b[6]&15|64; b[8]=b[8]&63|128; const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -3055,7 +3079,13 @@ function showConfirm(){
   document.getElementById('b-confirm').classList.remove('hidden');
   document.getElementById('b-confirm').scrollIntoView({behavior:'smooth'});
 }
+let CGO=false;   // «Записаться» / «Перенести» уже нажата и запрос идёт: второй тап ничего не отправляет
 async function confirmBooking(){
+  if(CGO) return;
+  const go=document.getElementById('c-go'); CGO=true; go.disabled=true;
+  try{ await confirmBookingRun(); } finally{ CGO=false; go.disabled=false; }
+}
+async function confirmBookingRun(){
   if(B.slot==null){ document.getElementById('b-confirm').classList.add('hidden'); toast(t('bfilltime')); return; }   // время не выбрано — запись не отправляем
   if(!ME){ linkAuth(false); return; }   // гость: сначала вход или регистрация, выбор запоминаем
   const hh=String(Math.floor(B.slot/60)).padStart(2,'0'), mm=String(B.slot%60).padStart(2,'0');
