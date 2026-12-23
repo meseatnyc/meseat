@@ -1625,7 +1625,13 @@ function licLine(rec){ const ty=(rec.license_type||'').replace(/^Appearance Enha
 async function licShow(lic){ licNote('',false); if(!lic) return;
   const r=await licLookup(lic); if(!r.ok) return;
   const v=licVerdict(r.rec); licNote(v ? '⚠ '+t(v) : licLine(r.rec), !!v); }
+let MPS=false;   // «Сохранить профиль» уже нажата и сохранение идёт: второй тап ничего не отправляет (иначе фото лицензии уходило дважды)
 async function saveMasterProfile(){
+  if(MPS) return;
+  const sb=document.getElementById('mp-save'); MPS=true; sb.disabled=true;
+  try{ await saveMasterProfileRun(); } finally{ MPS=false; sb.disabled=sb.classList.contains('saved'); }
+}
+async function saveMasterProfileRun(){
   const lic=licNorm(document.getElementById('mp-license').value);
   document.getElementById('mp-license').value=lic;
   if(lic.length<5){ toast(t('licrequired')); return; }
