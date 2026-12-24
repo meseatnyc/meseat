@@ -114,6 +114,14 @@
   #my-bookings .bk-more { margin-top:12px; }
 
   .m-card { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; cursor:pointer; }
+  /* поиск мастера по имени на пустой вкладке «Мастера» */
+  .mf-lab{ display:block; margin:16px 0 8px; font-size:16px; font-weight:600; color:var(--chocolate); text-transform:none; letter-spacing:0; }
+  .mf-row{ display:flex; gap:8px; }
+  .mf-row input{ flex:1; min-width:0; margin:0; font-size:17px; border:2px solid rgba(43,31,22,.72); }
+  .mf-row .btn{ width:auto; margin:0; padding:0 20px; font-size:16px; white-space:nowrap; }
+  .mf-msg{ margin:10px 0 0; font-size:15px; font-weight:600; color:var(--brick); }
+  .mf-pick{ display:block; width:100%; margin:8px 0 0; padding:13px 14px; text-align:left; font:inherit; font-size:16px; font-weight:600; color:var(--chocolate); background:var(--card); border:2px solid rgba(43,31,22,.72); border-radius:12px; cursor:pointer; }
+  .mf-pick small{ display:block; font-size:14px; font-weight:400; color:#4A3D30; }
   .m-name { font-family:var(--ft); font-size:21px; }
   .m-meta { font-size:13px; color:var(--ink2); margin-top:3px; }
   .m-bio { font-size:13.5px; color:var(--ink2); margin-top:8px; line-height:1.5; }
@@ -836,6 +844,13 @@ const D = {
  mym_h:{en:'Your masters',ru:'Ваши мастера',es:'Tus manicuristas'},
  mym_soon_h:{en:'Master search is opening soon',ru:'Поиск мастеров скоро откроется',es:'La búsqueda de manicuristas abrirá pronto'},
  mym_soon_p:{en:'If you have your master’s link, open it — you will go straight to their page.',ru:'Если у вас есть ссылка мастера, откройте её — попадёте сразу к мастеру.',es:'Si tienes el enlace de tu manicurista, ábrelo: irás directo a su página.'},
+ mf_lab:{en:'Or type your master’s name',ru:'Или впишите имя вашего мастера',es:'O escribe el nombre de tu manicurista'},
+ mf_ph:{en:'Master’s name',ru:'Имя мастера',es:'Nombre'},
+ mf_go:{en:'Find',ru:'Найти',es:'Buscar'},
+ mf_short:{en:'Type at least 3 letters of the name.',ru:'Впишите хотя бы 3 буквы имени.',es:'Escribe al menos 3 letras del nombre.'},
+ mf_none:{en:'No master found with this name. Check the spelling, or ask your master for the link.',ru:'Мастер с таким именем не найден. Проверьте написание или попросите у мастера ссылку.',es:'No hay manicurista con ese nombre. Revisa cómo está escrito o pídele el enlace.'},
+ mf_pick:{en:'Choose your master:',ru:'Выберите вашего мастера:',es:'Elige a tu manicurista:'},
+ mf_fail:{en:'Could not search — the connection dropped. Try again.',ru:'Не получилось найти — прервалась связь. Попробуйте ещё раз.',es:'No se pudo buscar: se cortó la conexión. Inténtalo de nuevo.'},
  findmaster:{en:'Find your master',ru:'Найдите своего мастера',es:'Encuentra a tu manicurista'},
  verifiedonly:{en:'Every master here holds an active New York State license.',ru:'У каждого мастера действующая лицензия штата Нью-Йорк.',es:'Cada manicurista tiene una licencia vigente del Estado de Nueva York.'},
  mybookings:{en:'My bookings',ru:'Мои записи',es:'Mis citas'},
@@ -2939,7 +2954,8 @@ async function loadCatalog(){
   if(error){ box.innerHTML='<span class="note">⚠ '+error.message+'</span>'; return; }
   sub.classList.toggle('hidden', !data.length);
   hd.setAttribute('data-i', data.length?'mym_h':'ctmasters'); hd.textContent=t(data.length?'mym_h':'ctmasters');
-  if(!data.length){ box.innerHTML='<div class="card"><b style="display:block;font-size:16px;line-height:1.35" data-i="mym_soon_h">'+t('mym_soon_h')+'</b><p class="note" data-i="mym_soon_p">'+t('mym_soon_p')+'</p></div>'; return; }
+  if(!data.length){ box.innerHTML='<div class="card"><b style="display:block;font-size:16px;line-height:1.35" data-i="mym_soon_h">'+t('mym_soon_h')+'</b><p class="note" data-i="mym_soon_p">'+t('mym_soon_p')+'</p>'
+      +'<form id="mf" onsubmit="mfGo(event)"><label class="mf-lab" for="mf-q" data-i="mf_lab">'+t('mf_lab')+'</label><div class="mf-row"><input type="text" id="mf-q" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="search" placeholder="'+esc(t('mf_ph'))+'"><button type="submit" class="btn" id="mf-btn" data-i="mf_go">'+t('mf_go')+'</button></div><div id="mf-out"></div></form></div>'; return; }
   for(const m of data){
     const {data:svcs0}=await db.from('services').select('*').eq('master_id',m.id).eq('active',true).order('price_cents');
     const feat=(svcs0||[]).find(s=>s.is_featured&&!s.is_addon);   // на карточке — услуга, которую мастер сам выбрал главной; не выбрал — карточка без цены
@@ -2951,6 +2967,34 @@ async function loadCatalog(){
       <div style="text-align:right"><span class="badge">NYS ✓</span></div>`;
     box.appendChild(d);
   }
+}
+let MFL=[];   // найденные по имени мастера (когда их несколько)
+async function mfGo(ev){   // клиент без ссылки вписал имя мастера: ищем проверенных по началу имени или адреса
+  if(ev) ev.preventDefault();
+  const inp=document.getElementById('mf-q'), out=document.getElementById('mf-out'), btn=document.getElementById('mf-btn');
+  if(!inp || btn.disabled) return;
+  const q=inp.value.replace(/[^\p{L}\p{N} '’-]/gu,' ').replace(/\s+/g,' ').trim();
+  const msg=k=>{ out.innerHTML='<p class="mf-msg">'+esc(t(k))+'</p>'; };
+  if(q.replace(/[^\p{L}\p{N}]/gu,'').length<3){ msg('mf_short'); return; }
+  btn.disabled=true; out.innerHTML='<span class="spin"></span>';
+  let list=[], err=null;
+  try{
+    const a=await db.from('masters').select('*').eq('verified',true).ilike('pro_name', q+'%').order('pro_name').limit(6);
+    const b=await db.from('masters').select('*').eq('verified',true).ilike('slug', q.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')+'%').order('pro_name').limit(6);
+    err=a.error||b.error;
+    for(const m of [...(a.data||[]), ...(b.data||[])]) if(m.id!==ME.id && !list.some(x=>x.id===m.id)) list.push(m);
+  }catch(e){ err=e; }
+  btn.disabled=false;
+  if(err){ msg('mf_fail'); return; }
+  if(!list.length){ msg('mf_none'); return; }
+  if(list.length===1){ out.innerHTML=''; await mfOpen(list[0]); return; }
+  MFL=list.slice(0,5);
+  out.innerHTML='<p class="mf-lab">'+esc(t('mf_pick'))+'</p>'+MFL.map((m,i)=>'<button type="button" class="mf-pick" onclick="mfOpen(MFL['+i+'])">'+esc(m.pro_name||'Master')+'<small>📍 '+esc(m.neighborhood||'NYC')+'</small></button>').join('');
+}
+async function mfOpen(m){   // как приход по ссылке: база запоминает, что это мастер этой клиентки, и открывается его страница
+  try{ await db.rpc('link_visit',{p_slug:m.slug}); }catch(e){}
+  loadCatalog();
+  await openMaster(m);
 }
 function bkUp(b){ const n=nyNow(); return b.status==='confirmed' && (b.date>n.iso || (b.date===n.iso && toMin(b.start_time.slice(0,5))>=n.min)); }   // предстоящая запись, по времени Нью-Йорка
 let MYADDR={}; const BKV={open:false,n:5,focus:null,ask:null,fail:false};   // список записей клиента: свёрнут до двух ближайших, раскрывается по 5
