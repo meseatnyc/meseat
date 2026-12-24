@@ -1593,10 +1593,12 @@ function verifSet(el,ok){   // строка под «Моя студия»: у �
   el.textContent = ok ? t('verifok') : t('verifwait');
   if(ok){ const c=document.createElement('span'); c.className='vchk'; c.textContent='✓'; el.prepend(c); }
 }
+function verifShow(){ document.getElementById('m-verifline').classList.toggle('hidden', document.getElementById('mt-profile').classList.contains('hidden')); }   // строка проверки — только на вкладке «Профиль»
 function updVerif(){
   if(!ME || !MYPROF || MYPROF.role!=='master') return;
   const vl=document.getElementById('m-verifline');
   if(MYMASTER) verifSet(vl, MYMASTER.verified); else vl.textContent=t('fillprofile');
+  verifShow();
 }
 async function toggleMode(){
   MODE = MODE==='master' ? 'client' : 'master';
@@ -1618,6 +1620,7 @@ async function loadMasterDash(){
   MYMASTER=m||null; LKE=null; lkDraw();
   const {data:mp}=m ? await db.from('masters_private').select('*').eq('id',ME.id).maybeSingle() : {data:null};   // номер лицензии и точный адрес — отдельно, их читает только сам мастер
   const vl=document.getElementById('m-verifline');
+  verifShow();
   if(m){ verifSet(vl, m.verified);
     document.getElementById('mp-proname').value=m.pro_name||'';
     document.getElementById('mp-license').value=(mp&&mp.license_number)||'';
@@ -1636,6 +1639,7 @@ function mTab(name, btn){
   btn.classList.add('active');
   ['profile','services','planner','revenue','portfolio','chat'].forEach(x=>
     document.getElementById('mt-'+x).classList.toggle('hidden', x!==name));
+  verifShow();
   if(name==='planner') renderPlanner();
   if(name==='revenue') loadRevenue();
   if(name==='chat') chRefresh();
@@ -3183,6 +3187,32 @@ async function confirmBookingRun(){
     const c=e.changedTouches[0], dx=c.clientX-s.x, dy=c.clientY-s.y, dt=Date.now()-s.t; s=null;
     if(PL.pick.size) return;                                   // пока выделены отрезки — не листаем, чтобы не потерять выделение
     if(Math.abs(dx)>=60 && Math.abs(dx)>Math.abs(dy)*1.5 && dt<700) plMove(dx<0 ? 1 : -1);
+  }, {passive:true});
+})();
+
+/* смахивание вправо = кнопка «Назад» на экранах, где она есть: переписка, страница мастера, «Забыла пароль», вход по ссылке мастера.
+   Кнопка остаётся. Не срабатывает: от самого левого края (там жест самого Safari), по ленте с горизонтальной прокруткой,
+   в поле ввода, при открытой шторке или фото на весь экран. */
+function swipeBackBtn(){
+  return ['#v-chat .back','#b-back','#v-forgot .btn.sec','#a-linkback'].map(q=>document.querySelector(q)).find(b=>b && b.offsetParent!==null) || null;
+}
+(function(){
+  let s=null;
+  const busy=el=>{
+    if(document.querySelector('.ch-zoom') || document.querySelector('.pl-sheet.open, .sheet.open')) return true;
+    for(let n=el; n && n!==document.body; n=n.parentElement){
+      if(/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName)) return true;
+      if(n.scrollWidth>n.clientWidth+4 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true;
+    }
+    return false;
+  };
+  document.addEventListener('touchstart', e=>{ const t=e.touches[0];
+    s = e.touches.length===1 && t.clientX>24 && swipeBackBtn() && !busy(e.target) ? {x:t.clientX, y:t.clientY, t:Date.now()} : null; }, {passive:true});
+  document.addEventListener('touchcancel', ()=>{ s=null; }, {passive:true});
+  document.addEventListener('touchend', e=>{
+    if(!s) return;
+    const c=e.changedTouches[0], dx=c.clientX-s.x, dy=c.clientY-s.y, dt=Date.now()-s.t; s=null;
+    if(dx>=70 && dx>Math.abs(dy)*1.5 && dt<700){ const b=swipeBackBtn(); if(b) b.click(); }
   }, {passive:true});
 })();
 
