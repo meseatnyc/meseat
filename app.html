@@ -2954,7 +2954,8 @@ function drawMyBookings(){
   if(!data.length){ box.innerHTML='<span class="note">'+t('nobookings')+'</span>'; return; }
   const nowNy=nyNow(), todayIso=nowNy.iso, up=data.filter(bkUp);
   if(BKV.focus){ const i=data.findIndex(b=>b.id===BKV.focus); if(i>=2){ BKV.open=true; BKV.n=Math.max(BKV.n, Math.ceil((i+1)/5)*5); } }   // только что сделанная запись должна быть видна
-  const rows = BKV.open ? data.slice(0,BKV.n) : up.slice(0,2);
+  const askB = BKV.ask ? data.find(b=>b.id===BKV.ask&&b.status==='confirmed') : null; if(!askB) BKV.ask=null;
+  const rows = askB ? [askB] : BKV.open ? data.slice(0,BKV.n) : up.slice(0,2);   // пока задан вопрос об отмене — на экране только эта запись
   box.innerHTML = rows.length ? '' : '<span class="note">'+t('bknoup')+'</span>';
   rows.forEach(b=>{
     const d=document.createElement('div'); d.className='bk-row'; d.id='bk-'+b.id;
@@ -2969,7 +2970,7 @@ function drawMyBookings(){
       <button class="btn sm sec" onclick="chOpenMaster('${b.master_id}')">${t('chwrite')}</button>
       ${canMove?`<button class="btn sm sec" onclick="moveBk('${b.id}')">${t('move')}</button>`:''}
       ${canCancel?`<button class="btn sm danger" onclick="cancelBk('${b.id}')">${t('cancel')}</button>`:''}</div>
-      ${canCancel&&BKV.ask===b.id?`<div class="bk-ask" style="flex-basis:100%;order:4;margin-top:10px;padding-top:10px;border-top:1.5px solid rgba(155,59,46,.45)"><b style="display:block;margin-bottom:8px">${t('cancelask')}</b><div style="display:flex;gap:8px"><button class="btn sm danger" onclick="cancelBkYes('${b.id}',this)">${t('cancelyes')}</button><button class="btn sm sec" onclick="cancelBkNo()">${t('cancelno')}</button></div></div>`:''}
+      ${canCancel&&BKV.ask===b.id?`<div class="bk-ask" style="flex-basis:100%;order:4;margin-top:12px;padding:14px;border:2px solid var(--brick);border-radius:12px;background:#fff"><b style="display:block;margin-bottom:10px;font-size:17px;color:var(--chocolate)">${t('cancelask')}</b><div style="display:flex;gap:8px"><button class="btn sm danger" onclick="cancelBkYes('${b.id}',this)">${t('cancelyes')}</button><button class="btn sm sec" onclick="cancelBkNo()">${t('cancelno')}</button></div></div>`:''}
       ${lateMove?`<div class="note" style="flex-basis:100%;order:4;margin-top:8px">${t('movelate')}</div>`:''}
       ${addr?`<div class="t2" style="flex-basis:100%;order:2;margin-top:6px">📍 ${esc(addr)}</div>`:''}`;
     d.style.flexWrap='wrap'; d.firstElementChild.style.flexBasis='100%';   // день, мастер и услуги — на всю ширину; статус и кнопки уходят строкой ниже
@@ -2978,7 +2979,7 @@ function drawMyBookings(){
   const left=data.length-rows.length, more=document.createElement('div'); more.className='bk-more';
   if(!BKV.open){ if(left>0) more.innerHTML=`<button class="btn sec" onclick="bkAll(true)">${t('bkall')} (${data.length})</button>`; }
   else more.innerHTML=(left>0?`<button class="btn sec" onclick="bkAll(true,5)">${t('bkmore').replace('{n}',Math.min(5,left))}</button>`:'')+`<button class="btn sec" onclick="bkAll(false)">${t('bkless')}</button>`;
-  if(more.innerHTML) box.appendChild(more);
+  if(more.innerHTML && !askB) box.appendChild(more);
 }
 function bkAll(open,add){ BKV.n = !open ? 5 : add ? BKV.n+add : 5; BKV.open=open; drawMyBookings(); if(!open) window.scrollTo(0,0); }
 function bkFocus(id){   // после записи или переноса: вкладка «Записи», сразу к этой записи — там адрес
