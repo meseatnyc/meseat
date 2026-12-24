@@ -338,6 +338,14 @@
   .svc.tap{ cursor:pointer; }
   .svc-hint{ font-size:13px; line-height:1.45; color:var(--ink2); margin:2px 0 4px; transition:color .2s; }
   .svc-hint.flash{ color:var(--brick); font-weight:600; }
+  /* страница записи у клиентки: заголовки шагов и подсказки читаются с первого взгляда (её замечание 24.12) */
+  #v-book .sect{ font-size:22px; font-weight:600; color:var(--chocolate); }
+  #v-book .sect[data-i^="choose"]::before{ content:""; display:inline-block; width:15px; height:15px; border-radius:50%; background:#A5841F; margin-right:10px; vertical-align:0; }   /* вместо номера шага — шарик: то же золото, на пару тонов темнее (её выбор 24.12) */
+  #v-book .note, #v-book .svc-hint{ font-size:15px; color:#4A3D30; }
+  #v-book .svc-hint.flash{ color:var(--brick); }
+  #v-book .svc-hd{ font-size:14px; font-weight:700; color:var(--chocolate); }
+  #v-book .svc .p, #v-book #c-price{ font-size:25px; font-weight:700; color:var(--chocolate); }   /* цены: крупные чёткие цифры */
+  #v-book .cur{ font-style:normal; font-size:15px; font-weight:600; vertical-align:6px; margin-right:1px; }   /* знак доллара — маленький, чуть приподнят */
   .optrow{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 6px; }
   .pl-gridprev{ font-size:13.5px; line-height:1.5; font-weight:600; color:var(--bronze); margin:0 0 4px; }
   .pl-gridprev:empty{ display:none; }
@@ -616,15 +624,15 @@
     <p class="sub" id="b-meta"></p>
     <button type="button" class="btn sec" id="b-msg" style="margin:0 0 14px" onclick="chOpenMaster(B.master.id)" data-i="chwrite_m">Message the master</button>
     <div class="card">
-      <div class="sect" style="margin-top:0" data-i="chooseservice">1 · Choose a service</div>
+      <div class="sect" style="margin-top:0" data-i="chooseservice">Choose a service</div>
       <p class="note" style="margin:0 0 4px" data-i="bmulti">You can choose several services.</p>
       <div id="b-services"></div>
     </div>
     <div class="card hidden" id="b-datecard">
-      <div class="sect" style="margin-top:0" data-i="chooseday">2 · Choose a day</div>
+      <div class="sect" style="margin-top:0" data-i="chooseday">Choose a day</div>
       <div id="b-days"></div>
       <div id="b-slots-wrap" class="hidden">
-        <div class="sect" data-i="chooseslot">3 · Open slots</div>
+        <div class="sect" data-i="chooseslot">Open slots</div>
         <div class="slotgrid" id="b-slots"></div>
       </div>
     </div>
@@ -839,9 +847,9 @@ const D = {
  nobookings:{en:'Nothing booked yet.',ru:'Пока ничего не забронировано.',es:'Aún no tienes citas.'},
  nobookings2:{en:'No appointments yet. Your open slots are live — clients can find you.',ru:'Записей пока нет. Твои свободные окна открыты — клиенты тебя найдут.',es:'Aún no hay citas. Tus horarios están abiertos — las clientas pueden encontrarte.'},
  back:{en:'← Back',ru:'← Назад',es:'← Atrás'},
- chooseservice:{en:'1 · Choose a service',ru:'1 · Выберите услугу',es:'1 · Elige un servicio'},
- chooseday:{en:'2 · Choose a day',ru:'2 · Выберите день',es:'2 · Elige un día'},
- chooseslot:{en:'3 · Open slots',ru:'3 · Свободные окна',es:'3 · Horarios libres'},
+ chooseservice:{en:'Choose a service',ru:'Выберите услугу',es:'Elige un servicio'},
+ chooseday:{en:'Choose a day',ru:'Выберите день',es:'Elige un día'},
+ chooseslot:{en:'Open slots',ru:'Свободные окна',es:'Horarios libres'},
  confirmtitle:{en:'Confirm booking',ru:'Подтверждение записи',es:'Confirmar cita'},
  holdnote:{en:'You pay the master directly at your visit. Card payment in the app is coming later.',ru:'Оплата напрямую мастеру во время визита. Оплата картой в приложении появится позже.',es:'Pagas directamente al profesional durante la visita. El pago con tarjeta en la app llegará más adelante.'},
  bookbtn:{en:'Book this slot',ru:'Записаться',es:'Reservar'},
@@ -1265,6 +1273,7 @@ function money(c){ return '$'+(c/100).toFixed(c%100?2:0); }
 function durText(s){ if(!s.duration_min && !s.duration_to_min) return t('svc0');   // дополнение «в то же окно»
   return (s.duration_to_min ? s.duration_min+'–'+s.duration_to_min : s.duration_min)+' '+t('minshort'); }
 function svcSort(a){ return a.filter(s=>!s.is_addon).concat(a.filter(s=>s.is_addon)); }   // основные сверху, дополнения ниже
+function curHtml(txt){ return esc(txt).replace(/\$/g,'<i class="cur">$</i>'); }   // цена для страницы записи: знак доллара отдельным маленьким элементом
 function priceText(s){ return s.price_to_cents ? money(s.price_cents)+'–'+money(s.price_to_cents) : money(s.price_cents); }
 function esc(s){ return (s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 
@@ -3044,7 +3053,7 @@ async function openMaster(m){
     if(s===fa){ const hd=document.createElement('div'); hd.className='svc-hd'; hd.textContent=t('pstadd'); sb.appendChild(hd);
       const hn=document.createElement('p'); hn.className='svc-hint'; hn.id='b-addhint'; hn.textContent=t('baddonhint'); sb.appendChild(hn); }
     const d=document.createElement('div'); d.className='svc'+(s.is_addon?' addon wait':''); d.dataset.sid=s.id; d.onclick=()=>pickService(s,d);
-    d.innerHTML=`<div class="n">${esc(s.name)}<small>${durText(s)}</small></div><span class="p">${s.is_addon?'+':''}${priceText(s)}</span>`;
+    d.innerHTML=`<div class="n">${esc(s.name)}<small>${durText(s)}</small></div><span class="p">${curHtml((s.is_addon?'+':'')+priceText(s))}</span>`;
     sb.appendChild(d);
   });
   if(!B.services.length) sb.innerHTML='<span class="note">'+t('nosvcyet')+'</span>';
@@ -3180,7 +3189,7 @@ function bSelPrice(){ const lo=B.sel.reduce((s,x)=>s+x.price_cents,0), hi=B.sel.
 function showConfirm(){
   document.getElementById('c-line1').textContent=B.sel.map(x=>x.name).join(' + ')+' · '+B.master.pro_name;
   document.getElementById('c-line2').textContent=bDateTxt(B.date)+' · '+fmtMin(B.slot);
-  document.getElementById('c-price').textContent=bMoveSame() ? money(B.move.price) : bSelPrice();
+  document.getElementById('c-price').innerHTML=curHtml(bMoveSame() ? money(B.move.price) : bSelPrice());
   document.getElementById('c-title').textContent=t(B.move?'movetitle':'confirmtitle');
   document.getElementById('c-go').textContent=t(B.move?'movebtn':'bookbtn');
   document.getElementById('b-confirm').classList.remove('hidden');
