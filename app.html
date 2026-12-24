@@ -193,6 +193,7 @@
   .pl-modes button.active{ color:var(--chocolate); font-weight:700; border-bottom-color:var(--gold); }
   .pl-modes button.active .n{ color:var(--bronze); }
   .vchk{ display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:5px; background:#5C6E3F; color:var(--milk); font-family:var(--fu); font-size:12px; font-weight:700; line-height:1; margin-right:6px; vertical-align:-2px; }   /* «Проверено» — шалфейная галочка */
+  #v-book.cgo #b-services, #v-book.cgo #b-datecard, #v-book.cgo #b-slots-wrap{ pointer-events:none; opacity:.6; }   /* пока запись отправляется, выбор не меняется */
   .pl-modesw{ position:relative; }
   .pl-modesw > .hq{ position:absolute; right:0; top:0; margin:0; }   /* «?» — что это за числа */
   .pl-modesw .pl-modes{ padding-right:26px; }
@@ -561,6 +562,11 @@
   </div>
 
   <!-- ═══ MASTER LINK: nothing behind this address ═══ -->
+  <div id="v-offline" class="hidden">
+    <h1 class="h" data-i="off_h">Connection lost</h1>
+    <p class="sub" data-i="iv_err_p">Check your internet connection and try again.</p>
+    <div class="card"><button class="btn" style="margin-top:0" onclick="this.disabled=true;boot().finally(()=>{this.disabled=false})" data-i="at_retry">Try again</button></div>
+  </div>
   <div id="v-nolink" class="hidden">
     <h1 class="h" data-i="lk_none_h">This page is not available</h1>
     <p class="sub" data-i="lk_none_p">The link may be mistyped, or this page is not open yet.</p>
@@ -1073,6 +1079,9 @@ const D = {
  lk_locked:{en:'The address is already fixed.',ru:'Адрес уже закреплён.',es:'La dirección ya está fijada.'},
  lk_saved:{en:'Address saved',ru:'Адрес сохранён',es:'Dirección guardada'},
  lk_own:{en:'This is your own link. Clients who open it see your page.',ru:'Это твоя ссылка. Клиенты по ней видят твою страницу.',es:'Este es tu enlace. Los clientes que lo abren ven tu página.'},
+ off_h:{en:'Connection lost',ru:'Связь прервалась',es:'Se perdió la conexión'},
+ bkfail:{en:"Couldn't load your bookings. Check your connection and try again.",ru:'Не удалось загрузить записи. Проверьте интернет и попробуйте ещё раз.',es:'No se pudieron cargar tus citas. Revisa tu conexión e inténtalo de nuevo.'},
+ cancelask:{en:'Cancel this booking?',ru:'Отменить эту запись?',es:'¿Cancelar esta cita?'}, cancelyes:{en:'Yes, cancel',ru:'Да, отменить',es:'Sí, cancelar'}, cancelno:{en:'Keep it',ru:'Оставить',es:'Mantener'},
  lk_none_h:{en:'This page is not available',ru:'Страница недоступна',es:'Esta página no está disponible'},
  lk_none_p:{en:'The link may be mistyped, or this page is not open yet.',ru:'Возможно, в ссылке ошибка или эта страница ещё не открыта.',es:'Puede que el enlace tenga un error o que esta página aún no esté abierta.'},
  lk_in:{en:'Already have an account? Sign in',ru:'Уже есть аккаунт? Войти',es:'¿Ya tienes cuenta? Entrar'},
@@ -1250,7 +1259,7 @@ function esc(s){ return (s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','
 
 /* ── views ── */
 function showView(v){
-  ['auth','client','book','master','forgot','newpass','attend','chat','nolink','invite'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
+  ['auth','client','book','master','forgot','newpass','attend','chat','nolink','invite','offline'].forEach(x=>document.getElementById('v-'+x).classList.add('hidden'));
   document.getElementById('v-'+v).classList.remove('hidden');
   document.body.classList.toggle('cbot', v==='client'||v==='master');
   document.getElementById('btn-logout').classList.toggle('hidden', !ME||v==='auth'||v==='forgot'||v==='newpass'||v==='attend');   // гость по ссылке мастера не вошёл — «Выйти» ему не нужно
@@ -1344,6 +1353,7 @@ async function sendReset(){
   const msg=document.getElementById('fp-msg'); const btn=document.getElementById('fp-go');
   if(!email){ msg.textContent = t('enteremail'); return; }
   btn.disabled=true; btn.textContent=t('saving');
+  try{ if(INV) localStorage.setItem('meseat_inv', JSON.stringify({c:INV,t:Date.now()})); }catch(e){}   // пришла по ссылке на запись и меняет пароль — после нового пароля запись откроется сама
   const {error}=await db.auth.resetPasswordForEmail(email,{ redirectTo: window.location.origin+window.location.pathname });
   btn.disabled=false; btn.textContent=t('sendlink');
   // не сообщаем, есть ли такой аккаунт — так безопаснее
@@ -1361,6 +1371,8 @@ async function saveNewPass(){
   RECOVERY=false; msg.textContent='';
   document.getElementById('np-pass').value=''; document.getElementById('np-pass2').value='';
   toast(t('passupdated'));
+  try{ const v=JSON.parse(localStorage.getItem('meseat_inv')||'null'); localStorage.removeItem('meseat_inv');
+    if(v && !INV && /^[a-z0-9]{16,64}$/.test(v.c||'') && Date.now()-v.t<24*3600*1000) INV=v.c; }catch(e){}   // ссылка на запись, с которой начинали смену пароля (не старше суток)
   await boot();
 }
 // ссылка из письма приводит с событием PASSWORD_RECOVERY
@@ -1469,8 +1481,9 @@ let LINK, LINKM=null, PEND=null, LKE=null;   // LINK — адрес из ссы�
 const LK_HOST='meseat.nyc/';
 function linkClean(){ LINK=''; LINKM=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} }
 async function linkOpen(){   // true — показана страница мастера (или «страница недоступна»); false — идём обычным путём
-  const slug=LINK; let m=null;
-  try{ const r=await db.from('masters').select('*').eq('slug',slug).maybeSingle(); m=r.data||null; }catch(e){}   // без входа база отдаёт только проверенных мастеров
+  const slug=LINK; let m=null, lerr=null;
+  try{ const r=await db.from('masters').select('*').eq('slug',slug).maybeSingle(); m=r.data||null; lerr=r.error; }catch(e){ lerr=e; }   // без входа база отдаёт только проверенных мастеров
+  if(lerr){ showView('offline'); return true; }   // не загрузилось (связь) — ссылка остаётся, «Попробовать ещё раз» откроет её снова
   if(!m){ PEND=null; if(!ME){ showView('nolink'); return true; } linkClean(); toast(t('lk_none_h')); return false; }
   if(ME && m.id===ME.id){ PEND=null; linkClean(); toast(t('lk_own')); return false; }
   if(!ME){ LINKM=m; await openMaster(m); return true; }
@@ -1562,7 +1575,9 @@ async function boot(){
   if(INV===undefined){ try{ INV=(new URLSearchParams(location.search).get('i')||'').trim().toLowerCase(); }catch(e){ INV=''; } if(!/^[a-z0-9]{16,64}$/.test(INV)) INV=''; }
   if(!session){ ME=null; if(INV){ await inviteOpen(); return; } if(LINK && await linkOpen()) return; showView('auth'); return; }
   ME=session.user;
-  const {data:prof}=await db.from('profiles').select('*').eq('id',ME.id).maybeSingle();
+  let prof=null, perr=null;
+  try{ const r=await db.from('profiles').select('*').eq('id',ME.id).maybeSingle(); prof=r.data; perr=r.error; }catch(e){ perr=e; }
+  if(perr){ showView('offline'); return; }   // профиль не загрузился (связь) — это не «профиля нет»: на регистрацию не отправляем
   if(!prof){ FIN=(ME.email||'').toLowerCase()||null; showView('auth'); authTab('up');
     if(INV||LINK) pickRole('client');   // пришли по ссылке мастера или записи — регистрируется клиент
     if(FIN) document.getElementById('a-email').value=ME.email;
@@ -2918,9 +2933,13 @@ async function loadCatalog(){
   }
 }
 function bkUp(b){ const n=nyNow(); return b.status==='confirmed' && (b.date>n.iso || (b.date===n.iso && toMin(b.start_time.slice(0,5))>=n.min)); }   // предстоящая запись, по времени Нью-Йорка
-let MYADDR={}; const BKV={open:false,n:5,focus:null};   // список записей клиента: свёрнут до двух ближайших, раскрывается по 5
+let MYADDR={}; const BKV={open:false,n:5,focus:null,ask:null,fail:false};   // список записей клиента: свёрнут до двух ближайших, раскрывается по 5
 async function loadMyBookings(){
-  const {data}=await db.from('bookings').select(BK_SEL+', masters(pro_name,neighborhood)').eq('client_id',ME.id).order('date').order('start_time');
+  let data=null, berr=null;
+  try{ const r=await db.from('bookings').select(BK_SEL+', masters(pro_name,neighborhood)').eq('client_id',ME.id).order('date').order('start_time'); data=r.data; berr=r.error; }catch(e){ berr=e; }
+  if(berr){   // не загрузилось (связь) — «записей нет» не показываем, прежний список не трогаем
+    BKV.fail=true; drawMyBookings(); return; }
+  BKV.fail=false;
   const list=data||[], todayIso=nyNow().iso, ADDR={};
   // точный адрес база отдаёт только тому, у кого есть действующая запись к этому мастеру
   await Promise.all([...new Set(list.filter(b=>b.status==='confirmed'&&b.date>=todayIso).map(b=>b.master_id))]
@@ -2931,6 +2950,7 @@ async function loadMyBookings(){
 }
 function drawMyBookings(){
   const box=document.getElementById('my-bookings'), data=MYBK;
+  if(BKV.fail){ box.innerHTML='<span class="note" style="display:block;color:var(--brick);font-weight:600;margin:0 0 8px">'+t('bkfail')+'</span><button type="button" class="chip" onclick="this.disabled=true;loadMyBookings()">'+t('at_retry')+'</button>'; return; }
   if(!data.length){ box.innerHTML='<span class="note">'+t('nobookings')+'</span>'; return; }
   const nowNy=nyNow(), todayIso=nowNy.iso, up=data.filter(bkUp);
   if(BKV.focus){ const i=data.findIndex(b=>b.id===BKV.focus); if(i>=2){ BKV.open=true; BKV.n=Math.max(BKV.n, Math.ceil((i+1)/5)*5); } }   // только что сделанная запись должна быть видна
@@ -2949,6 +2969,7 @@ function drawMyBookings(){
       <button class="btn sm sec" onclick="chOpenMaster('${b.master_id}')">${t('chwrite')}</button>
       ${canMove?`<button class="btn sm sec" onclick="moveBk('${b.id}')">${t('move')}</button>`:''}
       ${canCancel?`<button class="btn sm danger" onclick="cancelBk('${b.id}')">${t('cancel')}</button>`:''}</div>
+      ${canCancel&&BKV.ask===b.id?`<div class="bk-ask" style="flex-basis:100%;order:4;margin-top:10px;padding-top:10px;border-top:1.5px solid rgba(155,59,46,.45)"><b style="display:block;margin-bottom:8px">${t('cancelask')}</b><div style="display:flex;gap:8px"><button class="btn sm danger" onclick="cancelBkYes('${b.id}',this)">${t('cancelyes')}</button><button class="btn sm sec" onclick="cancelBkNo()">${t('cancelno')}</button></div></div>`:''}
       ${lateMove?`<div class="note" style="flex-basis:100%;order:4;margin-top:8px">${t('movelate')}</div>`:''}
       ${addr?`<div class="t2" style="flex-basis:100%;order:2;margin-top:6px">📍 ${esc(addr)}</div>`:''}`;
     d.style.flexWrap='wrap'; d.firstElementChild.style.flexBasis='100%';   // день, мастер и услуги — на всю ширину; статус и кнопки уходят строкой ниже
@@ -2964,7 +2985,16 @@ function bkFocus(id){   // после записи или переноса: вк
   BKV.focus=id; drawMyBookings(); BKV.focus=null; cTab('bookings');
   (document.getElementById('bk-'+id)||document.getElementById('my-bookings')).scrollIntoView({behavior:'smooth',block:'center'});
 }
-async function cancelBk(id){ const {error}=await db.rpc('cancel_booking',{p_id:id}); if(error) toast('⚠ '+error.message); loadMyBookings(); }   // клиент не пишет в таблицу записей сам — отмену делает база
+function cancelBk(id){ BKV.ask = BKV.ask===id ? null : id; drawMyBookings(); const a=document.querySelector('#bk-'+id+' .bk-ask'); if(a) a.scrollIntoView({behavior:'smooth',block:'nearest'}); }   // сначала вопрос: случайный тап запись не снимает
+function cancelBkNo(){ BKV.ask=null; drawMyBookings(); }
+let CANGO=false;
+async function cancelBkYes(id,btn){   // один запрос на отмену, сколько бы раз ни нажали
+  if(CANGO) return; CANGO=true; if(btn) btn.disabled=true;
+  try{ const {error}=await db.rpc('cancel_booking',{p_id:id}); if(error) toast('⚠ '+error.message); }
+  catch(e){ toast('⚠ '+t('iv_err_p')); }
+  finally{ CANGO=false; BKV.ask=null; }
+  loadMyBookings();
+}   // клиент не пишет в таблицу записей сам — отмену делает база
 /* перенос записи клиентом: те же услуги и цена, новый день и время из свободных окон мастера; не позднее чем за 24 часа до визита */
 let MYBK=[]; const MOVE_MIN_AHEAD=24*60;
 async function moveBk(id){
@@ -3146,13 +3176,14 @@ function showConfirm(){
 let CGO=false;   // «Записаться» / «Перенести» уже нажата и запрос идёт: второй тап ничего не отправляет
 async function confirmBooking(){
   if(CGO) return;
-  const go=document.getElementById('c-go'); CGO=true; go.disabled=true;
-  try{ await confirmBookingRun(); } finally{ CGO=false; go.disabled=false; }
+  const go=document.getElementById('c-go'), vb=document.getElementById('v-book'); CGO=true; go.disabled=true; vb.classList.add('cgo');
+  try{ await confirmBookingRun(); } finally{ CGO=false; go.disabled=false; vb.classList.remove('cgo'); }
 }
 async function confirmBookingRun(){
   if(B.slot==null){ document.getElementById('b-confirm').classList.add('hidden'); toast(t('bfilltime')); return; }   // время не выбрано — запись не отправляем
   if(!ME){ linkAuth(false); return; }   // гость: сначала вход или регистрация, выбор запоминаем
   const hh=String(Math.floor(B.slot/60)).padStart(2,'0'), mm=String(B.slot%60).padStart(2,'0');
+  const sentDate=B.date, sentSlot=B.slot;   // что ушло в запрос — то и показываем в сообщении
   if(B.master.id===ME.id){ toast(t('noselfbook')); return; }   // нельзя записаться к самой себе
   if(!B.sel.length){ toast(t('bfillsvc')); return; }
   if(B.move){   // перенос: база сама проверяет, что запись этого клиента, до визита больше 24 часов и новое время свободно
@@ -3161,7 +3192,7 @@ async function confirmBookingRun(){
       if(/slot_taken|duplicate key|bookings_active_slot|booking_not_open/i.test(em)){ toast(t('slottaken')); B.slot=null; document.getElementById('b-confirm').classList.add('hidden');
         const sb=document.querySelector('#b-days .bcal-d.sel'); if(sb) sb.click(); return; }
       toast(/move_too_late/.test(em) ? t('movelate') : '⚠ '+em); return; }
-    toast('🕊 '+t('moved')+' '+bDateTxt(B.date)+' · '+fmtMin(B.slot));
+    toast('🕊 '+t('moved')+' '+bDateTxt(sentDate)+' · '+fmtMin(sentSlot));
     await loadClientHome(); showView('client'); bkFocus(B.move.id); return; }
   const {id:newId,error}=await bkSave(null,{ master_id:B.master.id, client_id:ME.id, date:B.date, start_time:hh+':'+mm,
     duration_min:bSelDur(), price_cents:B.sel.reduce((s,x)=>s+x.price_cents,0) },
@@ -3173,7 +3204,7 @@ async function confirmBookingRun(){
       const n=document.createElement('p'); n.id='b-slotmsg'; n.className='note'; n.style.cssText='color:var(--brick);font-weight:600;margin:0 0 10px'; n.textContent=t('slottaken');   // остаётся над окнами, пока клиент не выберет другой день
       document.getElementById('b-slots').before(n); n.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     toast(bkErr(error)); return; }
-  toast('🕊 '+t('booked')+' '+bDateTxt(B.date)+' · '+fmtMin(B.slot));
+  toast('🕊 '+t('booked')+' '+bDateTxt(sentDate)+' · '+fmtMin(sentSlot));
   await loadClientHome(); showView('client'); bkFocus(newId);
 }
 
