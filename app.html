@@ -82,12 +82,21 @@
   .ctabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .ctabs .tab { font-size:12px; letter-spacing:0; }
   /* вкладки клиента и мастера стоят внизу экрана и не двигаются при прокрутке (выбор Соланж 18–19.12); body.cbot ставит showView, пока открыта страница с вкладками */
-  #v-client .ctabs, #v-master > .mtabs { position:fixed; left:0; right:0; bottom:0; z-index:30; margin:0; background:var(--cashmere); border-bottom:none; border-top:1px solid rgba(43,31,22,.16); padding:9px 8px calc(3px + env(safe-area-inset-bottom)); }
-  #v-client .ctabs .tab, #v-master > .mtabs .tab { padding-bottom:6px; }
+  #v-client .ctabs, #v-master > .mtabs { position:fixed; left:0; right:0; bottom:0; z-index:30; margin:0; background:var(--chocolate); border-bottom:none; border-top:none; box-shadow:0 -3px 14px rgba(43,31,22,.22); padding:9px 8px calc(6px + env(safe-area-inset-bottom)); }
+  #v-client .ctabs .tab, #v-master > .mtabs .tab { padding:0 0 5px; gap:4px; color:#E9E1D0; font-weight:600; }   /* 24.12: панель в шоколаде — кремовые значки и подписи */
+  #v-master > .mtabs .tab { font-size:10.5px; }
+  @media (max-width:374px){ #v-master > .mtabs .tab { font-size:9.8px; letter-spacing:-.03em; } }   /* узкие телефоны: шесть подписей в одну строку */
+  #v-client .ctabs .tab { font-size:12.5px; }
+  #v-client .ctabs .tab svg, #v-master > .mtabs .tab svg { width:40px; height:28px; padding:3px 9px; box-sizing:border-box; border-radius:10px; stroke:#F0E9DB; opacity:1; }
+  #v-client .ctabs .tab.active, #v-master > .mtabs .tab.active { color:var(--gold); }
+  #v-client .ctabs .tab.active svg, #v-master > .mtabs .tab.active svg { background:rgba(196,160,48,.78); stroke:var(--chocolate); }   /* активная вкладка: значок на золотистой плашке */
+  #v-client .ctabs .tab.active::after, #v-master > .mtabs .tab.active::after { display:none; }
+  #v-client .ctabs .tab .ch-n, #v-master > .mtabs .tab .ch-n { top:-4px; margin-left:9px; box-shadow:0 0 0 2px var(--chocolate); }
+  body.cbot .wrap { padding-bottom:calc(98px + env(safe-area-inset-bottom)); }   /* низ страницы не прячется под панель */
   #v-master > .mtabs { padding-left:4px; padding-right:4px; }
   #v-client .ctabs .tab.active::after, #v-master > .mtabs .tab.active::after { bottom:auto; top:-10px; left:22%; right:22%; }
-  #v-master .pl-selbar { bottom:calc(76px + env(safe-area-inset-bottom)); }   /* панель выбранного времени стоит над вкладками */
-  body.cbot .toast { bottom:92px; }
+  #v-master .pl-selbar { bottom:calc(84px + env(safe-area-inset-bottom)); }   /* панель выбранного времени стоит над вкладками */
+  body.cbot .toast { bottom:calc(98px + env(safe-area-inset-bottom)); }
   #my-bookings .bk-when { font-size:18px; font-weight:600; line-height:1.25; }
   #my-bookings .bk-row .t1 { margin-top:4px; }
   #my-bookings .bk-row .t2.bk-what { font-weight:400; margin-top:2px; }
@@ -2227,7 +2236,9 @@ function plRefWin(di,bks){   // у выходного своего рабоче�
   bks.forEach(x=>{ const s=toMin(x.start_time); a=Math.min(a,s); b=Math.max(b,s+bkDur(x)); });
   return [a,b];
 }
-function plPickDay(di){ PL.sel=di; plRenderMonth();
+function plPickDay(di){
+  if(PL.sel===di){ PL.sel=null; plRenderMonth(); document.getElementById('pl-daypanel').classList.add('hidden'); return; }   // второй тап по тому же числу — карточка закрывается
+  PL.sel=di; plRenderMonth();
   document.getElementById('pl-daypanel').scrollIntoView({behavior:'smooth', block:'start'});   // карточка дня под календарём — подводим её к экрану
 }
 function plDayPanel(di){
@@ -2246,7 +2257,11 @@ function plDayPanel(di){
   const line=bks.map(b=>({st:toMin(b.start_time),en:toMin(b.start_time)+bkDur(b),b})).concat(stops).sort((x,y)=>x.st-y.st);
   let cursor=win[0], rows='', busy=0;
   const slotLen=(MYMASTER&&MYMASTER.slot_min)||0;   // «Время на одного клиента»: свободный кусок короче него — не целое окно, пишем, сколько минут
-  const gap=(a,b)=>`<div class="pl-drow gap"><div class="dt">${fmtMin(a)}–${fmtMin(b)}</div><div><div class="dn">${t('plfreeslot')}${slotLen&&(b-a)<slotLen?' · '+(b-a)+' '+t('minshort'):''}</div></div></div>`;
+  const grid=[];   // начала окон: та же сетка, что у клиента при записи
+  if(slotLen){ const bs=(dr&&dr.break_start&&dr.break_min)?toMin(dr.break_start):null;
+    for(let i=1;i<200;i++){ let m=win[0]+i*slotLen; if(bs!==null&&m>=bs) m+=dr.break_min; if(m>=win[1]) break; grid.push(m); } }
+  const gap1=(a,b)=>`<div class="pl-drow gap"><div class="dt">${fmtMin(a)}–${fmtMin(b)}</div><div><div class="dn">${t('plfreeslot')}${slotLen&&(b-a)<slotLen?' · '+(b-a)+' '+t('minshort'):''}</div></div></div>`;
+  const gap=(a,b)=>{ let o='', c=a; grid.forEach(g=>{ if(g>c&&g<b){ o+=gap1(c,g); c=g; } }); return o+gap1(c,b); };   // каждое окно — своя строка
   line.forEach(x=>{ busy+=Math.max(0,Math.min(x.en,win[1])-Math.max(cursor,x.st));   // наложенное не считаем дважды, вне рабочих часов — не считаем вовсе
     if(Math.min(x.st,win[1])-cursor>=15) rows+=gap(cursor,Math.min(x.st,win[1]));
     if(x.b) rows+=bkRow(x.b,x.st,x.en-x.st);
