@@ -187,9 +187,16 @@
   /* рабочий текст Расписания — системный шрифт (San Francisco на iPhone/Mac), плотнее и крупнее; Cormorant только в заголовках */
   #mt-planner, .pl-sheet{ font-family:var(--fs); -webkit-font-smoothing:antialiased; }
   #mt-planner .chip, .pl-sheet .btn, .pl-sheet input, .pl-sheet select{ font-family:var(--fs); }
-  .pl-modes{ display:flex; gap:22px; border-bottom:1px solid rgba(43,31,22,.12); margin-bottom:12px; }
-  .pl-modes button{ background:none; border:none; font-family:var(--ft); font-size:20px; font-weight:500; color:var(--ink2); padding:0 2px 8px; cursor:pointer; }
-  .pl-modes button.active{ color:var(--chocolate); border-bottom:2px solid var(--gold); }
+  .pl-modes{ display:flex; border-bottom:1.5px solid rgba(43,31,22,.18); margin-bottom:12px; }
+  .pl-modes button{ flex:1; display:flex; flex-direction:column; align-items:center; gap:0; background:none; border:none; border-bottom:3px solid transparent; margin-bottom:-1.5px; font-family:var(--ft); font-size:18px; line-height:20px; font-weight:500; color:#4A3D30; padding:0 2px 3px; cursor:pointer; }
+  .pl-modes button .n{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:15px; font-weight:500; line-height:17px; min-height:17px; color:var(--chocolate); }   /* сколько записей: день · его неделя · его месяц */
+  .pl-modes button.active{ color:var(--chocolate); font-weight:700; border-bottom-color:var(--gold); }
+  .pl-modes button.active .n{ color:var(--bronze); }
+  .vchk{ display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:5px; background:#5C6E3F; color:var(--milk); font-family:var(--fu); font-size:12px; font-weight:700; line-height:1; margin-right:6px; vertical-align:-2px; }   /* «Проверено» — шалфейная галочка */
+  .pl-modesw{ position:relative; }
+  .pl-modesw > .hq{ position:absolute; right:0; top:0; margin:0; }   /* «?» — что это за числа */
+  .pl-modesw .pl-modes{ padding-right:26px; }
+  .pl-modesw .hqt{ margin:-4px 0 12px; }
   .pl-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
   #pl-body{ touch-action:pan-y pinch-zoom; }   /* горизонтальный жест забирает свайп, вертикальная прокрутка как была */
   /* смена дня/недели/месяца видна: новый период въезжает с той стороны, куда листали */
@@ -698,11 +705,13 @@
     <!-- ── PLANNER (Расписание) ── -->
     <div id="mt-planner" class="hidden">
       <div class="card">
+        <div class="hqw pl-modesw"><button type="button" class="hq" onclick="this.closest('.hqw').classList.toggle('on')" aria-label="?">?</button>
         <div class="pl-modes">
-          <button data-m="day" class="active" onclick="plMode('day')" data-i="plday">Day</button>
-          <button data-m="week" onclick="plMode('week')" data-i="plweek">Week</button>
-          <button data-m="month" onclick="plMode('month')" data-i="plmonth">Month</button>
+          <button data-m="day" class="active" onclick="plMode('day')"><span data-i="plday">Day</span><b class="n" id="pl-n-day"></b></button>
+          <button data-m="week" onclick="plMode('week')"><span data-i="plweek">Week</span><b class="n" id="pl-n-week"></b></button>
+          <button data-m="month" onclick="plMode('month')"><span data-i="plmonth">Month</span><b class="n" id="pl-n-month"></b></button>
         </div>
+        <p class="hqt" data-i="hq_counts">The numbers are your bookings: on the selected day, in its week and in its month. Cancelled ones are not counted.</p></div>
         <div class="pl-topbar">
           <div class="chips" style="gap:6px">
             <button class="chip sm" onclick="plHoursSheet()" data-i="plhours">Working hours</button>
@@ -852,7 +861,7 @@ const D = {
  nvtitle:{en:'Bookings open after your license is confirmed',ru:'Записи откроются после подтверждения лицензии',es:'Las citas se abren cuando se confirme tu licencia'},
  nvtext:{en:'Your profile is under review. Meanwhile, set up your profile, services, portfolio and working hours, so everything is ready on day one.',ru:'Профиль сейчас на проверке. Пока настрой профиль, услуги, портфолио и часы работы, чтобы в первый же день всё было готово.',es:'Tu perfil está en revisión. Mientras tanto, prepara tu perfil, servicios, portafolio y horario para tener todo listo desde el primer día.'},
  nvok:{en:'Got it',ru:'Понятно',es:'Entendido'},
- verifok:{en:'✅ Verified — your profile is live for clients.',ru:'✅ Проверено — твой профиль виден клиентам.',es:'✅ Verificado — tu perfil ya es visible para las clientas.'},
+ verifok:{en:'Verified — your profile is live for clients.',ru:'Проверено — твой профиль виден клиентам.',es:'Verificado — tu perfil ya es visible para las clientas.'},
  booked:{en:"You're booked.",ru:'Вы записаны.',es:'Cita reservada.'},
  from:{en:'from',ru:'от',es:'desde'},
  svcfeat:{en:'Show on my card',ru:'Показывать на карточке',es:'Mostrar en mi tarjeta'},
@@ -885,7 +894,7 @@ const D = {
  pldayoff:{en:'Day off',ru:'Выходной',es:'Día libre'},
  plbusy:{en:'booked',ru:'занято',es:'ocupado'}, plfree:{en:'free',ru:'свободно',es:'libre'}, ploff:{en:'day off',ru:'выходной',es:'libre'},
  plfreeslot:{en:'Free',ru:'Свободно',es:'Libre'},
- plbookings:{en:'bookings',ru:'записей',es:'citas'}, plfreeh:{en:'free',ru:'свободно',es:'libre'}, plnogaps:{en:'no gaps',ru:'нет окон',es:'sin huecos'},
+ plbookings:{en:'bookings',ru:'записей',es:'citas'}, hq_counts:{en:'The numbers are your bookings: on the selected day, in its week and in its month. Cancelled ones are not counted.',ru:'Числа — это твои записи: за выбранный день, за его неделю и за его месяц. Отменённые не учитываются.',es:'Los números son tus citas: el día elegido, su semana y su mes. Las canceladas no se cuentan.'}, plfreeh:{en:'free',ru:'свободно',es:'libre'}, plnogaps:{en:'no gaps',ru:'нет окон',es:'sin huecos'},
  plopenday:{en:'Open this day',ru:'Открыть день',es:'Abrir el día'},
  plclosetitle:{en:'Close time',ru:'Закрыть время',es:'Cerrar tiempo'},
  plclosehour:{en:'Close this hour',ru:'Закрыть этот час',es:'Cerrar esta hora'},
@@ -1580,9 +1589,14 @@ function updateModeBtn(){
   b.classList.remove('hidden');
   b.textContent = MODE==='master' ? t('modeclient') : t('modemaster');
 }
+function verifSet(el,ok){   // строка под «Моя студия»: у проверенного мастера впереди шалфейная галочка
+  el.textContent = ok ? t('verifok') : t('verifwait');
+  if(ok){ const c=document.createElement('span'); c.className='vchk'; c.textContent='✓'; el.prepend(c); }
+}
 function updVerif(){
   if(!ME || !MYPROF || MYPROF.role!=='master') return;
-  document.getElementById('m-verifline').textContent = MYMASTER ? (MYMASTER.verified ? t('verifok') : t('verifwait')) : t('fillprofile');
+  const vl=document.getElementById('m-verifline');
+  if(MYMASTER) verifSet(vl, MYMASTER.verified); else vl.textContent=t('fillprofile');
 }
 async function toggleMode(){
   MODE = MODE==='master' ? 'client' : 'master';
@@ -1604,7 +1618,7 @@ async function loadMasterDash(){
   MYMASTER=m||null; LKE=null; lkDraw();
   const {data:mp}=m ? await db.from('masters_private').select('*').eq('id',ME.id).maybeSingle() : {data:null};   // номер лицензии и точный адрес — отдельно, их читает только сам мастер
   const vl=document.getElementById('m-verifline');
-  if(m){ vl.textContent = m.verified ? t('verifok') : t('verifwait');
+  if(m){ verifSet(vl, m.verified);
     document.getElementById('mp-proname').value=m.pro_name||'';
     document.getElementById('mp-license').value=(mp&&mp.license_number)||'';
     licShow((mp&&mp.license_number)||'');
@@ -1993,10 +2007,17 @@ function plMove(d){
 function plD(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
 function plMonday(dt){ const x=new Date(dt); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
 function plRange(){
-  const dt=plD(PL.date);
-  if(PL.mode==='day') return [PL.date,PL.date];
-  if(PL.mode==='week'){ const a=plMonday(dt), b=new Date(a); b.setDate(a.getDate()+6); return [iso(a),iso(b)]; }
-  const a=new Date(dt.getFullYear(),dt.getMonth(),1), b=new Date(dt.getFullYear(),dt.getMonth()+1,0); return [iso(a),iso(b)];
+  const dt=plD(PL.date), [w0,w1]=plWeekOf(dt);   // всегда месяц выбранного дня и его неделя целиком: по ним считаются числа на вкладках
+  const a=iso(new Date(dt.getFullYear(),dt.getMonth(),1)), b=iso(new Date(dt.getFullYear(),dt.getMonth()+1,0));
+  return [w0<a?w0:a, w1>b?w1:b];
+}
+function plWeekOf(dt){ const a=plMonday(dt), b=new Date(a); b.setDate(a.getDate()+6); return [iso(a),iso(b)]; }
+function plCounts(){   // числа на вкладках: все записи, кроме отменённых, — за выбранный день, его неделю и его месяц
+  const dt=plD(PL.date), [w0,w1]=plWeekOf(dt), mo=PL.date.slice(0,7);
+  const live=PL.bks.filter(b=>!['cancelled_client','cancelled_master'].includes(b.status));
+  document.getElementById('pl-n-day').textContent=live.filter(b=>b.date===PL.date).length;
+  document.getElementById('pl-n-week').textContent=live.filter(b=>b.date>=w0&&b.date<=w1).length;
+  document.getElementById('pl-n-month').textContent=live.filter(b=>b.date.slice(0,7)===mo).length;
 }
 function plWin(dateIso){                         // рабочее окно дня [startMin,endMin] или null
   const wd=plD(dateIso).getDay();
@@ -2074,12 +2095,16 @@ async function plLoad(){
 }
 async function renderPlanner(){
   if(!PL.date) PL.date=nyNow().iso;
-  document.getElementById('pl-body').innerHTML='<span class="spin"></span>';
+  const body=document.getElementById('pl-body');
+  body.style.minHeight=body.offsetHeight+'px';   // пока грузится, высота держится — экран не съезжает при переключении режима
+  body.innerHTML='<span class="spin"></span>';
   document.getElementById('pl-daypanel').classList.add('hidden');
   await plLoad();
+  plCounts();
   if(!PL.hasBlocks) toast(t('plneedtable'));
   document.getElementById('pl-dayoffbtn').classList.toggle('hidden', PL.mode!=='day');   // кнопка «Выходной» — только в режиме дня
   if(PL.mode==='day') plRenderDay(); else if(PL.mode==='week') plRenderWeek(); else plRenderMonth();
+  body.style.minHeight='';
   if(PL.anim){ const el=document.getElementById('pl-body'), ti=document.getElementById('pl-title');
     el.classList.remove('pl-in-l','pl-in-r'); ti.classList.remove('pl-ti'); void el.offsetWidth;
     el.classList.add('pl-in-'+PL.anim); ti.classList.add('pl-ti'); PL.anim=null; }
