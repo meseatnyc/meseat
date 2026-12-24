@@ -1898,7 +1898,7 @@ async function saveSchedule(){
   const rows=[]; let bad=null;
   for(let wd=0; wd<7; wd++){ const d=HW.days[wd]; if(!d.on) continue; const c=hwDay(wd);
     if(c.end>1440){ bad='hw_toolong'; break; }
-    rows.push({master_id:ME.id,weekday:wd,start_time:d.start,end_time:c.end===1440?'23:59':plHM(c.end),break_start:c.bs!=null?plHM(c.bs):null,break_min:c.bs!=null?HW.brk:null}); }
+    rows.push({master_id:ME.id,weekday:wd,start_time:d.start,end_time:plHM(c.end),break_start:c.bs!=null?plHM(c.bs):null,break_min:c.bs!=null?HW.brk:null}); }
   if(!bad&&!rows.length) bad='hw_noday';
   if(bad){ toast(t(bad)); return; }
   savingSched=true;
@@ -1998,7 +1998,7 @@ function plName(b){ return b.client_name||PL.names[b.client_id]||t('plclient'); 
 function bkAtt(b){
   if(!b.client_id || b.status!=='confirmed') return '';
   const st=toMin(b.start_time), t0=plD(b.date); t0.setHours(Math.floor(st/60),st%60,0,0);
-  const left=t0.getTime()-Date.now(); if(left<=0) return '';
+  const left=t0.getTime()-nyWall(); if(left<=0) return '';
   if(b.attendance_confirmed_at) return 'yes';
   return left<=24*3600*1000 ? 'no' : '';
 }
@@ -2051,7 +2051,7 @@ async function plLoad(){
   if(ids.length){ const {data}=await db.from('profiles').select('id,full_name').in('id',ids); (data||[]).forEach(p=>PL.names[p.id]=p.full_name); }
 }
 async function renderPlanner(){
-  if(!PL.date) PL.date=iso(new Date());
+  if(!PL.date) PL.date=nyNow().iso;
   document.getElementById('pl-body').innerHTML='<span class="spin"></span>';
   document.getElementById('pl-daypanel').classList.add('hidden');
   await plLoad();
@@ -2161,7 +2161,7 @@ async function plReopenSel(){
 
 /* ── НЕДЕЛЯ ── */
 function plRenderWeek(){
-  const dt=plD(PL.date), mon=plMonday(dt), todayIso=iso(new Date());
+  const dt=plD(PL.date), mon=plMonday(dt), todayIso=nyNow().iso;
   const sun=new Date(mon); sun.setDate(mon.getDate()+6);
   document.getElementById('pl-title').textContent=mon.getDate()+' – '+sun.getDate()+' '+MONTHS[L][sun.getMonth()];
   const ROW=40;
@@ -2185,7 +2185,7 @@ function plRenderWeek(){
 
 /* ── МЕСЯЦ ── */
 function plRenderMonth(){
-  const dt=plD(PL.date), y=dt.getFullYear(), m=dt.getMonth(), last=new Date(y,m+1,0).getDate(), todayIso=iso(new Date());
+  const dt=plD(PL.date), y=dt.getFullYear(), m=dt.getMonth(), last=new Date(y,m+1,0).getDate(), todayIso=nyNow().iso;
   document.getElementById('pl-title').textContent=MONTHS[L][m]+' '+y;
   let h='<div class="pl-mdays">'+[1,2,3,4,5,6,0].map(d=>`<div>${DAYS[L][d]}</div>`).join('')+'</div>';
   h+=`<div class="pl-legend"><span><s style="background:var(--gold)"></s>${t('st_confirmed')}</span><span><s style="background:var(--chocolate)"></s>${t('st_completed')}</span><span><s style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--brick)"></s>${t('st_no_show')}</span><span><s style="background:var(--pl-free)"></s>${t('plfree')}</span><span><s style="background:var(--pl-closed);border:1px solid rgba(43,31,22,.15)"></s>${t('ploff')}</span></div>`;
@@ -2221,7 +2221,7 @@ function plDayPanel(di){
   const p=document.getElementById('pl-daypanel'); p.classList.remove('hidden');
   const dt=plD(di), win=plWin(di), bks=plDayBks(di);
   let h=`<div class="sect" style="margin-top:0">${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]}</div>`;
-  const past=di<iso(new Date());   // у прошедшего дня кнопки «Выходной» нет; «Открыть день» остаётся — внести забытый визит
+  const past=di<nyNow().iso;   // у прошедшего дня кнопки «Выходной» нет; «Открыть день» остаётся — внести забытый визит
   const bkRow=(b,st,dur)=>`<div class="pl-drow" onclick="plApptSheet('${b.id}')" style="cursor:pointer"><div class="dt">${fmtMin(st)}–${fmtMin(st+dur)}</div><div><div class="dn">${esc(plName(b))}</div><div class="dsvc">${bkSvcList(b).map(esc).join('<br>')} · ${money(b.price_cents)}</div></div></div>`;
   const acts=`<div class="pl-actions" style="margin-top:10px"><button class="btn sec${past?' full':''}" onclick="PL.date='${di}';plMode('day')">${t('plopenday')}</button>${past?'':`<button class="btn sec" onclick="plDayOffSheet('${di}')">${t('pldayoff')}</button>`}</div>`;
   if(!win){   // выходной: записи, сделанные мастером вручную, всё равно показываем и открываем
@@ -2253,7 +2253,7 @@ function plApptSheet(id,ask){
   const st=toMin(b.start_time), dur=bkDur(b);
   const dt=plD(b.date);
   const t0=plD(b.date); t0.setHours(Math.floor(st/60),st%60,0,0);
-  const started=Date.now()>=t0.getTime();   // «Завершить визит» и «Неявка» — только с минуты начала визита (позже по ним пойдут оплата и штраф)
+  const started=nyWall()>=t0.getTime();   // «Завершить визит» и «Неявка» — только с минуты начала визита (позже по ним пойдут оплата и штраф)
   const its=bkItems(b);   // несколько услуг — каждая своей строкой с её долей цены, ниже время и общая сумма
   const svcHtml=its.length>1 ? its.map(x=>esc(x.name)+(x.qty>1?' ×'+x.qty:'')+' · '+money(x.price_cents)).join('<br>')+'<br>' : esc(bkSvcText(b))+' · ';
   plShow(`<h2>${esc(plName(b))}</h2>
@@ -2280,7 +2280,7 @@ function plApptSheet(id,ask){
 }
 /* ── «Отправить запись клиенту»: сообщение со ссылкой уходит с телефона мастера, MeSeat сам ничего не шлёт ── */
 let IVS=null;   // {id, code, lang}
-function ivCan(b){ const d=plD(b.date), m=toMin(b.start_time); d.setHours(Math.floor(m/60),m%60,0,0); return !b.client_id && b.status==='confirmed' && Date.now()<d.getTime(); }
+function ivCan(b){ const d=plD(b.date), m=toMin(b.start_time); d.setHours(Math.floor(m/60),m%60,0,0); return !b.client_id && b.status==='confirmed' && nyWall()<d.getTime(); }
 function ivDay(ts){ return new Intl.DateTimeFormat(L==='en'?'en-US':L,{day:'numeric',month:'long',timeZone:'America/New_York'}).format(new Date(ts)); }
 function ivText(b,l,code){
   const d=plD(b.date), dt=new Intl.DateTimeFormat(l==='en'?'en-US':l,{day:'numeric',month:'long'}).format(d);
@@ -2525,14 +2525,14 @@ async function plNewSheet(){
   const {data}=await db.from('services').select('*').eq('master_id',ME.id).order('created_at');
   PL_SVCS=(data||[]).filter(x=>x.active!==false);
   PL_PFX='nb'; PL_PICK=new Map();
-  const win=plWin(PL.date||iso(new Date()));
+  const win=plWin(PL.date||nyNow().iso);
   const startDefault=win?plHM(win[0]):'10:00';
   plShow(`<div class="hqw"><h2>${t('pladdtitle')}${plQ()}</h2><p class="hqt">${t('hq_add')}</p></div>
     <label>${t('plcname')}</label><input type="text" id="nb-name" autocomplete="off">
     <label>${t('plcphone')}</label><input type="tel" id="nb-phone" placeholder="+1 ...">
     ${plSvcBlock()}
     <div class="row2">
-      <div><label>${t('pldate')}</label><input type="date" id="nb-date" value="${PL.date||iso(new Date())}"></div>
+      <div><label>${t('pldate')}</label><input type="date" id="nb-date" value="${PL.date||nyNow().iso}"></div>
       <div><label>${t('pltime')}</label><input type="time" id="nb-time" step="900" value="${startDefault}"></div>
     </div>
     <div class="row2">
@@ -2594,7 +2594,7 @@ function revPeriod(p, btn){
   loadRevenue();
 }
 function revRange(){
-  const n=new Date();
+  const n=plD(nyNow().iso);   // неделя, месяц и год «Дохода» — по дате Нью-Йорка
   if(REVP==='all') return null;
   if(REVP==='week'){ const s=new Date(n); s.setDate(n.getDate()-((n.getDay()+6)%7)); return [iso(s), iso(new Date(s.getFullYear(),s.getMonth(),s.getDate()+6))]; }
   if(REVP==='month') return [iso(new Date(n.getFullYear(),n.getMonth(),1)), iso(new Date(n.getFullYear(),n.getMonth()+1,0))];
@@ -2978,6 +2978,7 @@ function pickService(s, el){   // тап отмечает или снимает 
     requestAnimationFrame(()=>dc.scrollIntoView({behavior:'smooth',block:hasAdd?'nearest':'start'})); }
 }
 /* «сегодня» и «сейчас» для записи клиента — по времени Нью-Йорка, где работает мастер, а не по часам телефона и не по UTC */
+function nyWall(){ const n=nyNow(), d=plD(n.iso); d.setHours(0,n.min,0,0); return d.getTime(); }   // «сейчас» в Нью-Йорке на той же шкале, что plD(дата записи)+её часы
 function nyNow(){
   const p={}; new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
     .formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
@@ -3073,7 +3074,7 @@ function bDateTxt(di){
   catch(e){ dm=d.getDate()+' '+MONTHS[L][d.getMonth()]+(y?' '+d.getFullYear():''); }
   return DAYS[L][d.getDay()]+', '+dm;
 }
-function fmtMin(m){ let h=Math.floor(m/60), mm=m%60; const ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+String(mm).padStart(2,'0')+' '+ap; }
+function fmtMin(m){ let h=Math.floor(m/60), mm=m%60; const ap=h%24>=12?'PM':'AM'; h=h%12||12; return h+':'+String(mm).padStart(2,'0')+' '+ap; }
 function bSelDur(){ return bMoveSame() ? B.move.dur : B.sel.reduce((s,x)=>s+x.duration_min,0); }
 function bSelPrice(){ const lo=B.sel.reduce((s,x)=>s+x.price_cents,0), hi=B.sel.reduce((s,x)=>s+(x.price_to_cents||x.price_cents),0); return hi>lo ? money(lo)+'–'+money(hi) : money(lo); }
 function showConfirm(){
