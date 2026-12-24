@@ -100,6 +100,17 @@
   #my-bookings .bk-when { font-size:18px; font-weight:600; line-height:1.25; }
   #my-bookings .bk-row .t1 { margin-top:4px; }
   #my-bookings .bk-row .t2.bk-what { font-weight:400; margin-top:2px; }
+  #my-bookings .bk-row { padding:16px 0; border-bottom:2.5px solid rgba(43,31,22,.72); }   /* записи ясно отделены друг от друга */
+  #my-bookings .btn.sm { font-size:14px; font-weight:600; padding:10px 15px; }   /* кнопки записи: чёткий контур, надпись крупнее */
+  #my-bookings .btn.sm.sec, #my-bookings .bk-more .btn.sec { border:1.5px solid rgba(43,31,22,.65); }
+  #my-bookings .btn.sm.danger { border:1.5px solid var(--brick); color:var(--brick); }
+  #my-bookings .status { font-size:12px; padding:5px 10px; border-width:1.5px; }
+  #my-bookings .status.confirmed { color:#5C6E3F; border-color:rgba(92,110,63,.85); }
+  #my-bookings .status.completed { color:#6A510F; border-color:rgba(106,81,15,.8); }
+  #my-bookings .status.cancelled_client, #my-bookings .status.cancelled_master, #my-bookings .status.no_show { color:var(--brick); border-color:rgba(155,59,46,.75); }
+  #my-bookings .bk-more .btn.sec { border:2px solid rgba(43,31,22,.8); font-weight:600; color:var(--chocolate); }   /* «Все записи», «Показать ещё», «Свернуть» — самый чёткий контур */
+  #my-bookings .bk-more .btn small { display:block; font-size:12.5px; font-weight:500; margin-top:3px; color:#4A3D30; }
+  #my-bookings .bk-row:last-child { border-bottom:none; }
   #my-bookings .bk-more { margin-top:12px; }
 
   .m-card { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; cursor:pointer; }
@@ -821,7 +832,7 @@ const D = {
  verifiedonly:{en:'Every master here holds an active New York State license.',ru:'У каждого мастера действующая лицензия штата Нью-Йорк.',es:'Cada manicurista tiene una licencia vigente del Estado de Nueva York.'},
  mybookings:{en:'My bookings',ru:'Мои записи',es:'Mis citas'},
  ctmasters:{en:'Masters',ru:'Мастера',es:'Manicuristas'},
- bkall:{en:'All bookings',ru:'Все записи',es:'Todas las citas'},
+ bkall:{en:'All bookings',ru:'Все записи',es:'Todas las citas'}, bkupn:{en:'upcoming',ru:'предстоящих',es:'próximas'}, bkdonen:{en:'completed',ru:'выполнено',es:'realizadas'},
  bkmore:{en:'Show {n} more',ru:'Показать ещё {n}',es:'Mostrar {n} más'},
  bkless:{en:'Show less',ru:'Свернуть',es:'Mostrar menos'},
  bknoup:{en:'No upcoming bookings.',ru:'Предстоящих записей нет.',es:'No tienes próximas citas.'},
@@ -2953,9 +2964,9 @@ function drawMyBookings(){
   if(BKV.fail){ box.innerHTML='<span class="note" style="display:block;color:var(--brick);font-weight:600;margin:0 0 8px">'+t('bkfail')+'</span><button type="button" class="chip" onclick="this.disabled=true;loadMyBookings()">'+t('at_retry')+'</button>'; return; }
   if(!data.length){ box.innerHTML='<span class="note">'+t('nobookings')+'</span>'; return; }
   const nowNy=nyNow(), todayIso=nowNy.iso, up=data.filter(bkUp);
-  if(BKV.focus){ const i=data.findIndex(b=>b.id===BKV.focus); if(i>=2){ BKV.open=true; BKV.n=Math.max(BKV.n, Math.ceil((i+1)/5)*5); } }   // только что сделанная запись должна быть видна
+  if(BKV.focus){ const i=data.findIndex(b=>b.id===BKV.focus); if(i>=1){ BKV.open=true; BKV.n=Math.max(BKV.n, Math.ceil((i+1)/5)*5); } }   // только что сделанная запись должна быть видна
   const askB = BKV.ask ? data.find(b=>b.id===BKV.ask&&b.status==='confirmed') : null; if(!askB) BKV.ask=null;
-  const rows = askB ? [askB] : BKV.open ? data.slice(0,BKV.n) : up.slice(0,2);   // пока задан вопрос об отмене — на экране только эта запись
+  const rows = askB ? [askB] : BKV.open ? data.slice(0,BKV.n) : up.slice(0,1);   // пока задан вопрос об отмене — на экране только эта запись
   box.innerHTML = rows.length ? '' : '<span class="note">'+t('bknoup')+'</span>';
   rows.forEach(b=>{
     const d=document.createElement('div'); d.className='bk-row'; d.id='bk-'+b.id;
@@ -2977,7 +2988,8 @@ function drawMyBookings(){
     box.appendChild(d);
   });
   const left=data.length-rows.length, more=document.createElement('div'); more.className='bk-more';
-  if(!BKV.open){ if(left>0) more.innerHTML=`<button class="btn sec" onclick="bkAll(true)">${t('bkall')} (${data.length})</button>`; }
+  if(!BKV.open){ if(left>0) { const doneN=data.filter(b=>b.status==='completed').length;   // на кнопке: сколько предстоящих и сколько уже выполнено
+      more.innerHTML=`<button class="btn sec" onclick="bkAll(true)">${t('bkall')}<small>${t('bkupn')}: ${up.length}${doneN?' · '+t('bkdonen')+': '+doneN:''}</small></button>`; } }
   else more.innerHTML=(left>0?`<button class="btn sec" onclick="bkAll(true,5)">${t('bkmore').replace('{n}',Math.min(5,left))}</button>`:'')+`<button class="btn sec" onclick="bkAll(false)">${t('bkless')}</button>`;
   if(more.innerHTML && !askB) box.appendChild(more);
 }
