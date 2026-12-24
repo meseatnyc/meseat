@@ -264,12 +264,20 @@
   .pl-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; margin:10px 0 2px; font-size:12px; color:var(--muted); }
   .pl-legend span{ text-transform:lowercase; }
   .pl-legend s{ display:inline-block; width:14px; height:8px; border-radius:2px; margin-right:5px; vertical-align:middle; text-decoration:none; }
-  .pl-drow{ display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px solid rgba(43,31,22,.09); }
+  .pl-drow{ display:flex; gap:10px; align-items:flex-start; padding:16px 0; border-top:2px solid rgba(43,31,22,.42); }   /* линия между клиентами должна быть видна сразу, и воздух вокруг */
   .pl-drow:first-child{ border-top:none; }
-  .pl-drow .dt{ font-size:13px; font-weight:500; color:var(--muted); width:118px; flex:none; padding-top:2px; }
+  .pl-drow .dt{ font-size:12.5px; font-weight:600; color:var(--chocolate); width:124px; flex:none; padding-top:3px; white-space:nowrap; }
   .pl-drow .dn{ font-size:15.5px; font-weight:500; }
-  .pl-drow .dsvc{ font-size:12.5px; color:var(--muted); margin-top:2px; }
-  .pl-drow.gap .dn{ color:#5A6B45; }
+  .pl-drow .dsvc{ font-size:13px; color:#4A3D30; margin-top:3px; }
+  .pl-drow.gap{ padding:13px 0; }   /* свободное окно — такой же отрезок дня, со своей линией сверху */
+  #pl-daypanel{ counter-reset:seg; }   /* отрезки дня по порядку: 1, 2, 3… — сразу видно, какое окно занято, какое свободно */
+  #pl-daypanel .pl-drow{ counter-increment:seg; gap:8px; }
+  #pl-daypanel .pl-drow::before{ content:counter(seg) "."; flex:none; width:20px; font-size:13.5px; font-weight:700; color:var(--bronze); padding-top:2px; }   /* «1.», «2.», «3.» */
+  #pl-daypanel .pl-drow.gap::before{ padding-top:0; }
+  #pl-daypanel .pl-drow .dt{ width:119px; }
+  .pl-drow.gap .dt{ padding-top:1px; }   /* время свободного окна — так же чётко, как время записи */
+  #pl-daypanel .sect{ font-weight:600; color:var(--chocolate); margin-bottom:12px; }   /* «Воскресенье, 27 Декабрь» — не бледно */
+  .pl-drow.gap .dn{ font-size:13.5px; font-weight:500; color:#5A6B45; }
   .pl-pill{ display:inline-block; font-size:11px; font-weight:500; padding:2px 8px; border-radius:999px; background:var(--pl-free); color:#3E4A38; margin-left:6px; }
   /* sheet */
   .pl-veil{ position:fixed; inset:0; background:rgba(43,31,22,.35); opacity:0; pointer-events:none; transition:.2s; z-index:90; }
@@ -277,13 +285,18 @@
   .pl-sheet{ position:fixed; left:0; right:0; bottom:0; max-width:560px; margin:0 auto; max-height:90vh; max-height:90dvh; overflow-y:auto; background:var(--milk); border-radius:20px 20px 0 0; padding:10px 20px 28px; transform:translateY(105%); transition:transform .25s ease; box-shadow:0 -6px 24px rgba(43,31,22,.2); z-index:91; }
   .pl-sheet.open{ transform:translateY(0); }
   .pl-grip{ width:44px; height:4px; border-radius:2px; background:var(--pl-closed); margin:4px auto 14px; }
-  .pl-sheet h2{ font-family:var(--ft); font-weight:500; font-size:24px; margin-bottom:2px; }
-  .pl-sheet .sub{ margin-bottom:12px; font-size:14px; }
+  .pl-sheet h2{ font-family:var(--ft); font-weight:600; font-size:26px; color:var(--chocolate); margin-bottom:4px; }
+  .pl-sheet .sub{ margin-bottom:12px; font-size:14.5px; color:var(--chocolate); }
+  .pl-sheet .status.confirmed{ color:#5C6E3F; border-color:rgba(92,110,63,.8); }   /* те же цвета меток, на тон-полтора темнее */
+  .pl-sheet .status.completed, .pl-sheet .badge.gold{ color:#6A510F; border-color:rgba(106,81,15,.75); }
+  .pl-sheet .status.cancelled_client, .pl-sheet .status.cancelled_master, .pl-sheet .status.no_show{ color:var(--brick); border-color:rgba(155,59,46,.7); }
+  .pl-actions .btn.danger{ border:1.5px solid var(--brick); color:var(--brick); font-weight:600; }   /* «Отменить запись» должна быть видна сразу */
   .pl-sheet label{ font-size:11.5px; }
   .pl-sheet input, .pl-sheet select{ font-size:16px; }
   .pl-actions{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .pl-actions .btn{ margin-top:0; padding:13px; font-size:14.5px; }
   .pl-actions .btn.full{ grid-column:1/-1; }
+  .pl-actions .btn.sec{ border:1.5px solid rgba(43,31,22,.6); font-weight:600; }   /* кнопки с контуром в карточке дня и в шторках — чёткий тёмный контур */
   .pl-ask{ grid-column:1/-1; font-size:16px; font-weight:600; margin:2px 0 4px; }
   .pl-sheet input[disabled]{ background:var(--pl-closed); color:var(--ink2); }
   .svc.hid .n, .svc.hid .p{ opacity:.55; }
@@ -2177,7 +2190,7 @@ function plRenderWeek(){
   days.forEach(d=>{ const di=iso(d);
     h+=`<div class="pl-wkcol" style="height:${(h1-h0)*ROW}px">`;
     plDayBks(di).forEach(b=>{ const st=toMin(b.start_time), dur=bkDur(b);
-      h+=`<div class="pl-wkappt ${plSt(b)}" style="top:${(st-h0*60)/60*ROW}px;height:${dur/60*ROW-2}px" onclick="PL.date='${di}';plMode('day')">${esc(plName(b).split(' ')[0])}</div>`; });
+      h+=`<div class="pl-wkappt ${plSt(b)}" style="top:${(st-h0*60)/60*ROW}px;height:${dur/60*ROW-2}px" onclick="event.stopPropagation();plApptSheet('${b.id}')">${esc(plName(b).split(' ')[0])}</div>`; });   // тап по клиенту — сразу её запись, без перехода в «День»
     h+='</div>'; });
   h+='</div></div>';
   document.getElementById('pl-body').innerHTML=h;
@@ -2223,7 +2236,7 @@ function plDayPanel(di){
   let h=`<div class="sect" style="margin-top:0">${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]}</div>`;
   const past=di<nyNow().iso;   // у прошедшего дня кнопки «Выходной» нет; «Открыть день» остаётся — внести забытый визит
   const bkRow=(b,st,dur)=>`<div class="pl-drow" onclick="plApptSheet('${b.id}')" style="cursor:pointer"><div class="dt">${fmtMin(st)}–${fmtMin(st+dur)}</div><div><div class="dn">${esc(plName(b))}</div><div class="dsvc">${bkSvcList(b).map(esc).join('<br>')} · ${money(b.price_cents)}</div></div></div>`;
-  const acts=`<div class="pl-actions" style="margin-top:10px"><button class="btn sec${past?' full':''}" onclick="PL.date='${di}';plMode('day')">${t('plopenday')}</button>${past?'':`<button class="btn sec" onclick="plDayOffSheet('${di}')">${t('pldayoff')}</button>`}</div>`;
+  const acts=`<div class="pl-actions" style="margin-top:10px"><button class="btn${past?' full':''}" onclick="PL.date='${di}';plMode('day')">${t('plopenday')}</button>${past?'':`<button class="btn sec" onclick="plDayOffSheet('${di}')">${t('pldayoff')}</button>`}</div>`;
   if(!win){   // выходной: записи, сделанные мастером вручную, всё равно показываем и открываем
     h+=`<p class="note">${t('offday')}</p>`+bks.map(b=>bkRow(b,toMin(b.start_time),bkDur(b))).join('')+acts;
     p.innerHTML=h; return; }
@@ -2232,14 +2245,14 @@ function plDayPanel(di){
   if(dr&&dr.break_start&&dr.break_min) stops.push({st:toMin(dr.break_start),en:toMin(dr.break_start)+dr.break_min});
   const line=bks.map(b=>({st:toMin(b.start_time),en:toMin(b.start_time)+bkDur(b),b})).concat(stops).sort((x,y)=>x.st-y.st);
   let cursor=win[0], rows='', busy=0;
-  const gap=(a,b)=>`<div class="pl-drow gap"><div class="dt">${fmtMin(a)}–${fmtMin(b)}</div><div><div class="dn">${t('plfreeslot')}<span class="pl-pill">${b-a} ${t('minshort')}</span></div></div></div>`;
+  const slotLen=(MYMASTER&&MYMASTER.slot_min)||0;   // «Время на одного клиента»: свободный кусок короче него — не целое окно, пишем, сколько минут
+  const gap=(a,b)=>`<div class="pl-drow gap"><div class="dt">${fmtMin(a)}–${fmtMin(b)}</div><div><div class="dn">${t('plfreeslot')}${slotLen&&(b-a)<slotLen?' · '+(b-a)+' '+t('minshort'):''}</div></div></div>`;
   line.forEach(x=>{ busy+=Math.max(0,Math.min(x.en,win[1])-Math.max(cursor,x.st));   // наложенное не считаем дважды, вне рабочих часов — не считаем вовсе
     if(Math.min(x.st,win[1])-cursor>=15) rows+=gap(cursor,Math.min(x.st,win[1]));
     if(x.b) rows+=bkRow(x.b,x.st,x.en-x.st);
     cursor=Math.max(cursor,x.en); });
   if(win[1]-cursor>=15) rows+=gap(cursor,win[1]);
-  const freeMin=win[1]-win[0]-busy;
-  h+=`<p class="note" style="margin-top:0">${bks.length} ${t('plbookings')} · ${freeMin>0?(t('plfreeh')+' '+(freeMin/60).toFixed(1).replace('.0','')+' h'):t('plnogaps')}</p>${rows}`;
+  h+=rows || `<p class="note" style="margin-top:0">${t('plnogaps')}</p>`;   // строка «N записей · свободно X h» убрана: записи и окна и так видны
   h+=acts;
   p.innerHTML=h;
 }
