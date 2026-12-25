@@ -869,12 +869,13 @@
       <div class="card">
         <div class="rev-big" id="rev-net">—</div>
         <div class="rev-cap" id="rev-net-cap" data-i="revnet">Net in your pocket</div>
+        <div class="hqw">
         <div class="rev-split">
           <div><div class="rev-num" id="rev-gross">—</div><div class="rev-lbl" data-i="revgross">Earned</div></div>
-          <div><div class="rev-num" id="rev-fee">—</div><div class="rev-lbl" id="rev-fee-lbl" data-i="revfee">Platform fee</div></div>
+          <div><div class="rev-num" id="rev-fee">—</div><div class="rev-lbl"><span data-i="revfee">MeSeat fee: zero for now</span><button type="button" class="hq" id="rev-fee-q" onclick="this.closest('.hqw').classList.toggle('on')" aria-label="?">?</button></div></div>
           <div><div class="rev-num" id="rev-cnt">—</div><div class="rev-lbl" data-i="revdone">Completed</div></div>
         </div>
-        <p class="note" id="rev-beta-note" data-i="revbeta">During beta clients pay you directly and MeSeat takes nothing. The fee below is shown so you can see your real numbers when Stripe goes live.</p>
+        <p class="hqt" id="rev-beta-note" data-i="revbeta" style="margin:12px 0 0">MeSeat is free for you right now. A fee will come later, and we will tell you its size in advance.</p></div>
       </div>
       <div class="card">
         <div class="sect" style="margin-top:0" data-i="revupcoming">Upcoming (not yet completed)</div>
@@ -1140,9 +1141,9 @@ const D = {
  pweek:{en:'This week',ru:'Эта неделя',es:'Esta semana'}, pmonth:{en:'This month',ru:'Этот месяц',es:'Este mes'},
  pyear:{en:'This year',ru:'Этот год',es:'Este año'}, pall:{en:'All time',ru:'Всё время',es:'Todo'},
  revnet:{en:'Net in your pocket',ru:'Тебе на руки',es:'Neto para ti'},
- revgross:{en:'Earned',ru:'Заработано',es:'Ganado'}, revfee:{en:'Platform fee',ru:'Комиссия',es:'Comisión'},
+ revgross:{en:'Earned',ru:'Заработано',es:'Ganado'}, revfee:{en:'MeSeat fee: zero for now',ru:'Комиссия MeSeat: пока ноль',es:'Comisión de MeSeat: cero por ahora'},
  revdone:{en:'Completed',ru:'Выполнено',es:'Completadas'},
- revbeta:{en:'During beta clients pay you directly and MeSeat takes nothing. The fee is shown at your personal rate so you see your real numbers when Stripe goes live.',ru:'В бете клиенты платят тебе напрямую, MeSeat не берёт ничего. Комиссия показана по твоей персональной ставке — так реальные цифры видны заранее, до подключения Stripe.',es:'Durante la beta las clientas te pagan directamente y MeSeat no cobra nada. La comisión se muestra con tu tarifa personal para que veas tus números reales cuando llegue Stripe.'},
+ revbeta:{en:'MeSeat is free for you right now. A fee will come later, and we will tell you its size in advance.',ru:'Сейчас MeSeat для тебя бесплатно. Комиссия появится позже, о размере сообщим заранее.',es:'Ahora MeSeat es gratis para ti. La comisión llegará más adelante y te avisaremos de su importe con antelación.'},
  revupcoming:{en:'Upcoming (not yet completed)',ru:'Предстоящие (ещё не выполнены)',es:'Próximas (aún no completadas)'},
  revexpected:{en:'Expected',ru:'Ожидается',es:'Esperado'}, revbookings:{en:'Bookings',ru:'Записей',es:'Citas'},
  revwait:{en:'Waiting to be marked',ru:'Ждут отметки',es:'Pendientes de marcar'},
@@ -3163,12 +3164,11 @@ async function loadRevenue(){
   document.getElementById('rev-wait').classList.toggle('hidden', !wait.length);
   const lost=rows.filter(b=>['cancelled_client','cancelled_master','no_show'].includes(b.status));
   const gross=done.reduce((s,b)=>s+(b.price_cents||0),0);
-  const fee=Math.round(gross*feeRate());
+  const fee=0;   // комиссия пока не берётся, её размер не решён — в «Доходе» ноль
   document.getElementById('rev-gross').textContent=money(gross);
   document.getElementById('rev-fee').textContent=money(fee);
   document.getElementById('rev-net').textContent=money(gross-fee);
   document.getElementById('rev-cnt').textContent=done.length;
-  document.getElementById('rev-fee-lbl').textContent=t('revfee')+' '+Math.round(feeRate()*100)+'%';
   document.getElementById('rev-up-sum').textContent=money(up.reduce((s,b)=>s+(b.price_cents||0),0));
   document.getElementById('rev-up-cnt').textContent=up.length;
   document.getElementById('rev-lost').textContent=lost.length;
