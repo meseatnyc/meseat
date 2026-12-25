@@ -72,6 +72,29 @@
   .tab.active { color: var(--chocolate); font-weight:600; }
   .tab.active::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:var(--chocolate); }
   /* вкладки мастера: шесть равных колонок, иконка + подпись */
+  .pf-row { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 14px; padding:17px 16px; background:var(--card); border:2px solid rgba(43,31,22,.72); border-radius:14px; font:inherit; font-size:17px; font-weight:600; color:var(--chocolate); cursor:pointer; text-align:left; }
+  .pf-row svg { width:26px; height:26px; fill:none; stroke:var(--chocolate); stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .pf-row span { flex:1; } .pf-row b { font-size:24px; line-height:1; }
+  #cl-q { width:100%; box-sizing:border-box; margin:0 0 12px; padding:14px; font:inherit; font-size:16px; color:var(--chocolate); background:#fff; border:2px solid rgba(43,31,22,.72); border-radius:12px; -webkit-appearance:none; }
+  #cl-listbox { padding-right:30px; }
+  #cl-abc { position:fixed; right:max(2px, calc(50% - 240px)); top:136px; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:20; display:flex; flex-direction:column; justify-content:center; pointer-events:none; }
+  #cl-abc button { pointer-events:auto; flex:0 1 30px; min-height:0; width:32px; padding:0; border:0; background:none; font:inherit; font-size:14px; font-weight:700; line-height:1; color:var(--chocolate); cursor:pointer; }
+  .cl-letter { scroll-margin-top:10px; margin-top:6px; padding:8px 0 0; font-size:15px; font-weight:700; color:var(--bronze); }
+  .cl-row, .cl-bk { display:block; width:100%; background:none; border:0; font:inherit; color:var(--chocolate); text-align:left; cursor:pointer; }
+  .cl-row { padding:14px 0; border-bottom:2px solid rgba(43,31,22,.55); }
+  .cl-row:last-child { border-bottom:none; }
+  .cl-row b { display:block; font-size:18px; font-weight:700; }
+  .cl-row span, .cl-row small { display:block; margin-top:4px; font-size:15px; font-weight:500; }
+  .cl-name { margin:0 0 4px; font-size:22px; }
+  .cl-tel { font-size:17px; font-weight:600; color:var(--chocolate); }
+  .cl-n { margin:8px 0 4px; font-size:15px; font-weight:600; }
+  .cl-bk { padding:14px 0; border-top:2.5px solid rgba(43,31,22,.6); }
+  .cl-bk.off { margin-top:10px; padding:12px; border:2px solid var(--brick); border-radius:12px; }
+  .cl-bk b, .cl-bk span { display:block; font-size:16px; } .cl-bk span { margin:4px 0 8px; font-size:15px; }
+  .cl-bk .status { display:inline-block; font-style:normal; font-size:12px; padding:4px 10px; border-width:1.5px; }
+  .cl-bk .status.confirmed { color:#5C6E3F; border-color:rgba(92,110,63,.85); }
+  .cl-bk .status.completed { color:#6A510F; border-color:rgba(106,81,15,.8); }
+  .cl-bk .status.cancelled_client, .cl-bk .status.cancelled_master, .cl-bk .status.no_show { color:var(--brick); border-color:rgba(155,59,46,.75); }
   .mtabs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; overflow:visible; }   /* шесть равных колонок — иконки на равном расстоянии */
   .mtabs .tab { display:flex; flex-direction:column; align-items:center; gap:5px; padding:2px 0 9px; min-width:0; font-size:10px; letter-spacing:-.02em; color:#4A3D31; font-weight:600; }   /* 20.12: внизу экрана значки читались бледно — темнее и плотнее */
   .mtabs .tab.active { color:var(--chocolate); }
@@ -679,8 +702,8 @@
       <button class="tab active" data-t="profile" onclick="mTab('profile',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c0-4 3.6-6.2 8-6.2s8 2.2 8 6.2"/></svg><span data-i="tprofile">Profile</span></button>
       <button class="tab" data-t="services" onclick="mTab('services',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v5h-4z"/><path d="M8.5 8h7a1.5 1.5 0 0 1 1.5 1.5V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9.5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M7 13h10"/></svg><span data-i="tservices">Services</span></button>
       <button class="tab" data-t="planner" onclick="mTab('planner',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span data-i="tplanner">Planner</span></button>
+      <button class="tab" data-t="clients" onclick="mTab('clients',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.6 6.5-5.6s6.5 2 6.5 5.6"/><path d="M15.5 5.2a3.4 3.4 0 0 1 0 6.6M18 14.9c2.1.7 3.5 2.4 3.5 5.1"/></svg><span data-i="tclients">Clients</span></button>
       <button class="tab" data-t="revenue" onclick="mTab('revenue',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.6 9.3c-.5-.9-1.4-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2 0 2.8 5.3 1.3 5.3 4.2 0 1.2-1.1 2-2.7 2-1.2 0-2.2-.5-2.7-1.4M12 6.2v1.7M12 16.1v1.7"/></svg><span data-i="trevenue">My Revenue</span></button>
-      <button class="tab" data-t="portfolio" onclick="mTab('portfolio',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4"/></svg><span data-i="tportfolio">Portfolio</span></button>
       <button class="tab" data-t="chat" onclick="mTab('chat',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 21v-4H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg><span data-i="tchat">Messages</span><i class="ch-n hidden" id="ch-tabn"></i></button>
     </div>
 
@@ -708,6 +731,7 @@
         <div class="chips"><button class="chip" id="mp-duo" onclick="this.classList.toggle('active');mpMark(true)" data-i="duoavail">Available for Duo Session</button></div>
         <button class="btn" id="mp-save" onclick="saveMasterProfile()" data-i="saveprofile">Save profile</button>
       </div>
+      <button type="button" class="pf-row" id="pf-open" onclick="pfOpen()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4"/></svg><span data-i="pfworks">Photos of my work</span><b>›</b></button>
       <div class="card hidden" id="lk-card"></div>
     </div>
 
@@ -802,8 +826,18 @@
       <div class="card" id="ch-list-m"><span class="spin"></span></div>
     </div>
 
+    <div id="mt-clients" class="hidden">
+      <div id="cl-listbox">
+        <input type="search" id="cl-q" data-ph="clsearch" placeholder="Name or phone" autocomplete="off" oninput="CL.shown=30; clDraw()">
+        <div class="card" id="cl-list"><span class="spin"></span></div>
+        <nav id="cl-abc"></nav>
+      </div>
+      <div id="cl-card" class="hidden"></div>
+    </div>
+
     <div id="mt-portfolio" class="hidden">
-      <div class="card">
+      <button type="button" class="chip back" onclick="pfBack()" data-i="plback">Back</button>
+      <div class="card" style="margin-top:12px">
         <label data-i="linksvc">Link to service (for "I want this")</label>
         <select id="pf-svc"></select>
         <input type="file" id="pf-file" accept="image/*" multiple onchange="uploadWork()" style="position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none">
@@ -870,7 +904,16 @@ const D = {
  bookbtn:{en:'Book this slot',ru:'Записаться',es:'Reservar'},
  mystudio:{en:'My studio',ru:'Моя студия',es:'Mi estudio'},
  tprofile:{en:'Profile',ru:'Профиль',es:'Perfil'}, tservices:{en:'Services',ru:'Услуги',es:'Servicios'}, tschedule:{en:'Schedule',ru:'График',es:'Horario'},
- tportfolio:{en:'Portfolio',ru:'Портфолио',es:'Portafolio'}, tbookings:{en:'Bookings',ru:'Записи',es:'Citas'},
+ tportfolio:{en:'Portfolio',ru:'Портфолио',es:'Portafolio'}, tclients:{en:'Clients',ru:'Клиенты',es:'Clientes'},
+ pfworks:{en:'Photos of my work',ru:'Фото работ',es:'Fotos de mis trabajos'},
+ clsearch:{en:'Name or phone',ru:'Имя или телефон',es:'Nombre o teléfono'},
+ clempty:{en:'No clients yet. They appear here after the first booking.',ru:'Клиентов пока нет. Они появятся здесь после первой записи.',es:'Aún no hay clientes. Aparecerán aquí después de la primera cita.'},
+ clnone:{en:'Nobody found',ru:'Никого не нашлось',es:'No se encontró a nadie'},
+ clnext:{en:'Next',ru:'Ближайшая',es:'Próxima'}, cllast:{en:'Last',ru:'Последняя',es:'Última'},
+ clcount:{en:'bookings',ru:'записей',es:'citas'}, clmore:{en:'Show more',ru:'Показать ещё',es:'Mostrar más'},
+ clall:{en:'All bookings of this client',ru:'Все записи клиента',es:'Todas las citas del cliente'},
+ plfillphone:{en:'Enter the client’s phone number (at least 10 digits)',ru:'Впиши телефон клиента (не меньше 10 цифр)',es:'Escribe el teléfono del cliente (al menos 10 dígitos)'},
+ tbookings:{en:'Bookings',ru:'Записи',es:'Citas'},
  proname:{en:'Professional name (shown to clients)',ru:'Профессиональное имя (видно клиентам)',es:'Nombre profesional (visible para clientas)'},
  license:{en:'NYS license number *',ru:'Номер лицензии NYS *',es:'Número de licencia NYS *'},
  licnote:{en:'We verify every license with NYS. Your profile stays hidden from clients until verified — usually under 24 hours.',ru:'Мы проверяем каждую лицензию в NYS. Профиль скрыт от клиентов до проверки — обычно меньше 24 часов.',es:'Verificamos cada licencia con NYS. Tu perfil permanece oculto hasta la verificación — normalmente menos de 24 horas.'},
@@ -972,7 +1015,7 @@ const D = {
  pladd:{en:'+ Add booking',ru:'+ Добавить запись',es:'+ Agregar cita'},
  pladdtitle:{en:'New booking',ru:'Новая запись',es:'Nueva cita'},
  plcname:{en:'Client name',ru:'Имя клиента',es:'Nombre de la clienta'},
- plcphone:{en:'Phone (optional)',ru:'Телефон (необязательно)',es:'Teléfono (opcional)'},
+ plcphone:{en:'Phone',ru:'Телефон',es:'Teléfono'},
  plsvc:{en:'Service',ru:'Услуга',es:'Servicio'},
  pldate:{en:'Date',ru:'Дата',es:'Fecha'}, pltime:{en:'Start time',ru:'Время начала',es:'Hora de inicio'},
  plsave:{en:'Save booking',ru:'Сохранить запись',es:'Guardar cita'},
@@ -1001,6 +1044,8 @@ const D = {
  plrestore:{en:'Back to confirmed',ru:'Вернуть в подтверждённые',es:'Volver a confirmada'},
  plrestored:{en:'Back to confirmed',ru:'Возвращено в подтверждённые',es:'Vuelve a confirmada'},
  plq_no_show:{en:'Mark as no-show?',ru:'Отметить неявку?',es:'¿Marcar ausencia?'},
+ plq_done:{en:'Was the visit really completed?',ru:'Визит точно выполнен?',es:'¿Seguro que se completó la visita?'},
+ plyes_done:{en:'Yes, completed',ru:'Да, выполнен',es:'Sí, completada'},
  plq_cancel:{en:'Cancel this booking?',ru:'Отменить эту запись?',es:'¿Cancelar esta cita?'},
  plyes_no_show:{en:'Yes, no-show',ru:'Да, неявка',es:'Sí, ausencia'},
  plyes_cancel:{en:'Yes, cancel',ru:'Да, отменить',es:'Sí, cancelar'},
@@ -1687,11 +1732,12 @@ async function loadMasterDash(){
 function mTab(name, btn){
   document.querySelectorAll('#v-master .tab').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
-  ['profile','services','planner','revenue','portfolio','chat'].forEach(x=>
+  ['profile','services','planner','clients','revenue','portfolio','chat'].forEach(x=>
     document.getElementById('mt-'+x).classList.toggle('hidden', x!==name));
   verifShow();
   if(name==='planner') renderPlanner();
   if(name==='revenue') loadRevenue();
+  if(name==='clients'){ CL.key=null; CL.shown=30; document.getElementById('cl-q').value=''; clView(); clLoad(); }
   if(name==='chat') chRefresh();
 }
 /* номер лицензии сверяется с открытым реестром штата Нью-Йорк: data.ny.gov, набор ucu3-8265 — действующие личные лицензии, обновляется ежедневно */
@@ -2148,6 +2194,7 @@ async function plLoad(){
   if(ids.length){ const {data}=await db.from('profiles').select('id,full_name').in('id',ids); (data||[]).forEach(p=>PL.names[p.id]=p.full_name); }
 }
 async function renderPlanner(){
+  if(clOpen()) clLoad();
   if(!PL.date) PL.date=nyNow().iso;
   const body=document.getElementById('pl-body');
   body.style.minHeight=body.offsetHeight+'px';   // пока грузится, высота держится — экран не съезжает при переключении режима
@@ -2366,15 +2413,17 @@ function plApptSheet(id,ask){
   plShow(`<h2>${esc(plName(b))}</h2>
     <p class="sub">${svcHtml}${fmtMin(st)}–${fmtMin(st+dur)} · ${money(b.price_cents)}<br>${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]} · <span class="status ${b.status}">${t('st_'+b.status)}</span>${bkAtt(b)?`<br><b>${t('att_'+bkAtt(b))}</b>`:''}${b.client_phone?`<br><a href="tel:${esc(b.client_phone)}" style="color:var(--chocolate)">${esc(b.client_phone)}</a>`:''}${!b.client_id?`<br><span class="badge gold">${t('plmanual')}</span>`:b.invite_at?`<br><span class="badge gold">${t('iv_in')}</span>`:''}${!b.client_id&&b.invite_at?`<br>${t('iv_prep')}: ${ivDay(b.invite_at)}`:''}</p>
     <div class="pl-actions">
+      ${!ask&&!clOpen()?`<button class="btn sec full" id="pl-hist" onclick="clFrom('${b.id}')">${t('clall')}</button>`:''}
       ${!ask&&b.client_id?`<button class="btn sec full" onclick="chOpenClient('${b.client_id}')">${t('chwrite_c')}</button>`:''}
       ${!ask&&ivCan(b)?`<button class="btn sec full" onclick="ivSheet('${b.id}')">${t(b.invite_at?'iv_again':'iv_btn')}</button>`:''}
-      ${ask?`<p class="pl-ask">${t('plq_'+ask)}</p>
-      <button class="btn danger" onclick="plSetBk('${b.id}','${ask==='cancel'?'cancelled_master':'no_show'}')">${t('plyes_'+ask)}</button>
+      ${/^cancelled/.test(b.status)?`<button class="btn sec full" onclick="plHide()">${t('plclose')}</button>`
+      :ask?`<p class="pl-ask">${t('plq_'+ask)}</p>
+      <button class="btn ${ask==='done'?'':'danger'}" onclick="plSetBk('${b.id}','${ask==='cancel'?'cancelled_master':ask==='done'?'completed':'no_show'}')">${t('plyes_'+ask)}</button>
       <button class="btn sec" onclick="plApptSheet('${b.id}')">${t('plno')}</button>`
       :b.status==='confirmed'&&!started?`<button class="btn sec full" onclick="plEditSheet('${b.id}')">${t('pledit')}</button>
       <button class="btn danger full" onclick="plApptSheet('${b.id}','cancel')">${t('plcancel')}</button>
       <button class="btn sec full" onclick="plHide()">${t('plclose')}</button>`
-      :b.status==='confirmed'?`<button class="btn full" onclick="plSetBk('${b.id}','completed')">${t('plmarkdone')}</button>
+      :b.status==='confirmed'?`<button class="btn full" id="pl-done" onclick="plApptSheet('${b.id}','done')">${t('plmarkdone')}</button>
       <button class="btn sec full" onclick="plEditSheet('${b.id}')">${t('pledit')}</button>
       <button class="btn sec" onclick="plApptSheet('${b.id}','no_show')">${t('plnoshow')}</button>
       <button class="btn danger" onclick="plApptSheet('${b.id}','cancel')">${t('plcancel')}</button>
@@ -2520,6 +2569,7 @@ async function plSaveEdit(id,force){
   const dur=parseInt(document.getElementById('eb-dur').value,10)||60;
   const price=Math.round(parseFloat(document.getElementById('eb-price').value||'0')*100);
   if(!b.client_id&&!name){ toast(t('plfillname')); return; }
+  if(!b.client_id && (phone||b.client_phone) && phoneDigits(phone).length<10){ toast(t('plfillphone')); return; }
   if(!PL_PICK.size){ toast(t('plfillsvc')); return; }
   if(!date||!time){ toast(t('plfilltime')); return; }
   const st=toMin(time.slice(0,5));
@@ -2662,6 +2712,7 @@ async function plSaveManual(force){
   const dur=parseInt(document.getElementById('nb-dur').value,10)||60;
   const price=Math.round(parseFloat(document.getElementById('nb-price').value||'0')*100);
   if(!name){ toast(t('plfillname')); return; }
+  if(phoneDigits(phone).length<10){ toast(t('plfillphone')); return; }
   if(!PL_PICK.size){ toast(t('plfillsvc')); return; }
   if(!date||!time){ toast(t('plfilltime')); return; }
   const st=toMin(time.slice(0,5));
@@ -2692,6 +2743,81 @@ async function plReopen(di,a,b){
   plHide(); if(error){ toast('⚠ '+error.message); return; }
   toast(t('plreopened')); renderPlanner();
 }
+
+/* ═══════════ CLIENTS: все клиенты мастера из его же записей ═══════════ */
+let CL={list:[], key:null, shown:30, n:0};
+function clOpen(){ return !document.getElementById('mt-clients').classList.contains('hidden'); }
+function clView(){ document.getElementById('cl-listbox').classList.toggle('hidden', !!CL.key); document.getElementById('cl-card').classList.toggle('hidden', !CL.key); }
+async function clLoad(){
+  const n=++CL.n, rows=[];
+  for(let from=0;;from+=1000){
+    const {data,error}=await db.from('bookings').select(BK_SEL).eq('master_id',ME.id).order('date').order('id').range(from,from+999);
+    if(n!==CL.n) return;
+    if(error){ document.getElementById('cl-list').innerHTML=''; toast('⚠ '+error.message); return; }
+    rows.push(...(data||[])); if((data||[]).length<1000) break;
+  }
+  const ids=[...new Set(rows.map(b=>b.client_id).filter(Boolean))], ph={};
+  if(ids.length){ const {data}=await db.from('profiles').select('id,full_name,phone').in('id',ids); if(n!==CL.n) return;
+    (data||[]).forEach(p=>{ PL.names[p.id]=p.full_name; ph[p.id]=p.phone; }); }
+  CL.list=clGroup(rows,ph);
+  clDraw();
+}
+/* одна клиентка = один номер (и один аккаунт); запись без номера и аккаунта остаётся отдельной строкой */
+function clGroup(rows,ph){
+  const up={}, find=k=>{ while(up[k]&&up[k]!==k) k=up[k]; return k; };
+  const keys=b=>{ const k=[], p=phoneDigits(b.client_phone||(b.client_id&&ph[b.client_id])||''); if(p.length>=10) k.push('p'+p); if(b.client_id) k.push('u'+b.client_id); return k.length?k:['b'+b.id]; };
+  rows.forEach(b=>{ const k=keys(b); k.forEach(x=>up[x]=up[x]||x); k.slice(1).forEach(x=>{ up[find(x)]=find(k[0]); }); });
+  const by={}; rows.forEach(b=>{ const r=find(keys(b)[0]); (by[r]=by[r]||[]).push(b); });
+  const today=nyNow().iso;
+  return Object.values(by).map(list=>{
+    list.sort((a,b)=>(b.date+b.start_time).localeCompare(a.date+a.start_time));   // новые сверху
+    const live=list.filter(b=>!/^cancelled/.test(b.status));
+    const ahead=b=>b.date>today||(b.date===today&&toMin(b.start_time)>nyNow().min);
+    const next=live.filter(b=>ahead(b)&&b.status==='confirmed').pop(), last=live.find(b=>!ahead(b));
+    const main=next||last||list[0];
+    const phone=(list.map(b=>b.client_phone||(b.client_id&&ph[b.client_id])).find(Boolean))||'';
+    return { name:plName(list[0]), names:list.map(plName).join(' '), phone, list, next, last, main };
+  }).sort((a,b)=>a.name.trim().localeCompare(b.name.trim(), L, {sensitivity:'base'}));   // по алфавиту
+}
+function clDay(iso){ const d=plD(iso); return DAYS[L][d.getDay()]+', '+d.getDate()+' '+MONTHS[L][d.getMonth()]+(d.getFullYear()!==plD(nyNow().iso).getFullYear()?' '+d.getFullYear():''); }
+function clFind(){
+  const q=document.getElementById('cl-q').value.trim().toLowerCase(); if(!q) return CL.list;
+  const dig=/^[\d\s()+.-]+$/.test(q) ? q.replace(/\D/g,'') : '';
+  return CL.list.filter(c=> dig ? phoneDigits(c.phone).includes(dig.length===11&&dig[0]==='1'?dig.slice(1):dig) : c.names.toLowerCase().includes(q));
+}
+function clDraw(){
+  if(CL.key){ clCard(); return; }
+  const all=clFind(), box=document.getElementById('cl-list'), abc=document.getElementById('cl-abc'), letters=[];
+  if(!all.length){ abc.innerHTML=''; box.innerHTML=`<p class="note" style="font-size:15px">${t(CL.list.length?'clnone':'clempty')}</p>`; return; }
+  box.innerHTML=all.map(c=>{ const l=clLetter(c.name), first=!letters.includes(l); if(first) letters.push(l);
+    return (first?`<div class="cl-letter" data-l="${esc(l)}">${esc(l)}</div>`:'')
+      +`<button type="button" class="cl-row" onclick="clPick('${c.list[0].id}')"><b>${esc(c.name)}</b>${c.phone?`<span>${esc(c.phone)}</span>`:''}<small>${c.next?t('clnext')+': '+clDay(c.next.date)+', '+fmtMin(toMin(c.next.start_time)):c.last?t('cllast')+': '+clDay(c.last.date):t('st_'+c.main.status)+': '+clDay(c.main.date)} · ${t('clcount')}: ${c.list.length}</small></button>`; }).join('');
+  abc.innerHTML=letters.map(l=>`<button type="button" data-l="${esc(l)}" onclick="clJump(this.dataset.l)">${esc(l)}</button>`).join('');
+}
+function clLetter(name){ const ch=(name||'').trim().charAt(0).toLocaleUpperCase(); return /\p{L}/u.test(ch) ? ch.normalize('NFD').charAt(0)==='И' ? ch : ch.normalize('NFD').charAt(0) : '#'; }   // É → E
+function clJump(l){ const el=[...document.querySelectorAll('#cl-list .cl-letter')].find(x=>x.dataset.l===l); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function clPick(id){ CL.key=id; clView(); clCard(); window.scrollTo(0,0); }
+function clBack(){ CL.key=null; clView(); clDraw(); }
+function clCard(){
+  const el=document.getElementById('cl-card'), c=CL.list.find(x=>x.list.some(b=>b.id===CL.key));
+  if(!c){ clBack(); return; }
+  el.innerHTML=`<button type="button" class="chip back" onclick="clBack()">${t('plback')}</button>
+    <div class="card" style="margin-top:12px"><h2 class="cl-name">${esc(c.name)}</h2>${c.phone?`<a class="cl-tel" href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}
+    <p class="cl-n">${t('clcount')}: ${c.list.length}</p>
+    ${c.list.map(b=>`<button type="button" class="cl-bk ${/^cancelled|no_show/.test(b.status)?'off':''}" onclick="clOpenBk('${b.id}','${b.date}')"><b>${clDay(b.date)}, ${fmtMin(toMin(b.start_time))}</b><span>${esc(bkSvcText(b))} · ${money(b.price_cents)}</span><i class="status ${b.status}">${t('st_'+b.status)}</i></button>`).join('')}</div>`;
+}
+async function clOpenBk(id,date){   // открывается та же карточка записи, что в расписании; для неё загружается весь этот день
+  const mode=PL.mode, was=PL.date; PL.mode='day'; PL.date=date;
+  await plLoad(); PL.mode=mode; PL.date=was||date;
+  plApptSheet(id);
+}
+async function clFrom(id){
+  plHide();
+  mTab('clients', document.querySelector('#v-master .tab[data-t="clients"]'));
+  CL.key=id; clView(); document.getElementById('cl-card').innerHTML='<span class="spin"></span>'; window.scrollTo(0,0);
+}
+function pfOpen(){ mTab('portfolio', document.querySelector('#v-master .tab[data-t="profile"]')); window.scrollTo(0,0); }
+function pfBack(){ mTab('profile', document.querySelector('#v-master .tab[data-t="profile"]')); }
 
 /* ═══════════ MY REVENUE ═══════════ */
 let REVP='week', REVN=0;
@@ -3291,7 +3417,7 @@ async function confirmBookingRun(){
    Кнопка остаётся. Не срабатывает: от самого левого края (там жест самого Safari), по ленте с горизонтальной прокруткой,
    в поле ввода, при открытой шторке или фото на весь экран. */
 function swipeBackBtn(){
-  return ['#v-chat .back','#b-back','#v-forgot .btn.sec','#a-linkback'].map(q=>document.querySelector(q)).find(b=>b && b.offsetParent!==null) || null;
+  return ['#v-chat .back','#cl-card .back','#mt-portfolio .back','#b-back','#v-forgot .btn.sec','#a-linkback'].map(q=>document.querySelector(q)).find(b=>b && b.offsetParent!==null) || null;
 }
 (function(){
   let s=null;
