@@ -152,7 +152,29 @@
   #my-bookings .bk-row:last-child { border-bottom:none; }
   #my-bookings .bk-more { margin-top:12px; }
 
-  .m-card { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; cursor:pointer; }
+  .m-card { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; cursor:pointer; flex-wrap:wrap; }
+  .m-card > .m-txt { flex:1; min-width:0; }
+  .m-card > .mc-ph, .m-card > .mc-go { flex-basis:100%; }
+  .m-card > .mc-go { margin:4px 0 0; font-weight:600; font-size:16.5px; }
+  /* фото работ на карточке мастера: стопка (верхнее крупно, два выглядывают справа) или три в ряд */
+  .mc-ph { margin-top:6px; }
+  .mc-p { border-radius:12px; overflow:hidden; border:1.5px solid rgba(43,31,22,.45); background:#E4DDCC; }
+  .mc-p img { display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; -webkit-user-drag:none; }
+  .mc-stack { position:relative; aspect-ratio:1/.68; touch-action:pan-y; -webkit-user-select:none; user-select:none; }
+  .mc-stack .mc-p { position:absolute; left:0; top:0; width:68%; height:100%; transform-origin:center; transition:transform .38s cubic-bezier(.2,.8,.2,1), opacity .3s, box-shadow .3s; will-change:transform; }
+  .mc-stack .mc-p.k0 { z-index:4; transform:none; box-shadow:0 6px 18px rgba(43,31,22,.28); }
+  .mc-stack .mc-p.k1 { z-index:3; transform:translateX(24%) scale(.88); box-shadow:0 4px 12px rgba(43,31,22,.2); }
+  .mc-stack .mc-p.k2 { z-index:2; transform:translateX(47%) scale(.76); }
+  .mc-stack .mc-p.kh { z-index:1; transform:translateX(58%) scale(.66); opacity:0; pointer-events:none; }
+  .mc-stack .mc-p.kout { z-index:5; transform:translateX(-46%) scale(.9) rotate(-5deg); opacity:0; pointer-events:none; }
+  .mc-cnt { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; font-family:var(--fu); font-size:14.5px; font-weight:600; color:var(--chocolate); }
+  .mc-cnt i { font-style:normal; font-weight:500; color:#4A3D30; }
+  /* пустые «Записи» и «Сообщения» клиентки: сразу понятно, что делать */
+  .c-empty .note { display:block; font-size:15.5px; color:#4A3D30; margin:0 0 12px; }
+  .c-empty .btn { margin-top:8px; font-weight:600; }
+  .c-empty .btn.sec { border:2px solid rgba(43,31,22,.72); }
+  .pf-star { position:absolute; top:5px; left:5px; width:22px; height:22px; border-radius:11px; background:var(--gold); color:var(--chocolate); font-style:normal; font-size:13px; font-weight:700; line-height:22px; text-align:center; pointer-events:none; }
+  #b-pf .pf-item.hi { outline:4px solid var(--gold); outline-offset:2px; box-shadow:0 0 0 7px rgba(191,167,90,.3); }   /* папка фото, по которому клиентка тапнула на карточке мастера */
   /* поиск мастера по имени на пустой вкладке «Мастера» */
   .mf-lab{ display:block; margin:16px 0 8px; font-size:16px; font-weight:600; color:var(--chocolate); text-transform:none; letter-spacing:0; }
   .mf-row{ display:flex; gap:8px; }
@@ -909,6 +931,11 @@
     <div id="mt-portfolio" class="hidden">
       <button type="button" class="chip back" onclick="pfBack()" data-i="plback">Back</button>
       <div class="card" style="margin-top:12px">
+        <div class="pf-h"><span data-i="pfcard_h">The first thing a client sees</span><span id="pf-cardn"></span></div>
+        <p class="note" style="margin:0" id="pf-cardhint"></p>
+        <div class="pf-grid" id="pf-cardgrid"></div>
+      </div>
+      <div class="card">
         <div class="pf-h"><span data-i="pfshow">Showcase</span></div>
         <p class="note" style="margin:0" data-i="pfshownote">Nine folders. A client sees the covers and swipes through the photos inside. Tap a folder to add photos.</p>
         <div class="pf-grid" id="pf-show"></div>
@@ -1328,7 +1355,21 @@ const D = {
  pfpick:{en:'Choose photos',ru:'Выбрать фото',es:'Elegir fotos'}, pfdone:{en:'Uploaded',ru:'Загружено',es:'Subidas'}, pffail:{en:'Not uploaded',ru:'Не загрузилось',es:'No se subieron'},
  uploading:{en:'Uploading',ru:'Загружаю',es:'Subiendo'},
  toomany:{en:'Maximum 10 photos at once.',ru:'Максимум 10 фото за раз.',es:'Máximo 10 fotos a la vez.'},
- bgo:{en:'Book now',ru:'Записаться',es:'Reservar'}, pfall:{en:'All works',ru:'Все работы',es:'Todos los trabajos'}, pfless:{en:'Show less',ru:'Свернуть',es:'Ver menos'},
+ bgo:{en:'Book now',ru:'Записаться',es:'Reservar'},
+ bookto:{en:'Book with {n}',ru:'Записаться к {n}',es:'Reservar con {n}'}, writeto:{en:'Message {n}',ru:'Написать {n}',es:'Escribir a {n}'},
+ mc_swipe:{en:'Swipe to see more',ru:'Листайте пальцем',es:'Desliza para ver más'},
+ nobookings_c:{en:'No bookings yet. Choose a time — it takes a minute.',ru:'Записей пока нет. Выберите время — это займёт минуту.',es:'Aún no tienes citas. Elige una hora: toma un minuto.'},
+ chempty_c2:{en:'No messages yet. Have a question? Write to your master.',ru:'Сообщений пока нет. Есть вопрос? Напишите мастеру.',es:'Aún no hay mensajes. ¿Tienes una pregunta? Escribe a tu manicurista.'},
+ pfcard_on:{en:'Show on my card',ru:'Показать на карточке',es:'Mostrar en mi tarjeta'}, pfcard_off:{en:'Remove from my card',ru:'Убрать с карточки',es:'Quitar de mi tarjeta'},
+ pfcard_is:{en:'This photo is on your card.',ru:'Это фото стоит на твоей карточке.',es:'Esta foto está en tu tarjeta.'},
+ pfcard_full:{en:'Your card already has {n} photos. Remove one first.',ru:'На карточке уже {n} фото. Сначала убери одно.',es:'Tu tarjeta ya tiene {n} fotos. Quita una primero.'},
+ pfcard_h:{en:'The first thing a client sees',ru:'Первое, что видит клиент',es:'Lo primero que ve la clienta'},
+ pfcard_hint:{en:'A client sees these photos on your card.',ru:'Эти фото клиент видит на твоей карточке.',es:'La clienta ve estas fotos en tu tarjeta.'},
+ pfcard_top:{en:'On top',ru:'Сверху',es:'Arriba'}, pfcard_add:{en:'Add',ru:'Добавить',es:'Añadir'},
+ pfcard_pick:{en:'Tap a photo to put it on your card.',ru:'Тапни фото — оно встанет на карточку.',es:'Toca una foto para ponerla en tu tarjeta.'},
+ pfcard_none:{en:'Upload photos below first.',ru:'Сначала загрузи фото ниже.',es:'Primero sube fotos abajo.'},
+ pfcard_first:{en:'Put it first (on top)',ru:'Поставить первым (сверху)',es:'Ponerla primera (arriba)'},
+ pfall:{en:'All works',ru:'Все работы',es:'Todos los trabajos'}, pfless:{en:'Show less',ru:'Свернуть',es:'Ver menos'},
  pfwant:{en:'I want this',ru:'Хочу так же',es:'Quiero esto'},
  pfwantc:{en:'Your master will see this photo.',ru:'Мастер увидит это фото.',es:'Tu manicurista verá esta foto.'},
  pfwantm:{en:'The client wants this',ru:'Клиент хочет так же',es:'La clienta quiere esto'}, pfwantmt:{en:'Tap to see the photo larger.',ru:'Нажми, чтобы рассмотреть фото.',es:'Toca para ver la foto más grande.'},
@@ -2179,6 +2220,8 @@ async function saveSchedule(){
    Клиенту показываются только адреса из хранилища MeSeat. */
 const PFN=9, PF_BASE=SB_URL+'/storage/v1/object/public/portfolio/';
 const PF={ rows:[], fold:[], max:135, fmax:15, slot:0, tb:false, busy:false };
+const CARD_MAX=15;   // столько фото мастер может поставить на свою карточку (её решение 25.12)
+function pfOnCard(rows){ return rows.filter(p=>p.card_pos>0).sort((a,b)=>a.card_pos-b.card_pos); }
 function pfUrl(u){ return typeof u==='string' && u.indexOf(PF_BASE)===0 ? u : ''; }
 function pfSrc(p){ return pfUrl(p.thumb_url)||pfUrl(p.image_url); }
 function pfLab(n,fold){ const f=(fold||[]).find(x=>x.slot===n); return (f && (f.label||'').trim()) || t('pfl'+n); }
@@ -2188,7 +2231,7 @@ function pfIn(rows,fold,n){   // фото папки: обложка перво�
 function pfImg(p){ return `<img src="${esc(pfSrc(p))}" data-f="${esc(pfUrl(p.image_url))}" onerror="pfImgErr(this)" alt="" loading="lazy">`; }
 function pfImgErr(el){ const f=el.dataset.f; if(f && el.src!==f){ el.dataset.f=''; el.src=f; } }   // маленькая копия не открылась — показываем само фото
 function pfPath(u){ try{ return pfUrl(u) ? decodeURIComponent(u.slice(PF_BASE.length)) : ''; }catch(e){ return ''; } }
-function pfErr(e){ const m=(e&&e.message)||''; return /folder_full/.test(m) ? t('pffoldfull').replace('{n}',PF.fmax) : /portfolio_full/.test(m) ? t('pffull').replace('{n}',PF.max) : m; }
+function pfErr(e){ const m=(e&&e.message)||''; return /card_full/.test(m) ? t('pfcard_full').replace('{n}',CARD_MAX) : /folder_full/.test(m) ? t('pffoldfull').replace('{n}',PF.fmax) : /portfolio_full/.test(m) ? t('pffull').replace('{n}',PF.max) : m; }
 async function loadPortfolio(){
   const [{data},{data:fold},{data:lim}]=await Promise.all([
     db.from('portfolio').select('*').eq('master_id',ME.id).order('created_at',{ascending:false}),
@@ -2205,8 +2248,13 @@ function pfDraw(){
                  : `<button type="button" class="pf-slot" onclick="pfFolder(${n})"><b>+</b><span>${lab}</span></button>`; }
   document.getElementById('pf-show').innerHTML=h;
   document.getElementById('pf-grid').innerHTML=PF.rows.map(p=>
-    `<div class="pf-item" onclick="pfEdit('${esc(p.id)}')">${pfImg(p)}${p.slot?`<div class="pf-cap">${esc(pfLab(p.slot,PF.fold))}</div>`:''}<button class="pf-del" onclick="event.stopPropagation();delWork('${esc(p.id)}')">✕</button></div>`).join('');
+    `<div class="pf-item" onclick="pfEdit('${esc(p.id)}')">${pfImg(p)}${p.card_pos>0?'<i class="pf-star">★</i>':''}${p.slot?`<div class="pf-cap">${esc(pfLab(p.slot,PF.fold))}</div>`:''}<button class="pf-del" onclick="event.stopPropagation();delWork('${esc(p.id)}')">✕</button></div>`).join('');
   document.getElementById('pf-count').textContent=PF.rows.length+' '+t('pfof')+' '+PF.max;
+  const oc=pfOnCard(PF.rows);
+  document.getElementById('pf-cardn').textContent=oc.length+' '+t('pfof')+' '+CARD_MAX;
+  document.getElementById('pf-cardhint').textContent=t('pfcard_hint').replace('{n}',CARD_MAX);
+  document.getElementById('pf-cardgrid').innerHTML=oc.map((p,i)=>`<div class="pf-item" onclick="pfCardOne('${esc(p.id)}')">${pfImg(p)}<i class="pf-n">${i+1}</i>${i?'':`<div class="pf-cap">${t('pfcard_top')}</div>`}</div>`).join('')
+    +(oc.length<CARD_MAX?`<button type="button" class="pf-slot" onclick="pfCardPick()"><b>+</b><span>${t('pfcard_add')}</span></button>`:'');
 }
 function pfFolder(n){   // папка: её фото, загрузка, название
   PF.slot=0;
@@ -2252,10 +2300,35 @@ function pfEdit(id){
   plShow(`<h2>${t('pfphoto')}</h2>${pfImg(p).replace('<img ','<img class="pf-big" ')}
     <label>${t('pffolder')}</label><select id="pfe-slot">${so}</select>${cov}
     <label>${t('pfsvcl')}</label><select id="pfe-svc">${sv}</select>
+    ${p.card_pos>0 ? `<p class="note" style="margin:12px 0 0;font-weight:600">★ ${t('pfcard_is')}</p><button type="button" class="btn sec" style="margin-top:8px;border:1.5px solid rgba(43,31,22,.6);font-weight:600" onclick="pfCard('${esc(p.id)}',false)">${t('pfcard_off')}</button>`
+      : pfOnCard(PF.rows).length>=CARD_MAX ? `<p class="note" style="margin:12px 0 0;font-weight:600">${t('pfcard_full').replace('{n}',CARD_MAX)}</p>`
+      : `<button type="button" class="btn gold" style="margin-top:12px;font-weight:600" onclick="pfCard('${esc(p.id)}',true)">★ ${t('pfcard_on')}</button>`}
     <div class="pl-actions" style="margin-top:16px">${p.slot?`<button type="button" class="btn sec full" style="border:1.5px solid rgba(43,31,22,.6);font-weight:600" onclick="pfPlace('${esc(p.id)}',null)">${t('pfunfold')}</button>`:''}
     <button type="button" class="btn sec full" style="border:1.5px solid var(--brick);color:var(--brick);font-weight:600" onclick="delWork('${esc(p.id)}')">${t('pfdelphoto')}</button></div>
     <div class="pl-actions" style="margin-top:10px"><button type="button" class="btn full" onclick="pfSave('${esc(p.id)}')">${t('pfsave')}</button>
     <button type="button" class="btn sec full" onclick="plHide()">${t('plclose')}</button></div>`);
+}
+function pfCard(id,on,then){   // фото на карточку мастера или с неё; новое встаёт в конец
+  const pos = on ? Math.max(0,...PF.rows.map(r=>r.card_pos||0))+1 : null;
+  pfDo(()=>db.from('portfolio').update({card_pos:pos}).eq('id',id).eq('master_id',ME.id), then||(()=>pfEdit(id)));
+}
+function pfCardPick(){   // «+» в блоке «Первое, что видит клиент»: выбрать из загруженных
+  const free=PF.rows.filter(r=>!(r.card_pos>0));
+  plShow(`<h2>${t('pfcard_h')}</h2><p class="sub">${t(free.length?'pfcard_pick':'pfcard_none')}</p>
+    <div class="pf-grid" style="margin:0 0 14px">${free.map(p=>`<div class="pf-item" onclick="pfCard('${esc(p.id)}',true,plHide)">${pfImg(p)}${p.slot?`<div class="pf-cap">${esc(pfLab(p.slot,PF.fold))}</div>`:''}</div>`).join('')}</div>
+    <div class="pl-actions"><button type="button" class="btn sec full" onclick="plHide()">${t('plclose')}</button></div>`);
+}
+function pfCardOne(id){   // тап по фото в этом блоке: поставить первым или убрать
+  const p=PF.rows.find(r=>r.id===id); if(!p) return; const first=pfOnCard(PF.rows)[0];
+  plShow(`<h2>${t('pfcard_h')}</h2>${pfImg(p).replace('<img ','<img class="pf-big" ')}
+    <div class="pl-actions" style="margin-top:12px">${first&&first!==p?`<button type="button" class="btn full" onclick="pfCardFirst('${esc(p.id)}')">${t('pfcard_first')}</button>`:''}
+    <button type="button" class="btn sec full" style="border:1.5px solid var(--brick);color:var(--brick);font-weight:600" onclick="pfCard('${esc(p.id)}',false,plHide)">${t('pfcard_off')}</button>
+    <button type="button" class="btn sec full" onclick="plHide()">${t('plclose')}</button></div>`);
+}
+function pfCardFirst(id){   // меняется местами с тем, что стоит первым
+  const p=PF.rows.find(r=>r.id===id), first=pfOnCard(PF.rows)[0]; if(!p||!first||first===p) return; const a=first.card_pos, b=p.card_pos;
+  pfDo(async()=>{ const r1=await db.from('portfolio').update({card_pos:a}).eq('id',p.id).eq('master_id',ME.id); if(r1.error) return r1;
+    return db.from('portfolio').update({card_pos:b}).eq('id',first.id).eq('master_id',ME.id); }, plHide);
 }
 function pfSave(id){
   const n=+document.getElementById('pfe-slot').value||null, svc=document.getElementById('pfe-svc').value||null;
@@ -3222,7 +3295,7 @@ function chLists(){
   const side=chSide(), mine=CH.list.filter(c=>side==='master' ? c.master_id===ME.id : c.client_id===ME.id), n=mine.filter(chUnread).length;
   const html = mine.length ? mine.map(c=>{ const nw=chUnread(c);
       return `<div class="ch-row ${nw?'new':''}" onclick="chOpenId('${c.id}')"><div class="ch-who"><b>${esc(chName(c))}</b><span>${c.last_sender===ME.id?'→ ':''}${esc(chPrev(c))}</span></div><div class="ch-when">${chWhen(c.last_at)}${nw?'<i></i>':''}</div></div>`; }).join('')
-    : `<span class="note">${t(side==='master'?'chempty_m':'chempty_c')}</span>`;
+    : side==='client' && MYM.length ? cEmpty('chempty_c2','writeto','cWrite',false) : `<span class="note">${t(side==='master'?'chempty_m':'chempty_c')}</span>`;
   document.getElementById(side==='master'?'ch-list-m':'my-chats').innerHTML=html;
   const tn=document.getElementById('ch-tabn'), cn=document.getElementById('ch-cn');
   tn.textContent=n||''; tn.classList.toggle('hidden', !(side==='master'&&n));
@@ -3402,12 +3475,38 @@ async function loadCatalog(){
     const feat=(svcs0||[]).find(s=>s.is_featured&&!s.is_addon);   // на карточке — услуга, которую мастер сам выбрал главной; не выбрал — карточка без цены
     const d=document.createElement('div'); d.className='card m-card';
     d.onclick=()=>openMaster(m);
-    d.innerHTML=`<div><div class="m-name">${esc(m.pro_name||'Master')}</div>
+    let ph=[]; try{ const r=await db.from('portfolio').select('id,image_url,thumb_url,card_pos,slot').eq('master_id',m.id).gt('card_pos',0).order('card_pos').limit(CARD_MAX); ph=(r.data||[]).filter(p=>pfUrl(p.image_url)); }catch(e){}
+    d.innerHTML=`<div class="m-txt"><div class="m-name">${esc(m.pro_name||'Master')}</div>
       <div class="m-meta">📍 ${esc(m.neighborhood||'NYC')} ${m.duo_session?'· Duo':''}</div>
       <div class="m-bio">${esc((m.bio||'').slice(0,90))}</div>${feat?`<div class="m-feat">${esc(feat.name)} · <b>${priceText(feat)}</b></div>`:''}</div>
-      <div style="text-align:right"><span class="badge">NYS ✓</span></div>`;
+      <div style="text-align:right"><span class="badge">NYS ✓</span></div>
+      ${ph.length?'<div class="mc-ph"></div>':''}
+      <button type="button" class="btn gold mc-go">${t('bgo')}</button>`;
+    d.querySelector('.mc-go').setAttribute('data-i','bgo');
+    d.querySelector('.mc-go').onclick=async e=>{ e.stopPropagation(); await openMaster(m); bGoSvc(); };
+    if(ph.length) mcDraw(d.querySelector('.mc-ph'), ph, m);
     box.appendChild(d);
   }
+  drawMyBookings(); chLists();
+}
+function mcDraw(box,ph,m){   // стопка фото на карточке мастера (её выбор 25.12)
+  const n=ph.length; let cur=0, sx=null, sy=0, moved=false;
+  box.innerHTML='<div class="mc-stack">'+ph.map(p=>'<div class="mc-p">'+pfImg(p)+'</div>').join('')+'</div><div class="mc-cnt"><span></span><i>'+esc(t('mc_swipe'))+'</i></div>';
+  box.querySelector('.mc-cnt i').setAttribute('data-i','mc_swipe'); if(n<2) box.querySelector('.mc-cnt').classList.add('hidden');
+  const st=box.firstChild, els=[...st.children], cnt=box.querySelector('.mc-cnt span');
+  const lay=()=>{ els.forEach((el,i)=>{ const k=(i-cur+n)%n; el.className='mc-p '+(k<3?'k'+k:'kh'); }); cnt.textContent=(cur+1)+' / '+n; };
+  const go=dir=>{   // влево: верхнее фото уходит вниз стопки, следующее вырастает на его место; вправо — обратно
+    if(n<2) return;
+    if(dir>0){ const top=els[cur]; top.className='mc-p kout'; cur=(cur+1)%n; setTimeout(lay, n>3?160:120); els.forEach((el,i)=>{ if(el!==top){ const k=(i-cur+n)%n; el.className='mc-p '+(k<3?'k'+k:'kh'); } }); cnt.textContent=(cur+1)+' / '+n; }
+    else { cur=(cur-1+n)%n; lay(); }
+  };
+  st.addEventListener('touchstart',e=>{ if(e.touches.length===1){ sx=e.touches[0].clientX; sy=e.touches[0].clientY; moved=false; } else sx=null; },{passive:true});
+  st.addEventListener('touchend',e=>{ if(sx===null) return; const c=e.changedTouches[0], dx=c.clientX-sx, dy=c.clientY-sy; sx=null;
+    if(Math.abs(dx)>=28 && Math.abs(dx)>Math.abs(dy)*1.2){ moved=true; go(dx<0?1:-1); setTimeout(()=>{ moved=false; },350); } },{passive:true});
+  st.addEventListener('click',e=>{ e.stopPropagation(); if(moved) return;
+    const el=e.target.closest('.mc-p'); if(!el){ return; } const i=els.indexOf(el);
+    if(i===cur) openMaster(m, ph[i].slot); else { cur=i; lay(); } });   // тап по выглядывающему фото поднимает его наверх; тап по верхнему открывает страницу мастера, папка этого фото там выделена
+  lay();
 }
 let MFL=[];   // найденные по имени мастера (когда их несколько)
 async function mfGo(ev){   // клиент без ссылки вписал имя мастера: ищем проверенных по началу имени или адреса
@@ -3437,6 +3536,10 @@ async function mfOpen(m){   // как приход по ссылке: база �
   loadCatalog();
   await openMaster(m);
 }
+function cEmpty(txt,key,fn,gold){   // пустой раздел клиентки: фраза и кнопка на каждого её мастера
+  return '<div class="c-empty"><span class="note">'+t(txt)+'</span>'+MYM.map((m,i)=>'<button type="button" class="btn '+(gold?'gold':'sec')+'" onclick="'+fn+'('+i+')">'+esc(t(key).replace('{n}',m.pro_name||'Master'))+'</button>').join('')+'</div>'; }
+async function cBook(i){ const m=MYM[i]; if(!m) return; await openMaster(m); bGoSvc(); }
+function cWrite(i){ const m=MYM[i]; if(m) chOpenMaster(m.id); }
 function bkUp(b){ const n=nyNow(); return b.status==='confirmed' && (b.date>n.iso || (b.date===n.iso && toMin(b.start_time.slice(0,5))>=n.min)); }   // предстоящая запись, по времени Нью-Йорка
 let MYADDR={}; const BKV={open:false,n:5,focus:null,ask:null,fail:false};   // список записей клиента: свёрнут до двух ближайших, раскрывается по 5
 async function loadMyBookings(){
@@ -3456,12 +3559,12 @@ async function loadMyBookings(){
 function drawMyBookings(){
   const box=document.getElementById('my-bookings'), data=MYBK;
   if(BKV.fail){ box.innerHTML='<span class="note" style="display:block;color:var(--brick);font-weight:600;margin:0 0 8px">'+t('bkfail')+'</span><button type="button" class="chip" onclick="this.disabled=true;loadMyBookings()">'+t('at_retry')+'</button>'; return; }
-  if(!data.length){ box.innerHTML='<span class="note">'+t('nobookings')+'</span>'; return; }
+  if(!data.length){ box.innerHTML = MYM.length ? cEmpty('nobookings_c','bookto','cBook',true) : '<span class="note">'+t('nobookings')+'</span>'; return; }
   const nowNy=nyNow(), todayIso=nowNy.iso, up=data.filter(bkUp);
   if(BKV.focus){ const i=data.findIndex(b=>b.id===BKV.focus); if(i>=1){ BKV.open=true; BKV.n=Math.max(BKV.n, Math.ceil((i+1)/5)*5); } }   // только что сделанная запись должна быть видна
   const askB = BKV.ask ? data.find(b=>b.id===BKV.ask&&b.status==='confirmed') : null; if(!askB) BKV.ask=null;
   const rows = askB ? [askB] : BKV.open ? data.slice(0,BKV.n) : up.slice(0,1);   // пока задан вопрос об отмене — на экране только эта запись
-  box.innerHTML = rows.length ? '' : '<span class="note">'+t('bknoup')+'</span>';
+  box.innerHTML = rows.length ? '' : MYM.length ? cEmpty('bknoup','bookto','cBook',true) : '<span class="note">'+t('bknoup')+'</span>';
   rows.forEach(b=>{
     const d=document.createElement('div'); d.className='bk-row'; d.id='bk-'+b.id;
     const canCancel = b.status==='confirmed';
@@ -3533,7 +3636,7 @@ function bPfDraw(){
   document.getElementById('b-pf').classList.toggle('hidden',!has); document.getElementById('b-go').classList.toggle('hidden',!has);
   if(!has) return;
   const f=bPfFolders(), all=bPfList(), cap=p=>p.slot ? pfLab(p.slot,B.pff) : '';
-  const tile=(p,fn,c,n)=>`<div class="pf-item" onclick="${fn}">${pfImg(p)}${n>1?`<i class="pf-n">${n}</i>`:''}${c?`<div class="pf-cap">${esc(c)}</div>`:''}</div>`;
+  const tile=(p,fn,c,n)=>`<div class="pf-item${!B.pfall&&B.hi&&p.slot===B.hi?' hi':''}" onclick="${fn}">${pfImg(p)}${n>1?`<i class="pf-n">${n}</i>`:''}${c?`<div class="pf-cap">${esc(c)}</div>`:''}</div>`;
   let h, shown;
   if(B.pfall){ h=all.map((p,i)=>tile(p,`bPfZoom(-1,${i})`,cap(p))); shown=0; }
   else if(f.length){ h=f.map((x,i)=>tile(x.list[0],`bPfZoom(${i},0)`,x.lab,x.list.length)); shown=f.length; }
@@ -3592,8 +3695,8 @@ function pfZoom(list,idx,info,capf){   // фото на весь экран: л�
     if(now-tap<320){ tap=0; s = s>1 ? 1 : 3; tx=0; ty=0; put(); } else tap=now; },{passive:true});
   show(idx);
 }
-async function openMaster(m){
-  B={ master:m, services:[], schedule:[], sel:[], service:null, date:null, slot:null };
+async function openMaster(m,hi){
+  B={ hi:hi||null, master:m, services:[], schedule:[], sel:[], service:null, date:null, slot:null };
   document.getElementById('b-name').textContent=m.pro_name||'Master';
   document.getElementById('b-meta').textContent='📍 '+(m.neighborhood||'NYC')+(m.bio?' · '+m.bio.slice(0,80):'');
   const [{data:svcs},{data:sched},{data:pf},{data:pff}]=await Promise.all([
@@ -3621,6 +3724,7 @@ async function openMaster(m){
   document.getElementById('b-msg').classList.toggle('hidden', guest);
   document.getElementById('c-guest').classList.toggle('hidden', !guest);
   showView('book');
+  const hiEl=document.querySelector('#b-pfgrid .pf-item.hi'); if(hiEl) setTimeout(()=>hiEl.scrollIntoView({behavior:'smooth',block:'center'}),80);
 }
 function pickService(s, el){   // тап отмечает или снимает услугу — можно выбрать несколько
   const i=B.sel.findIndex(x=>x.id===s.id);
