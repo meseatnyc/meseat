@@ -347,6 +347,7 @@
   .op-btns .btn{ width:100%; margin:0; padding:11px 4px; font-size:15px; font-weight:600; }
   .op-btns .btn.sec{ border:2px solid rgba(43,31,22,.75); color:var(--chocolate); }
   .op-btns .btn.danger{ border:2px solid var(--brick); color:var(--brick); }
+  #v-master > .mtabs .tab .ch-n.op-n{ background:var(--brick); color:#FCFAF6; }
   .pl-drow.gap{ padding:13px 0; }   /* свободное окно — такой же отрезок дня, со своей линией сверху */
   #pl-daypanel{ counter-reset:seg; }   /* отрезки дня по порядку: 1, 2, 3… — сразу видно, какое окно занято, какое свободно */
   #pl-daypanel .pl-drow{ counter-increment:seg; gap:8px; }
@@ -720,7 +721,7 @@
     <div class="tabs mtabs">
       <button class="tab active" data-t="profile" onclick="mTab('profile',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c0-4 3.6-6.2 8-6.2s8 2.2 8 6.2"/></svg><span data-i="tprofile">Profile</span></button>
       <button class="tab" data-t="services" onclick="mTab('services',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v5h-4z"/><path d="M8.5 8h7a1.5 1.5 0 0 1 1.5 1.5V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9.5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M7 13h10"/></svg><span data-i="tservices">Services</span></button>
-      <button class="tab" data-t="planner" onclick="mTab('planner',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span data-i="tplanner">Planner</span></button>
+      <button class="tab" data-t="planner" onclick="mTab('planner',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span data-i="tplanner">Planner</span><i class="ch-n op-n hidden" id="pl-tabn"></i></button>
       <button class="tab" data-t="clients" onclick="mTab('clients',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.6 6.5-5.6s6.5 2 6.5 5.6"/><path d="M15.5 5.2a3.4 3.4 0 0 1 0 6.6M18 14.9c2.1.7 3.5 2.4 3.5 5.1"/></svg><span data-i="tclients">Clients</span></button>
       <button class="tab" data-t="revenue" onclick="mTab('revenue',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.6 9.3c-.5-.9-1.4-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2 0 2.8 5.3 1.3 5.3 4.2 0 1.2-1.1 2-2.7 2-1.2 0-2.2-.5-2.7-1.4M12 6.2v1.7M12 16.1v1.7"/></svg><span data-i="trevenue">My Revenue</span></button>
       <button class="tab" data-t="chat" onclick="mTab('chat',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 21v-4H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg><span data-i="tchat">Messages</span><i class="ch-n hidden" id="ch-tabn"></i></button>
@@ -1205,7 +1206,7 @@ const D = {
  iv_phone:{en:'Client\'s phone number',ru:'Телефон клиента',es:'Teléfono del cliente'},
  iv_phonep:{en:'Add the number: the message goes to it, and only the owner of this number can open the booking.',ru:'Добавь номер: на него уйдёт сообщение, и открыть запись сможет только его владелец.',es:'Agrega el número: allí irá el mensaje y solo su dueño podrá abrir la cita.'},
  iv_next:{en:'Next',ru:'Дальше',es:'Siguiente'},
- iv_bad10:{en:'Enter a 10-digit phone number.',ru:'Введи номер из 10 цифр.',es:'Escribe un número de 10 dígitos.'},
+ iv_bad10:{en:'Enter the full phone number (with + and country code if it is not American).',ru:'Впиши номер полностью (если не американский — с + и кодом страны).',es:'Escribe el número completo (si no es de EE. UU., con + y código de país).'},
  iv_prep:{en:'Message prepared',ru:'Сообщение подготовлено',es:'Mensaje preparado'},
  iv_in:{en:'Client is in MeSeat',ru:'Клиент в MeSeat',es:'Cliente en MeSeat'},
  iv_h:{en:'Your booking',ru:'Ваша запись',es:'Su cita'},
@@ -1405,6 +1406,8 @@ function fmtPhone(v){
   return [d.slice(0,3),d.slice(3,6),d.slice(6)].filter(Boolean).join(' ');
 }
 function rawPhone(v){ return (v||'').replace(/\s+/g,''); }
+function smsNum(v){ const d=(v||'').replace(/\D/g,''), us=phoneDigits(v);   // номер для SMS: с «+» — как вписан, 10 цифр без «+» — американский
+  return /^\s*\+/.test(v||'') ? '+'+d : us.length===10 ? '+1'+us : '+'+d; }
 document.addEventListener('input',e=>{ const el=e.target; if(!el.matches||!el.matches('input[type="tel"]')) return;
   const v=el.value, f=fmtPhone(v); if(f===v) return;
   const end=el.selectionStart===v.length, before=v.slice(0,el.selectionStart).replace(/\D/g,'').length;
@@ -1768,6 +1771,7 @@ async function loadMasterDash(){
   } else vl.textContent = t('fillprofile');
   mpMark(false);
   await Promise.all([loadServices(), loadPortfolio()]);
+  plOpenLoad();   // кружок на «Расписании» виден сразу после входа
 }
 function mTab(name, btn){
   document.querySelectorAll('#v-master .tab').forEach(b=>b.classList.remove('active'));
@@ -2247,6 +2251,7 @@ async function plOpenLoad(){
 function plOpenDraw(){
   const el=document.getElementById('pl-open'), list=PL.open||[];
   el.classList.toggle('hidden',!list.length);
+  const tn=document.getElementById('pl-tabn'); tn.textContent=list.length||''; tn.classList.toggle('hidden',!list.length);
   if(!list.length){ el.innerHTML=''; PL.openShow=false; PL.openAsk=null; return; }
   const row=b=>{ const ask=PL.openAsk&&PL.openAsk.id===b.id?PL.openAsk.kind:'';
     return `<div class="op-row"><button type="button" class="op-who" onclick="clOpenBk('${b.id}','${b.date}')"><b>${clDay(b.date)}, ${fmtMin(toMin(b.start_time))}</b><span>${esc(plName(b))} · ${esc(bkSvcText(b))} · ${money(b.price_cents)}</span></button>`
@@ -2526,7 +2531,7 @@ function ivText(b,l,code){
 }
 async function ivSheet(id){
   const b=PL.bks.find(x=>x.id===id); if(!b) return;
-  if(phoneDigits(b.client_phone).length!==10){   // без номера некому отправить и нечего сверить
+  if(phoneDigits(b.client_phone).length<10){   // без номера некому отправить и нечего сверить
     plShow(`<h2>${t('iv_btn')}</h2><p class="sub">${t('iv_phonep')}</p>
       <label>${t('iv_phone')}</label><input type="tel" id="iv-phone" placeholder="+1 ..." value="${esc(fmtPhone(b.client_phone))}">
       <div class="pl-actions" style="margin-top:14px"><button class="btn full" id="iv-go" onclick="ivPhone('${b.id}')">${t('iv_next')}</button>
@@ -2538,7 +2543,7 @@ async function ivSheet(id){
   IVS={id:b.id,code:data,lang:['en','ru','es'].includes(l)?l:'en'}; ivDraw();
 }
 async function ivPhone(id){
-  const v=rawPhone(document.getElementById('iv-phone').value.trim()); if(phoneDigits(v).length!==10){ toast(t('iv_bad10')); return; }
+  const v=rawPhone(document.getElementById('iv-phone').value.trim()); if(phoneDigits(v).length<10){ toast(t('iv_bad10')); return; }
   const btn=document.getElementById('iv-go'); btn.disabled=true;
   const {error}=await db.from('bookings').update({client_phone:v}).eq('id',id); btn.disabled=false;
   if(error){ toast('⚠ '+error.message); return; }
@@ -2555,7 +2560,7 @@ function ivDraw(){
     <div class="iv-msg" id="iv-txt">${esc(txt)}</div>
     <p class="note">${t('iv_press')}</p>
     <div class="pl-actions" style="margin-top:12px">
-      <a class="btn full" id="iv-sms" href="sms:+1${phoneDigits(b.client_phone)}?&body=${encodeURIComponent(txt)}" onclick="ivMark()">${t('iv_open')}</a>
+      <a class="btn full" id="iv-sms" href="sms:${smsNum(b.client_phone)}?&body=${encodeURIComponent(txt)}" onclick="ivMark()">${t('iv_open')}</a>
       <button class="btn sec full" onclick="ivCopy()">${t('iv_copy')}</button>
       <button class="btn sec full" onclick="plApptSheet('${b.id}')">${t('plback')}</button>
     </div>`);
@@ -2998,9 +3003,10 @@ function chStart(){
   if(!CH.sub && db.channel){ try{ CH.sub=db.channel('chat-'+ME.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},p=>chGot(p&&p.new||{})).subscribe(); }catch(e){ CH.sub=null; } }
   if(!CH.timer) CH.timer=setInterval(()=>{ if(document.visibilityState==='visible') chTick(); }, 25000);
 }
-function chTick(){ if(!ME) return; if(chOpenNow()) chPull(); else chRefresh(); }
+function chTick(){ if(!ME) return; if(MYPROF&&MYPROF.role==='master') plOpenLoad(); if(chOpenNow()) chPull(); else chRefresh(); }
 function chGot(m){ if(chOpenNow() && m.chat_id===CH.cur.id) chPull(); else chRefresh(); }
 function chStop(){ if(CH.sub){ try{ db.removeChannel(CH.sub); }catch(e){} } if(CH.timer) clearInterval(CH.timer); chPhotoDrop();
+  PL.open=[]; plOpenDraw();
   Object.assign(CH,{ list:[], cur:null, msgs:[], back:null, names:{}, urls:{}, sub:null, timer:null, qp:null, busy:false }); }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') chTick(); });
 
