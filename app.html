@@ -91,6 +91,8 @@
   .pf-row { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 14px; padding:17px 16px; background:var(--card); border:2px solid rgba(43,31,22,.72); border-radius:14px; font:inherit; font-size:17px; font-weight:600; color:var(--chocolate); cursor:pointer; text-align:left; }
   .pf-row svg { width:26px; height:26px; fill:none; stroke:var(--chocolate); stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
   .pf-row span { flex:1; } .pf-row b { font-size:24px; line-height:1; }
+  #cl-total { margin:0 2px 10px; font-family:var(--fu); font-size:16px; font-weight:600; color:var(--chocolate); }
+  #cl-total b { font-family:var(--ft); font-size:21px; font-weight:500; color:var(--bronze); margin-left:4px; }
   #cl-q { width:100%; box-sizing:border-box; margin:0 0 12px; padding:14px; font:inherit; font-size:16px; color:var(--chocolate); background:#fff; border:2px solid rgba(43,31,22,.72); border-radius:12px; -webkit-appearance:none; }
   #cl-listbox { padding-right:30px; }
   #cl-abc { position:fixed; right:max(2px, calc(50% - 240px)); top:136px; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:20; display:flex; flex-direction:column; justify-content:center; pointer-events:none; }
@@ -922,6 +924,7 @@
     <div id="mt-clients" class="hidden">
       <div id="cl-listbox">
         <input type="search" id="cl-q" data-ph="clsearch" placeholder="Name or phone" autocomplete="off" oninput="CL.shown=30; clDraw()">
+        <p id="cl-total" class="hidden"></p>
         <div class="card" id="cl-list"><span class="spin"></span></div>
         <nav id="cl-abc"></nav>
       </div>
@@ -1012,6 +1015,7 @@ const D = {
  pfworks:{en:'Photos of my work',ru:'Фото работ',es:'Fotos de mis trabajos'},
  clsearch:{en:'Name or phone',ru:'Имя или телефон',es:'Nombre o teléfono'},
  clempty:{en:'No clients yet. They appear here after the first booking.',ru:'Клиентов пока нет. Они появятся здесь после первой записи.',es:'Aún no hay clientes. Aparecerán aquí después de la primera cita.'},
+ cltotal:{en:'Clients in all',ru:'Всего клиентов',es:'Clientes en total'},
  clnone:{en:'Nobody found',ru:'Никого не нашлось',es:'No se encontró a nadie'},
  clnext:{en:'Next',ru:'Ближайшая',es:'Próxima'}, cllast:{en:'Last',ru:'Последняя',es:'Última'},
  clcount:{en:'bookings',ru:'записей',es:'citas'}, clmore:{en:'Show more',ru:'Показать ещё',es:'Mostrar más'},
@@ -3176,6 +3180,7 @@ function clFind(){
 function clDraw(){
   if(CL.key){ clCard(); return; }
   const all=clFind(), box=document.getElementById('cl-list'), abc=document.getElementById('cl-abc'), letters=[];
+  const tot=document.getElementById('cl-total'); tot.classList.toggle('hidden', !CL.list.length); tot.innerHTML=esc(t('cltotal'))+': <b>'+CL.list.length+'</b>';
   if(!all.length){ abc.innerHTML=''; box.innerHTML=`<p class="note" style="font-size:15px">${t(CL.list.length?'clnone':'clempty')}</p>`; return; }
   box.innerHTML=all.map(c=>{ const l=clLetter(c.name), first=!letters.includes(l); if(first) letters.push(l);
     return (first?`<div class="cl-letter" data-l="${esc(l)}">${esc(l)}</div>`:'')
