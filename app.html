@@ -328,6 +328,25 @@
   .pl-drow .dt{ font-size:12.5px; font-weight:600; color:var(--chocolate); width:124px; flex:none; padding-top:3px; white-space:nowrap; }
   .pl-drow .dn{ font-size:15.5px; font-weight:500; }
   .pl-drow .dsvc{ font-size:13px; color:#4A3D30; margin-top:3px; }
+  .pl-drow .dbody{ flex:1; min-width:0; }
+  .pl-drow .dhead{ display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; }
+  .pl-drow .status{ font-style:normal; font-size:12px; font-weight:600; padding:3px 9px; border:1.5px solid; border-radius:999px; white-space:nowrap; }
+  .pl-drow .status.confirmed{ color:#5C6E3F; border-color:rgba(92,110,63,.85); }
+  .pl-drow .status.completed{ color:#6A510F; border-color:rgba(106,81,15,.8); }
+  .pl-drow .status.cancelled_client, .pl-drow .status.cancelled_master, .pl-drow .status.no_show{ color:var(--brick); border-color:rgba(155,59,46,.75); }
+  #pl-open{ margin-bottom:14px; border:2.5px solid var(--brick); border-radius:14px; overflow:hidden; background:var(--milk); }
+  .op-head{ display:flex; width:100%; justify-content:space-between; align-items:center; gap:10px; background:var(--brick); color:#FCFAF6; border:0; font:inherit; font-size:15px; line-height:18px; padding:5px 14px; text-align:left; cursor:pointer; }
+  .op-head i{ font-style:normal; font-size:16px; }
+  .op-list{ padding:0 14px 6px; }
+  .op-hint{ margin:10px 0; font-size:15px; color:var(--chocolate); }
+  .op-row{ padding:12px 0; border-top:2.5px solid rgba(43,31,22,.6); }
+  .op-who{ display:block; width:100%; background:none; border:0; padding:0 0 10px; font:inherit; color:var(--chocolate); text-align:left; cursor:pointer; }
+  .op-who b, .op-who span{ display:block; font-size:16px; } .op-who span{ margin-top:3px; font-size:15px; }
+  .op-btns{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .op-btns.two{ grid-template-columns:repeat(2,1fr); }
+  .op-btns .btn{ width:100%; margin:0; padding:11px 4px; font-size:15px; font-weight:600; }
+  .op-btns .btn.sec{ border:2px solid rgba(43,31,22,.75); color:var(--chocolate); }
+  .op-btns .btn.danger{ border:2px solid var(--brick); color:var(--brick); }
   .pl-drow.gap{ padding:13px 0; }   /* свободное окно — такой же отрезок дня, со своей линией сверху */
   #pl-daypanel{ counter-reset:seg; }   /* отрезки дня по порядку: 1, 2, 3… — сразу видно, какое окно занято, какое свободно */
   #pl-daypanel .pl-drow{ counter-increment:seg; gap:8px; }
@@ -761,6 +780,7 @@
 
     <!-- ── PLANNER (Расписание) ── -->
     <div id="mt-planner" class="hidden">
+      <div id="pl-open" class="hidden"></div>
       <div class="card">
         <div class="hqw pl-modesw"><button type="button" class="hq" onclick="this.closest('.hqw').classList.toggle('on')" aria-label="?">?</button>
         <div class="pl-modes">
@@ -1105,6 +1125,10 @@ const D = {
  st_cancelled_client:{en:'Cancelled by client',ru:'Отменено клиентом',es:'Cancelada por la clienta'},
  st_cancelled_master:{en:'Cancelled by master',ru:'Отменено мастером',es:'Cancelada por la manicurista'},
  st_no_show:{en:'No-show',ru:'Неявка',es:'Ausencia'},
+ st_cancelled:{en:'Cancelled',ru:'Отменено',es:'Cancelada'},
+ opn_title:{en:'Unclosed visits',ru:'Не закрыто визитов',es:'Visitas sin cerrar'},
+ opn_hint:{en:'Mark each one: completed, no-show or cancelled.',ru:'Отметь каждый: выполнено, неявка или отмена.',es:'Marca cada una: completada, ausencia o cancelada.'},
+ opn_cancel:{en:'Cancel',ru:'Отменить',es:'Cancelar'},
  /* placeholders */
  phname:{en:'First and last name',ru:'Имя и фамилия',es:'Nombre y apellido'},
  phemail:{en:'you@email.com',ru:'you@email.com',es:'tu@email.com'},
@@ -2193,8 +2217,40 @@ async function plLoad(){
   const ids=[...new Set(PL.bks.map(x=>x.client_id).filter(Boolean))].filter(id=>!PL.names[id]);
   if(ids.length){ const {data}=await db.from('profiles').select('id,full_name').in('id',ids); (data||[]).forEach(p=>PL.names[p.id]=p.full_name); }
 }
+/* ── незакрытые визиты: время прошло, а статус всё ещё «подтверждена». Полоса висит, пока список не пуст ── */
+async function plOpenLoad(){
+  const now=nyNow();
+  const {data,error}=await db.from('bookings').select(BK_SEL).eq('master_id',ME.id).eq('status','confirmed').lte('date',now.iso).order('date').order('id');
+  if(error) return;   // при обрыве связи прежний список остаётся на экране
+  PL.open=(data||[]).filter(b=>b.date<now.iso||toMin(b.start_time)+bkDur(b)<=now.min)
+    .sort((a,b)=>(a.date+a.start_time).localeCompare(b.date+b.start_time));
+  const ids=[...new Set(PL.open.map(x=>x.client_id).filter(Boolean))].filter(id=>!PL.names[id]);
+  if(ids.length){ const r=await db.from('profiles').select('id,full_name').in('id',ids); (r.data||[]).forEach(p=>PL.names[p.id]=p.full_name); }
+  plOpenDraw();
+}
+function plOpenDraw(){
+  const el=document.getElementById('pl-open'), list=PL.open||[];
+  el.classList.toggle('hidden',!list.length);
+  if(!list.length){ el.innerHTML=''; PL.openShow=false; PL.openAsk=null; return; }
+  const row=b=>{ const ask=PL.openAsk&&PL.openAsk.id===b.id?PL.openAsk.kind:'';
+    return `<div class="op-row"><button type="button" class="op-who" onclick="clOpenBk('${b.id}','${b.date}')"><b>${clDay(b.date)}, ${fmtMin(toMin(b.start_time))}</b><span>${esc(plName(b))} · ${esc(bkSvcText(b))} · ${money(b.price_cents)}</span></button>`
+    +(ask?`<p class="pl-ask">${t('plq_'+ask)}</p><div class="op-btns two"><button type="button" class="btn${ask==='done'?'':' danger'}" onclick="this.disabled=true;plOpenDo('${b.id}','${b.date}','${ask}')">${t('plyes_'+ask)}</button><button type="button" class="btn sec" onclick="plOpenAsk('${b.id}','')">${t('plno')}</button></div>`
+      :`<div class="op-btns"><button type="button" class="btn" onclick="plOpenAsk('${b.id}','done')">${t('st_completed')}</button><button type="button" class="btn sec" onclick="plOpenAsk('${b.id}','no_show')">${t('st_no_show')}</button><button type="button" class="btn danger" onclick="plOpenAsk('${b.id}','cancel')">${t('opn_cancel')}</button></div>`)
+    +'</div>'; };
+  el.innerHTML=`<button type="button" class="op-head" aria-expanded="${!!PL.openShow}" onclick="plOpenToggle()"><b>${t('opn_title')}: ${list.length}</b><i>${PL.openShow?'▴':'▾'}</i></button>`
+    +(PL.openShow?`<div class="op-list"><p class="op-hint">${t('opn_hint')}</p>${list.map(row).join('')}</div>`:'');
+}
+function plOpenToggle(){ PL.openShow=!PL.openShow; PL.openAsk=null; plOpenDraw(); }
+function plOpenAsk(id,kind){ PL.openAsk=kind?{id,kind}:null; plOpenDraw(); }
+async function plOpenDo(id,date,kind){   // сначала загружается весь тот день: при «Выполнено» длительность сверяется со следующей записью
+  const mode=PL.mode, was=PL.date; PL.mode='day'; PL.date=date;
+  await plLoad(); PL.mode=mode; PL.date=was||date;
+  PL.openAsk=null;
+  await plSetBk(id, kind==='cancel'?'cancelled_master':kind==='done'?'completed':'no_show');
+}
 async function renderPlanner(){
   if(clOpen()) clLoad();
+  plOpenLoad();
   if(!PL.date) PL.date=nyNow().iso;
   const body=document.getElementById('pl-body');
   body.style.minHeight=body.offsetHeight+'px';   // пока грузится, высота держится — экран не съезжает при переключении режима
@@ -2372,28 +2428,33 @@ function plDayPanel(di){
   const dt=plD(di), win=plWin(di), bks=plDayBks(di);
   let h=`<div class="sect" style="margin-top:0">${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]}</div>`;
   const past=di<nyNow().iso;   // у прошедшего дня кнопки «Выходной» нет; «Открыть день» остаётся — внести забытый визит
-  const bkRow=(b,st,dur)=>`<div class="pl-drow" onclick="plApptSheet('${b.id}')" style="cursor:pointer"><div class="dt">${fmtMin(st)}–${fmtMin(st+dur)}</div><div><div class="dn">${esc(plName(b))}</div><div class="dsvc">${bkSvcList(b).map(esc).join('<br>')} · ${money(b.price_cents)}</div></div></div>`;
+  const stWord=b=>t(/^cancelled/.test(b.status)?'st_cancelled':'st_'+b.status);
+  const bkRow=(b,st,dur)=>`<div class="pl-drow bk" onclick="plApptSheet('${b.id}')" style="cursor:pointer"><div class="dt">${fmtMin(st)}–${fmtMin(st+dur)}</div><div class="dbody"><div class="dhead"><div class="dn">${esc(plName(b))}</div><i class="status ${b.status}">${stWord(b)}</i></div><div class="dsvc">${bkSvcList(b).map(esc).join('<br>')} · ${money(b.price_cents)}</div></div></div>`;
   const acts=`<div class="pl-actions" style="margin-top:10px"><button class="btn${past?' full':''}" onclick="PL.date='${di}';plMode('day')">${t('plopenday')}</button>${past?'':`<button class="btn sec" onclick="plDayOffSheet('${di}')">${t('pldayoff')}</button>`}</div>`;
+  const gone=PL.bks.filter(b=>b.date===di&&/^cancelled/.test(b.status));   // отменённые видны в списке, но время они не занимают
+  const put=(list,st,html)=>list.push({st,html}), join=list=>list.sort((a,b)=>a.st-b.st).map(x=>x.html).join('');   // всё по порядку времени
   if(!win){   // выходной: записи, сделанные мастером вручную, всё равно показываем и открываем
-    h+=`<p class="note">${t('offday')}</p>`+bks.map(b=>bkRow(b,toMin(b.start_time),bkDur(b))).join('')+acts;
+    const off=[]; bks.concat(gone).forEach(b=>put(off,toMin(b.start_time),bkRow(b,toMin(b.start_time),bkDur(b))));
+    h+=`<p class="note">${t('offday')}</p>`+join(off)+acts;
     p.innerHTML=h; return; }
   // закрытое для клиентов время без записи: «Личное время» и перерыв — ни в «свободно», ни в свободные окна оно не идёт
   const dr=PL.sched.find(x=>x.weekday===dt.getDay()), stops=plDayBlocks(di).map(([a,b])=>({st:a,en:b}));
   if(dr&&dr.break_start&&dr.break_min) stops.push({st:toMin(dr.break_start),en:toMin(dr.break_start)+dr.break_min});
   const line=bks.map(b=>({st:toMin(b.start_time),en:toMin(b.start_time)+bkDur(b),b})).concat(stops).sort((x,y)=>x.st-y.st);
-  let cursor=win[0], rows='', busy=0;
+  let cursor=win[0], busy=0; const rows=[];
+  gone.forEach(b=>put(rows,toMin(b.start_time),bkRow(b,toMin(b.start_time),bkDur(b))));
   const slotLen=(MYMASTER&&MYMASTER.slot_min)||0;   // «Время на одного клиента»: свободный кусок короче него — не целое окно, пишем, сколько минут
   const grid=[];   // начала окон: та же сетка, что у клиента при записи
   if(slotLen){ const bs=(dr&&dr.break_start&&dr.break_min)?toMin(dr.break_start):null;
     for(let i=1;i<200;i++){ let m=win[0]+i*slotLen; if(bs!==null&&m>=bs) m+=dr.break_min; if(m>=win[1]) break; grid.push(m); } }
   const gap1=(a,b)=>`<div class="pl-drow gap"><div class="dt">${fmtMin(a)}–${fmtMin(b)}</div><div><div class="dn">${t('plfreeslot')}${slotLen&&(b-a)<slotLen?' · '+(b-a)+' '+t('minshort'):''}</div></div></div>`;
-  const gap=(a,b)=>{ let o='', c=a; grid.forEach(g=>{ if(g>c&&g<b){ o+=gap1(c,g); c=g; } }); return o+gap1(c,b); };   // каждое окно — своя строка
+  const gap=(a,b)=>{ let c=a; grid.forEach(g=>{ if(g>c&&g<b){ put(rows,c,gap1(c,g)); c=g; } }); put(rows,c,gap1(c,b)); };   // каждое окно — своя строка
   line.forEach(x=>{ busy+=Math.max(0,Math.min(x.en,win[1])-Math.max(cursor,x.st));   // наложенное не считаем дважды, вне рабочих часов — не считаем вовсе
-    if(Math.min(x.st,win[1])-cursor>=15) rows+=gap(cursor,Math.min(x.st,win[1]));
-    if(x.b) rows+=bkRow(x.b,x.st,x.en-x.st);
+    if(Math.min(x.st,win[1])-cursor>=15) gap(cursor,Math.min(x.st,win[1]));
+    if(x.b) put(rows,x.st,bkRow(x.b,x.st,x.en-x.st));
     cursor=Math.max(cursor,x.en); });
-  if(win[1]-cursor>=15) rows+=gap(cursor,win[1]);
-  h+=rows || `<p class="note" style="margin-top:0">${t('plnogaps')}</p>`;   // строка «N записей · свободно X h» убрана: записи и окна и так видны
+  if(win[1]-cursor>=15) gap(cursor,win[1]);
+  h+=join(rows) || `<p class="note" style="margin-top:0">${t('plnogaps')}</p>`;   // строка «N записей · свободно X h» убрана: записи и окна и так видны
   h+=acts;
   p.innerHTML=h;
 }
