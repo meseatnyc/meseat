@@ -1547,11 +1547,11 @@ function attendRender(){
   go.textContent=t(s==='error'?'at_retry':'at_open');
   go.onclick = s==='error' ? ()=>attendConfirm(ATT.code) : attendDone;
 }
-function attendDone(){ try{ history.replaceState(null,'',location.pathname); }catch(e){} ATT=null; boot(); }
+function attendDone(){ try{ history.replaceState(history.state,'',location.pathname); }catch(e){} ATT=null; boot(); }
 
 /* ── запись, которую мастер сделал сам и отправил клиенту: app.html?i=<код>. До входа видны только мастер, услуги, день, время и цена ── */
 let INV, INVD=null;   // INV — код из ссылки; INVD — что база ответила по нему
-function inviteClean(){ INV=''; INVD=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} }
+function inviteClean(){ INV=''; INVD=null; try{ history.replaceState(history.state,'',location.pathname); }catch(e){} }
 async function inviteLoad(){
   let r=null; try{ const x=await db.rpc('invite_show',{p_code:INV}); if(!x.error) r=x.data; }catch(e){}
   INVD=r||{state:'error'};
@@ -1602,7 +1602,7 @@ async function inviteAccept(){
 /* ── личная ссылка мастера: meseat.nyc/<адрес> (404.html переводит на app.html?m=<адрес>) ── */
 let LINK, LINKM=null, PEND=null, LKE=null;   // LINK — адрес из ссылки; LINKM — мастер, которого смотрит гость; PEND — выбор гостя до входа; LKE — правка адреса в Профиле
 const LK_HOST='meseat.nyc/';
-function linkClean(){ LINK=''; LINKM=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} }
+function linkClean(){ LINK=''; LINKM=null; try{ history.replaceState(history.state,'',location.pathname); }catch(e){} }
 async function linkOpen(){   // true — показана страница мастера (или «страница недоступна»); false — идём обычным путём
   const slug=LINK; let m=null, lerr=null;
   try{ const r=await db.from('masters').select('*').eq('slug',slug).maybeSingle(); m=r.data||null; lerr=r.error; }catch(e){ lerr=e; }   // без входа база отдаёт только проверенных мастеров
@@ -3521,6 +3521,54 @@ function swipeBackBtn(){
     if(dx>=70 && dx>Math.abs(dy)*1.5 && dt<700){ const b=swipeBackBtn(); if(b) b.click(); }
   }, {passive:true});
 })();
+
+/* жест браузера «назад» (в Safari — от левой кромки): каждый экран с кнопкой «Назад», открытая шторка и фото на весь экран — отдельный шаг истории,
+   поэтому жест закрывает верхнее из них, а не уводит с сайта. На главных вкладках шагов нет — там жест обычный.
+   Экраны об истории не знают: здесь после каждого изменения число открытых слоёв сверяется с числом шагов. */
+const NAV={ pos:0, busy:false, off:false, touch:0, timer:null };
+function navDepth(){   // сколько слоёв открыто поверх главного экрана
+  const on=id=>!document.getElementById(id).classList.contains('hidden');
+  const under=v=> v==='book' ? +on('b-back') : v==='master' ? +(on('mt-portfolio') || (on('mt-clients')&&on('cl-card'))) : 0;
+  let n=0;
+  if(on('v-chat')) n=1+under(CH.back||'');
+  else if(on('v-book')) n=under('book');
+  else if(on('v-master')) n=under('master');
+  else if(on('v-forgot')) n=1+(+on('a-linkback'));
+  else if(on('v-auth')) n=+on('a-linkback');
+  if(document.getElementById('pl-sheet').classList.contains('open')) n++;
+  if(document.querySelector('.ch-zoom')) n++;
+  return n;
+}
+function navCloseTop(){
+  const z=document.querySelector('.ch-zoom .ch-zx'); if(z){ z.click(); return; }
+  if(document.getElementById('pl-sheet').classList.contains('open')){ plHide(); return; }
+  const b=swipeBackBtn(); if(b) b.click();
+}
+function navGo(n){   // лишние шаги убираются; ответ браузера приходит в popstate
+  NAV.busy=true; clearTimeout(NAV.timer);
+  NAV.timer=setTimeout(()=>{ NAV.busy=false; NAV.pos=(history.state&&history.state.ms)||0; }, 1000);
+  history.go(-n);
+}
+function navSync(){
+  if(NAV.off || NAV.busy) return;
+  const d=navDepth();
+  try{
+    if(d<NAV.pos) navGo(NAV.pos-d);
+    else if(d>NAV.pos && Date.now()-NAV.touch<8000)   // шаг, добавленный без касания, Safari пропускает — такой ждёт первого касания
+      while(NAV.pos<d){ history.pushState({ms:NAV.pos+1},'',location.href); NAV.pos++; }
+  }catch(e){ NAV.off=true; NAV.busy=false; }
+}
+window.addEventListener('popstate',e=>{
+  if(NAV.off) return;
+  const mine=NAV.busy; NAV.busy=false; clearTimeout(NAV.timer);
+  NAV.pos=(e.state&&e.state.ms)||0;
+  if(!NAV.pos && LINK==='' && INV==='' && /[?&][cmi]=/.test(location.search)) try{ history.replaceState(history.state,'',location.pathname); }catch(x){}   // уже отработавшая ссылка не должна сработать снова при обновлении
+  if(!mine) for(let i=0; i<6 && navDepth()>NAV.pos; i++) navCloseTop();
+  navSync();
+});
+['touchend','click','keydown'].forEach(k=>document.addEventListener(k,()=>{ NAV.touch=Date.now(); navSync(); },{capture:true,passive:true}));
+new MutationObserver(navSync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+try{ history.scrollRestoration='manual'; NAV.pos=(history.state&&history.state.ms)||0; if(NAV.pos) navGo(NAV.pos); }catch(e){ NAV.off=true; NAV.busy=false; }   // страницу обновили на внутреннем экране: открывается главный, лишние шаги убираются
 
 /* start */
 try{ const sl=localStorage.getItem('meseat_lang'); if(sl && sl!==L && ['en','es','ru'].includes(sl)) setLang(sl); }catch(e){}
