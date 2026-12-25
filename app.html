@@ -1206,7 +1206,7 @@ const D = {
  iv_phone:{en:'Client\'s phone number',ru:'Телефон клиента',es:'Teléfono del cliente'},
  iv_phonep:{en:'Add the number: the message goes to it, and only the owner of this number can open the booking.',ru:'Добавь номер: на него уйдёт сообщение, и открыть запись сможет только его владелец.',es:'Agrega el número: allí irá el mensaje y solo su dueño podrá abrir la cita.'},
  iv_next:{en:'Next',ru:'Дальше',es:'Siguiente'},
- iv_bad10:{en:'Enter a 10-digit phone number.',ru:'Введи номер из 10 цифр.',es:'Escribe un número de 10 dígitos.'},
+ iv_bad10:{en:'Enter the full phone number (with + and country code if it is not American).',ru:'Впиши номер полностью (если не американский — с + и кодом страны).',es:'Escribe el número completo (si no es de EE. UU., con + y código de país).'},
  iv_prep:{en:'Message prepared',ru:'Сообщение подготовлено',es:'Mensaje preparado'},
  iv_in:{en:'Client is in MeSeat',ru:'Клиент в MeSeat',es:'Cliente en MeSeat'},
  iv_h:{en:'Your booking',ru:'Ваша запись',es:'Su cita'},
@@ -1406,6 +1406,8 @@ function fmtPhone(v){
   return [d.slice(0,3),d.slice(3,6),d.slice(6)].filter(Boolean).join(' ');
 }
 function rawPhone(v){ return (v||'').replace(/\s+/g,''); }
+function smsNum(v){ const d=(v||'').replace(/\D/g,''), us=phoneDigits(v);   // номер для SMS: с «+» — как вписан, 10 цифр без «+» — американский
+  return /^\s*\+/.test(v||'') ? '+'+d : us.length===10 ? '+1'+us : '+'+d; }
 document.addEventListener('input',e=>{ const el=e.target; if(!el.matches||!el.matches('input[type="tel"]')) return;
   const v=el.value, f=fmtPhone(v); if(f===v) return;
   const end=el.selectionStart===v.length, before=v.slice(0,el.selectionStart).replace(/\D/g,'').length;
@@ -2529,7 +2531,7 @@ function ivText(b,l,code){
 }
 async function ivSheet(id){
   const b=PL.bks.find(x=>x.id===id); if(!b) return;
-  if(phoneDigits(b.client_phone).length!==10){   // без номера некому отправить и нечего сверить
+  if(phoneDigits(b.client_phone).length<10){   // без номера некому отправить и нечего сверить
     plShow(`<h2>${t('iv_btn')}</h2><p class="sub">${t('iv_phonep')}</p>
       <label>${t('iv_phone')}</label><input type="tel" id="iv-phone" placeholder="+1 ..." value="${esc(fmtPhone(b.client_phone))}">
       <div class="pl-actions" style="margin-top:14px"><button class="btn full" id="iv-go" onclick="ivPhone('${b.id}')">${t('iv_next')}</button>
@@ -2541,7 +2543,7 @@ async function ivSheet(id){
   IVS={id:b.id,code:data,lang:['en','ru','es'].includes(l)?l:'en'}; ivDraw();
 }
 async function ivPhone(id){
-  const v=rawPhone(document.getElementById('iv-phone').value.trim()); if(phoneDigits(v).length!==10){ toast(t('iv_bad10')); return; }
+  const v=rawPhone(document.getElementById('iv-phone').value.trim()); if(phoneDigits(v).length<10){ toast(t('iv_bad10')); return; }
   const btn=document.getElementById('iv-go'); btn.disabled=true;
   const {error}=await db.from('bookings').update({client_phone:v}).eq('id',id); btn.disabled=false;
   if(error){ toast('⚠ '+error.message); return; }
@@ -2558,7 +2560,7 @@ function ivDraw(){
     <div class="iv-msg" id="iv-txt">${esc(txt)}</div>
     <p class="note">${t('iv_press')}</p>
     <div class="pl-actions" style="margin-top:12px">
-      <a class="btn full" id="iv-sms" href="sms:+1${phoneDigits(b.client_phone)}?&body=${encodeURIComponent(txt)}" onclick="ivMark()">${t('iv_open')}</a>
+      <a class="btn full" id="iv-sms" href="sms:${smsNum(b.client_phone)}?&body=${encodeURIComponent(txt)}" onclick="ivMark()">${t('iv_open')}</a>
       <button class="btn sec full" onclick="ivCopy()">${t('iv_copy')}</button>
       <button class="btn sec full" onclick="plApptSheet('${b.id}')">${t('plback')}</button>
     </div>`);
