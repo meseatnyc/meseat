@@ -224,6 +224,10 @@
   .pf-zb span { font-size:15.5px; }
   .pf-zb .btn { margin-top:9px; font-weight:600; }
   .pf-zoom.zin .pf-zb, .pf-zoom.zin .pf-zn { display:none; }
+  /* «Хочу так же»: фото у записи — в подтверждении у клиента и в карточке записи у мастера */
+  .pf-want { display:flex; align-items:center; gap:12px; width:100%; margin:10px 0 4px; padding:8px 10px; background:var(--milk); border:1.5px solid rgba(43,31,22,.6); border-radius:12px; font-family:var(--fu); font-size:15.5px; font-weight:600; color:var(--chocolate); text-align:left; cursor:pointer; }
+  .pf-want img { width:64px; height:64px; object-fit:cover; border-radius:9px; border:1.5px solid rgba(43,31,22,.45); background:#E4DDCC; flex:none; }
+  .pf-want small { display:block; font-size:13.5px; font-weight:500; color:#4A3D30; margin-top:2px; }
 
   .toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:var(--chocolate); color:var(--milk); padding:12px 20px; border-radius:12px; font-size:13.5px; box-shadow:0 8px 24px rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:opacity .25s; z-index:99; max-width:90%; text-align:center; }
   .toast.show { opacity:1; }
@@ -734,6 +738,7 @@
     <div class="card hidden" id="b-confirm">
       <div class="sect" style="margin-top:0" id="c-title" data-i="confirmtitle">Confirm booking</div>
       <div class="bk-row"><div><div class="t1" id="c-line1"></div><div class="t2" id="c-line2"></div></div><div class="p" id="c-price" style="font-family:var(--ft);font-size:22px"></div></div>
+      <div class="pf-want hidden" id="c-want" style="cursor:default"></div>
       <p class="note" data-i="holdnote">You pay the master directly at your visit. Card payment in the app is coming later.</p>
       <p class="note hidden" id="c-guest" style="font-weight:600;color:var(--ink)" data-i="lk_gnote">To book, sign in or create an account. Your choice will be kept.</p>
       <button class="btn gold" id="c-go" onclick="confirmBooking()" data-i="bookbtn">Book this slot</button>
@@ -1324,6 +1329,8 @@ const D = {
  toomany:{en:'Maximum 10 photos at once.',ru:'Максимум 10 фото за раз.',es:'Máximo 10 fotos a la vez.'},
  bgo:{en:'Book now',ru:'Записаться',es:'Reservar'}, pfall:{en:'All works',ru:'Все работы',es:'Todos los trabajos'}, pfless:{en:'Show less',ru:'Свернуть',es:'Ver menos'},
  pfwant:{en:'I want this',ru:'Хочу так же',es:'Quiero esto'},
+ pfwantc:{en:'Your master will see this photo.',ru:'Мастер увидит это фото.',es:'Tu manicurista verá esta foto.'},
+ pfwantm:{en:'The client wants this',ru:'Клиент хочет так же',es:'La clienta quiere esto'}, pfwantmt:{en:'Tap to see the photo larger.',ru:'Нажми, чтобы рассмотреть фото.',es:'Toca para ver la foto más grande.'},
  pfshow:{en:'Showcase',ru:'Витрина',es:'Vitrina'}, pfallh:{en:'All photos',ru:'Все фото',es:'Todas las fotos'}, pfof:{en:'of',ru:'из',es:'de'},
  pfshownote:{en:'Nine folders. A client sees the covers and swipes through the photos inside. Tap a folder to add photos.',ru:'Девять папок. Клиент видит обложки, а внутри листает все фото папки. Нажми на папку, чтобы добавить фото.',es:'Nueve carpetas. La clienta ve las portadas y dentro desliza todas las fotos. Toca una carpeta para añadir fotos.'},
  pfl1:{en:'Nude',ru:'Нюд',es:'Nude'}, pfl2:{en:'Red',ru:'Красный',es:'Rojo'}, pfl3:{en:'French',ru:'Френч',es:'Francesa'},
@@ -1690,7 +1697,7 @@ async function linkOpen(){   // true — показана страница ма�
   return true;
 }
 function linkAuth(signin){   // гость нажал «Записаться» или «Войти»
-  PEND = (B.master && B.sel.length && B.date && B.slot!=null) ? { slug:LINK, ids:B.sel.map(x=>x.id), date:B.date, slot:B.slot } : null;
+  PEND = (B.master && B.sel.length && B.date && B.slot!=null) ? { slug:LINK, ids:B.sel.map(x=>x.id), date:B.date, slot:B.slot, want:bWant()?B.want.id:null } : null;
   showView('auth'); authTab(signin?'in':'up'); if(!signin) pickRole('client');
 }
 function linkAuthDraw(){   // на экране входа: к кому запись и на какое время
@@ -1704,7 +1711,7 @@ async function linkRestore(p){   // после входа: те же услуг�
   B.sel=p.ids.map(id=>B.services.find(x=>x.id===id)).filter(Boolean);
   if(!B.sel.some(x=>!x.is_addon)){ B.sel=[]; return; }
   document.querySelectorAll('#b-services .svc').forEach(el=>{ el.classList.toggle('sel', B.sel.some(x=>x.id===el.dataset.sid)); if(el.classList.contains('addon')) el.classList.remove('wait'); });
-  B.service=B.sel[0];
+  B.service=B.sel[0]; B.want=p.want ? (B.pf||[]).find(x=>x.id===p.want)||null : null;
   const d=plD(p.date); B.cal=new Date(d.getFullYear(), d.getMonth(), 1); bDrawMonth();
   document.getElementById('b-datecard').classList.remove('hidden');
   const day=[...document.querySelectorAll('#b-days .bcal-d.on')].find(b=>(b.getAttribute('onclick')||'').includes("'"+p.date+"'"));
@@ -2701,6 +2708,7 @@ function plApptSheet(id,ask){
   const svcHtml=its.length>1 ? its.map(x=>esc(x.name)+(x.qty>1?' ×'+x.qty:'')+' · '+money(x.price_cents)).join('<br>')+'<br>' : esc(bkSvcText(b))+' · ';
   plShow(`<h2>${esc(plName(b))}</h2>
     <p class="sub">${svcHtml}${fmtMin(st)}–${fmtMin(st+dur)} · ${money(b.price_cents)}<br>${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]} · <span class="status ${b.status}">${t('st_'+b.status)}</span>${bkAtt(b)?`<br><b>${t('att_'+bkAtt(b))}</b>`:''}${b.client_phone?`<br><a href="tel:${esc(b.client_phone)}" style="color:var(--chocolate)">${esc(fmtPhone(b.client_phone))}</a>`:''}${!b.client_id?`<br><span class="badge gold">${t('plmanual')}</span>`:b.invite_at?`<br><span class="badge gold">${t('iv_in')}</span>`:''}${!b.client_id&&b.invite_at?`<br>${t('iv_prep')}: ${ivDay(b.invite_at)}`:''}</p>
+    ${!ask&&b.client_id?`<div id="pl-want" data-b="${esc(b.id)}"></div>`:''}
     <div class="pl-actions">
       ${!ask&&!clOpen()?`<button class="btn sec full" id="pl-hist" onclick="clFrom('${b.id}')">${t('clall')}</button>`:''}
       ${!ask&&b.client_id?`<button class="btn sec full" onclick="chOpenClient('${b.client_id}')">${t('chwrite_c')}</button>`:''}
@@ -2722,6 +2730,14 @@ function plApptSheet(id,ask){
       <button class="btn danger full" onclick="plApptSheet('${b.id}','cancel')">${t('plcancel')}</button>
       <button class="btn sec full" onclick="plHide()">${t('plclose')}</button>`}
     </div>`);
+  if(!ask && b.client_id) plWant(b.id);
+}
+async function plWant(id){   // фото, на котором клиент нажал «Хочу так же»: подгружается к открытой карточке
+  try{ const {data}=await db.from('booking_wants').select('photo_id, portfolio(image_url,thumb_url)').eq('booking_id',id).maybeSingle();
+    const p=data&&data.portfolio, box=document.getElementById('pl-want');
+    if(!p || !pfUrl(p.image_url) || !box || box.dataset.b!==id) return;
+    box.innerHTML=`<button type="button" class="pf-want" data-z="${esc(pfUrl(p.image_url))}" onclick="chZoom(this.dataset.z)">${pfImg(p)}<span>${t('pfwantm')}<small>${t('pfwantmt')}</small></span></button>`;
+  }catch(e){}
 }
 /* ── «Отправить запись клиенту»: сообщение со ссылкой уходит с телефона мастера, MeSeat сам ничего не шлёт ── */
 let IVS=null;   // {id, code, lang}
@@ -3521,11 +3537,15 @@ function bPfAll(){ B.pfall=!B.pfall; bPfDraw(); if(!B.pfall) document.getElement
 function bGoSvc(){ document.getElementById('b-svccard').scrollIntoView({behavior:'smooth',block:'start'}); }
 function bPfZoom(fi,i){   // fi — номер папки на экране (−1 = все фото подряд)
   const list=fi<0 ? bPfList() : (bPfFolders()[fi]||{list:[]}).list; if(!list.length) return;
-  pfZoom(list,i,p=>{ const sv=p.service_id ? B.services.find(x=>x.id===p.service_id) : null; return sv ? {s:sv,go:()=>bPfWant(sv)} : null; }, p=>p.slot ? pfLab(p.slot,B.pff) : '');
+  pfZoom(list,i,p=>{ const sv=p.service_id ? B.services.find(x=>x.id===p.service_id) : null; return sv ? {s:sv,go:()=>bPfWant(sv,p)} : null; }, p=>p.slot ? pfLab(p.slot,B.pff) : '');
 }
-function bPfWant(sv){   // «Хочу так же»: услуга с фото уже отмечена, остаётся день и время
+function bWant(){ return B.want && !B.move && B.sel.some(x=>x.id===B.want.service_id) ? B.want : null; }   // фото идёт к записи, пока его услуга остаётся выбранной
+function bWantDraw(){ const w=bWant(), el=document.getElementById('c-want'); el.classList.toggle('hidden',!w);
+  el.innerHTML=w ? pfImg(w)+'<span>'+t('pfwant')+'<small>'+t('pfwantc')+'</small></span>' : ''; }
+function bPfWant(sv,p){   // «Хочу так же»: услуга с фото уже отмечена, остаётся день и время
   const el=document.querySelector('#b-services .svc[data-sid="'+sv.id+'"]'); if(!el) return;
   if(!B.sel.some(x=>x.id===sv.id)) pickService(sv,el);
+  B.want = B.sel.some(x=>x.id===sv.id) ? p : null;
   if(B.sel.some(x=>x.id===sv.id)) setTimeout(()=>document.getElementById('b-svccard').scrollIntoView({behavior:'smooth',block:'start'}),60);
 }
 function pfZoom(list,idx,info,capf){   // фото на весь экран: листается пальцем, два пальца приближают (до 6 раз), двойной тап приближает и возвращает
@@ -3573,7 +3593,7 @@ async function openMaster(m){
     db.from('portfolio').select('*').eq('master_id',m.id).order('created_at',{ascending:false}),
     db.from('portfolio_folders').select('*').eq('master_id',m.id) ]);
   B.services=svcSort(svcs||[]); B.schedule=sched||[];
-  B.pf=(pf||[]).filter(p=>pfUrl(p.image_url)); B.pff=pff||[]; B.pfall=false; bPfDraw();
+  B.pf=(pf||[]).filter(p=>pfUrl(p.image_url)); B.pff=pff||[]; B.pfall=false; B.want=null; bPfDraw();
   const sb=document.getElementById('b-services'); sb.innerHTML='';
   const fa=B.services.find(s=>s.is_addon);
   B.services.forEach(s=>{
@@ -3719,6 +3739,7 @@ function showConfirm(){
   document.getElementById('c-price').innerHTML=curHtml(bMoveSame() ? money(B.move.price) : bSelPrice());
   document.getElementById('c-title').textContent=t(B.move?'movetitle':'confirmtitle');
   document.getElementById('c-go').textContent=t(B.move?'movebtn':'bookbtn');
+  bWantDraw();
   document.getElementById('b-confirm').classList.remove('hidden');
   document.getElementById('b-confirm').scrollIntoView({behavior:'smooth'});
 }
@@ -3753,6 +3774,8 @@ async function confirmBookingRun(){
       const n=document.createElement('p'); n.id='b-slotmsg'; n.className='note'; n.style.cssText='color:var(--brick);font-weight:600;margin:0 0 10px'; n.textContent=t('slottaken');   // остаётся над окнами, пока клиент не выберет другой день
       document.getElementById('b-slots').before(n); n.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     toast(bkErr(error)); return; }
+  const want=bWant();   // запись уже сделана; если фото не сохранилось, запись всё равно остаётся
+  if(want && newId){ try{ await db.from('booking_wants').insert({booking_id:newId,photo_id:want.id}); }catch(e){} }
   toast('🕊 '+t('booked')+' '+bDateTxt(sentDate)+' · '+fmtMin(sentSlot));
   await loadClientHome(); showView('client'); bkFocus(newId);
 }
