@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2B1F16">
 <title>MeSeat — Beta</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
@@ -23,13 +24,20 @@
   .wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 90px; }
 
   /* header */
-  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding: 8px 0 4px; }
+  .topbar { background:var(--chocolate); color:var(--milk); box-shadow:0 3px 14px rgba(43,31,22,.22); }   /* шоколад сверху — как нижняя панель; прокручивается вместе со страницей */
+  .top { display:flex; justify-content:space-between; align-items:center; gap:10px; max-width:560px; margin:0 auto; padding:3px 16px 5px; }
+  .top .wm { text-align:center; margin-left:-9px; }   /* MeSeat и кресло — по центру над NEW YORK CITY; вся эмблема ближе к левому краю, буквы в 10px от него */
+  .top .wm .seat { margin:1px auto 0; position:relative; left:2.8px; }   /* рисунок в своём поле сдвинут влево на 2.8px */
+  .top .wm .loc { color:#E4DDCC; margin-top:2px; line-height:12px; }
+  .top .top-row > .chip, .top #lang-cur { color:var(--milk); border-color:rgba(252,250,246,.7); padding:0 11px; height:26px; position:relative; }
+  .top .top-row > .chip::after, .top #lang-cur::after { content:''; position:absolute; inset:-2px -3px; }   /* нажимать удобнее, чем кажется по высоте кнопки */
+  @media (max-width:374px){ .top .top-row > .chip, .top #lang-cur { padding:0 8px; font-size:12px; } .top { padding-left:12px; padding-right:12px; } .top .wm { margin-left:-5px; } }   /* узкий телефон: кнопки остаются в две строки */
   .wm { font-family: var(--ft); font-size: 26px; line-height: 1; }
   .wm .seat { display:block; margin-top:4px; }
   .wm { flex:none; }
   .wm .loc { display:block; white-space:nowrap; font-size: 10.5px; font-weight:600; letter-spacing:.24em; text-transform:uppercase; color:var(--muted); margin-top:6px; padding-left:.24em; }
   /* шапка на телефоне: две строки, язык — одна кнопка со списком */
-  .top-right { display:flex; flex-direction:column; align-items:flex-end; gap:8px; min-width:0; }
+  .top-right { display:flex; flex-direction:column; align-items:flex-end; gap:4px; min-width:0; }
   .top-row { display:flex; gap:6px; align-items:center; justify-content:flex-end; flex-wrap:wrap; }
   .lang-dd { position:relative; }
   .lang-menu { position:absolute; top:calc(100% + 6px); right:0; z-index:30; display:flex; flex-direction:column; gap:6px; padding:8px; background:var(--milk); border:var(--border); border-radius:14px; box-shadow:var(--shadow); }
@@ -513,8 +521,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-
+<div class="topbar">
   <div class="top">
     <div class="wm">MeSeat
       <svg class="seat" width="84" height="15" viewBox="0 0 150 26" fill="none">
@@ -524,6 +531,10 @@
       <span class="loc">New York City</span>
     </div>
     <div class="top-right">
+      <div class="top-row">
+        <button class="chip sm hidden" id="btn-mode" onclick="toggleMode()"></button>
+        <button class="chip sm hidden" id="btn-logout" onclick="logout()" data-i="logout">Log out</button>
+      </div>
       <div class="top-row">
         <span class="beta-tag">Beta</span>
         <span class="lang-dd">
@@ -535,12 +546,10 @@
           </span>
         </span>
       </div>
-      <div class="top-row">
-        <button class="chip sm hidden" id="btn-mode" onclick="toggleMode()"></button>
-        <button class="chip sm hidden" id="btn-logout" onclick="logout()" data-i="logout">Log out</button>
-      </div>
     </div>
   </div>
+</div>
+<div class="wrap">
 
   <!-- ═══ AUTH ═══ -->
   <div id="v-auth">
