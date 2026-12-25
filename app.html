@@ -2214,9 +2214,15 @@ function pfFolder(n){   // папка: её фото, загрузка, назв
     <div class="pl-actions">${room>0?`<label for="pf-file" class="btn full" onclick="PF.slot=${n};plHide()">${t('pfnew')}</label>`:''}
     ${froom>0&&free.length?`<button type="button" class="btn sec full" onclick="pfPick(${n})">${t('pfchoose')}</button>`:''}</div>
     ${a.length?`<div class="pf-grid" style="margin:14px 0 4px">${a.map((p,i)=>`<div class="pf-item" onclick="pfEdit('${esc(p.id)}')">${pfImg(p)}${i?'':`<div class="pf-cap">${t('pfcover')}</div>`}</div>`).join('')}</div><p class="note" style="margin:6px 0 8px">${t('pffoldhint')}</p>`:''}
-    <label>${t('pfname')}</label><input type="text" id="pff-name" maxlength="24" value="${esc((f&&f.label)||'')}" placeholder="${esc(t('pfl'+n))}">
-    <div class="pl-actions" style="margin-top:12px"><button type="button" class="btn full" onclick="pfRename(${n})">${t('pfsavename')}</button>
+    <label>${t('pfname')}</label><input type="text" id="pff-name" maxlength="24" value="${esc((f&&f.label)||'')}" data-was="${esc(((f&&f.label)||'').trim())}" placeholder="${esc(t('pfl'+n))}" oninput="pffState()">
+    <div class="pl-actions" style="margin-top:12px"><button type="button" class="btn full" id="pff-save" onclick="pfRename(${n})">${t('pfsavename')}</button>
     <button type="button" class="btn sec full" onclick="plHide()">${t('plclose')}</button></div>`);
+  pffState();
+}
+function pffState(){   // название не меняли — бледная «Сохранено ✓»; вписали другое — «Сохранить название»
+  const i=document.getElementById('pff-name'), b=document.getElementById('pff-save'); if(!i||!b) return;
+  const same=i.value.trim()===(i.dataset.was||'');
+  b.disabled=same; b.classList.toggle('saved',same); b.textContent=t(same?'savedok':'pfsavename');
 }
 function pfPick(n){
   plShow(`<h2>${esc(pfLab(n,PF.fold))}</h2><p class="sub">${t('pfpicksub')}</p>
