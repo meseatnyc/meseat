@@ -1343,6 +1343,7 @@ const D = {
  pfcover:{en:'Cover',ru:'Обложка',es:'Portada'}, pfmakecover:{en:'Make it the cover',ru:'Сделать обложкой',es:'Poner de portada'},
  pfiscover:{en:'This photo is the cover of its folder.',ru:'Это фото — обложка папки.',es:'Esta foto es la portada de su carpeta.'},
  pfname:{en:'Folder name',ru:'Название папки',es:'Nombre de la carpeta'}, pfsavename:{en:'Save the name',ru:'Сохранить название',es:'Guardar el nombre'},
+ pfunfold:{en:'Take it out of the folder',ru:'Убрать из папки',es:'Sacar de la carpeta'}, pfdelphoto:{en:'Delete the photo',ru:'Удалить фото',es:'Borrar la foto'},
  pfphoto:{en:'Photo',ru:'Фото',es:'Foto'}, pffolder:{en:'Folder',ru:'Папка',es:'Carpeta'}, pfnone:{en:'No folder',ru:'Без папки',es:'Sin carpeta'},
  pffoldfull:{en:'This folder is full: {n} photos. Delete or move one to add another.',ru:'Папка заполнена: {n} фото. Удали или переложи одно, чтобы добавить другое.',es:'Esta carpeta está llena: {n} fotos. Borra o mueve una para añadir otra.'},
  pfsvcl:{en:'Service for "I want this"',ru:'Услуга для «Хочу так же»',es:'Servicio para "Quiero esto"'}, pfsave:{en:'Save',ru:'Сохранить',es:'Guardar'},
@@ -2235,7 +2236,7 @@ async function pfDo(fn,then){   // одна правка за раз; после
   try{ const {error}=await fn(); if(error) toast('⚠ '+pfErr(error)); else ok=true; }catch(e){ toast('⚠ '+t('iv_err_p')); }
   PF.busy=false; await loadPortfolio(); if(ok && then) then(); else if(!ok) plHide();
 }
-function pfPlace(id,n){ pfDo(()=>db.from('portfolio').update({slot:n}).eq('id',id).eq('master_id',ME.id), ()=>pfFolder(n)); }
+function pfPlace(id,n){ pfDo(()=>db.from('portfolio').update({slot:n}).eq('id',id).eq('master_id',ME.id), ()=>n?pfFolder(n):plHide()); }
 function pfRename(n){ const v=document.getElementById('pff-name').value.trim().slice(0,24)||null;
   pfDo(()=>db.from('portfolio_folders').upsert({master_id:ME.id,slot:n,label:v},{onConflict:'master_id,slot'}), ()=>pfFolder(n)); }
 function pfCover(id){ const p=PF.rows.find(r=>r.id===id); if(!p||!p.slot) return;
@@ -2251,7 +2252,9 @@ function pfEdit(id){
   plShow(`<h2>${t('pfphoto')}</h2>${pfImg(p).replace('<img ','<img class="pf-big" ')}
     <label>${t('pffolder')}</label><select id="pfe-slot">${so}</select>${cov}
     <label>${t('pfsvcl')}</label><select id="pfe-svc">${sv}</select>
-    <div class="pl-actions" style="margin-top:16px"><button type="button" class="btn full" onclick="pfSave('${esc(p.id)}')">${t('pfsave')}</button>
+    <div class="pl-actions" style="margin-top:16px">${p.slot?`<button type="button" class="btn sec full" style="border:1.5px solid rgba(43,31,22,.6);font-weight:600" onclick="pfPlace('${esc(p.id)}',null)">${t('pfunfold')}</button>`:''}
+    <button type="button" class="btn sec full" style="border:1.5px solid var(--brick);color:var(--brick);font-weight:600" onclick="delWork('${esc(p.id)}')">${t('pfdelphoto')}</button></div>
+    <div class="pl-actions" style="margin-top:10px"><button type="button" class="btn full" onclick="pfSave('${esc(p.id)}')">${t('pfsave')}</button>
     <button type="button" class="btn sec full" onclick="plHide()">${t('plclose')}</button></div>`);
 }
 function pfSave(id){
