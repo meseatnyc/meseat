@@ -202,6 +202,28 @@
   .pf-item { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; border:var(--border); }
   .pf-item img { width:100%; height:100%; object-fit:cover; }
   .pf-del { position:absolute; top:5px; right:5px; background:rgba(43,31,22,.6); color:#fff; border:none; border-radius:50%; width:22px; height:22px; font-size:11px; cursor:pointer; }
+  /* портфолио: витрина из девяти мест, подпись на самом фото, фото на весь экран */
+  .pf-item { cursor:pointer; background:#E4DDCC; border:1.5px solid rgba(43,31,22,.45); }
+  .pf-cap { position:absolute; left:0; right:0; bottom:0; padding:14px 4px 5px; background:linear-gradient(to top, rgba(43,31,22,.5), rgba(43,31,22,0)); text-shadow:0 1px 3px rgba(43,31,22,.95), 0 0 2px rgba(43,31,22,.8); color:#FCFAF6; font-family:var(--fu); font-size:12.5px; font-weight:700; line-height:1.2;   /* её выбор 24.12, «Вид 3»: без полоски, светлая подпись по самому фото */ text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+  .pf-slot { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; border:2px dashed rgba(43,31,22,.6); background:var(--milk); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px; font-family:var(--fu); color:var(--chocolate); cursor:pointer; }
+  .pf-slot b { font-size:26px; line-height:1; font-weight:400; }
+  .pf-slot span { font-size:13px; font-weight:600; text-align:center; line-height:1.2; }
+  .pf-slot.full { border:1.5px solid rgba(43,31,22,.6); padding:0; background:#E4DDCC; }
+  .pf-slot.full img { width:100%; height:100%; object-fit:cover; }
+  .pf-n { position:absolute; top:5px; left:5px; min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:rgba(43,31,22,.72); color:#FCFAF6; font-family:var(--fu); font-style:normal; font-size:12.5px; font-weight:700; line-height:22px; text-align:center; pointer-events:none; }
+  .pf-h { display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:18px; font-weight:600; color:var(--chocolate); margin:0 0 4px; }
+  .pf-h span + span { font-size:15px; color:var(--bronze); white-space:nowrap; }
+  #mt-portfolio .note { font-size:14.5px; color:#4A3D30; }
+  .pf-big { display:block; width:132px; height:132px; object-fit:cover; border-radius:12px; border:1.5px solid rgba(43,31,22,.45); margin:4px auto 6px; background:#E4DDCC; }
+  .pl-sheet label.btn { display:block; text-align:center; text-transform:none; letter-spacing:.4px; color:var(--milk); font-size:14.5px; }
+  #b-pf .pf-grid { margin-top:0; }
+  #b-pfall { margin-top:12px; border:2px solid rgba(43,31,22,.72); font-weight:600; }
+  .pf-zoom .pf-zn { position:absolute; top:calc(25px + env(safe-area-inset-top)); left:18px; z-index:2; color:#FCFAF6; font-family:var(--fu); font-size:15px; font-weight:600; }
+  .pf-zoom .pf-zb { position:absolute; left:0; right:0; bottom:0; z-index:2; padding:12px 18px calc(16px + env(safe-area-inset-bottom)); background:rgba(43,31,22,.86); color:#FCFAF6; display:flex; flex-direction:column; gap:3px; text-align:center; font-family:var(--fu); }
+  .pf-zb b { font-size:18px; font-weight:600; }
+  .pf-zb span { font-size:15.5px; }
+  .pf-zb .btn { margin-top:9px; font-weight:600; }
+  .pf-zoom.zin .pf-zb, .pf-zoom.zin .pf-zn { display:none; }
 
   .toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:var(--chocolate); color:var(--milk); padding:12px 20px; border-radius:12px; font-size:13.5px; box-shadow:0 8px 24px rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:opacity .25s; z-index:99; max-width:90%; text-align:center; }
   .toast.show { opacity:1; }
@@ -690,8 +712,13 @@
     <button class="chip sm hidden" id="b-in" onclick="linkAuth(true)" data-i="lk_in">Already have an account? Sign in</button>
     <h1 class="h" id="b-name">Master</h1>
     <p class="sub" id="b-meta"></p>
+    <button type="button" class="btn gold hidden" id="b-go" style="margin:0 0 10px;font-weight:600" onclick="bGoSvc()" data-i="bgo">Book now</button>
     <button type="button" class="btn sec" id="b-msg" style="margin:0 0 14px" onclick="chOpenMaster(B.master.id)" data-i="chwrite_m">Message the master</button>
-    <div class="card">
+    <div class="card hidden" id="b-pf">
+      <div class="pf-grid" id="b-pfgrid"></div>
+      <button type="button" class="btn sec hidden" id="b-pfall" onclick="bPfAll()"></button>
+    </div>
+    <div class="card" id="b-svccard">
       <div class="sect" style="margin-top:0" data-i="chooseservice">Choose a service</div>
       <p class="note" style="margin:0 0 4px" data-i="bmulti">You can choose several services.</p>
       <div id="b-services"></div>
@@ -876,10 +903,16 @@
     <div id="mt-portfolio" class="hidden">
       <button type="button" class="chip back" onclick="pfBack()" data-i="plback">Back</button>
       <div class="card" style="margin-top:12px">
+        <div class="pf-h"><span data-i="pfshow">Showcase</span></div>
+        <p class="note" style="margin:0" data-i="pfshownote">Nine folders. A client sees the covers and swipes through the photos inside. Tap a folder to add photos.</p>
+        <div class="pf-grid" id="pf-show"></div>
+      </div>
+      <div class="card">
+        <div class="pf-h"><span data-i="pfallh">All photos</span><span id="pf-count"></span></div>
         <label data-i="linksvc">Link to service (for "I want this")</label>
         <select id="pf-svc"></select>
         <input type="file" id="pf-file" accept="image/*" multiple onchange="uploadWork()" style="position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none">
-        <label for="pf-file" class="btn sec" id="pf-pick" style="display:block;text-align:center;cursor:pointer;text-transform:none;letter-spacing:0" data-i="pfpick">Choose photos</label>
+        <label for="pf-file" class="btn sec" id="pf-pick" onclick="PF.slot=0" style="display:block;text-align:center;cursor:pointer;text-transform:none;letter-spacing:0" data-i="pfpick">Choose photos</label>
         <p class="note" data-i="upto10">Up to 10 photos at once. They upload right after you choose them.</p>
         <p class="note" id="pf-msg" style="font-weight:600;color:var(--ink)"></p>
         <div class="pf-grid" id="pf-grid"></div>
@@ -1289,6 +1322,25 @@ const D = {
  pfpick:{en:'Choose photos',ru:'Выбрать фото',es:'Elegir fotos'}, pfdone:{en:'Uploaded',ru:'Загружено',es:'Subidas'}, pffail:{en:'Not uploaded',ru:'Не загрузилось',es:'No se subieron'},
  uploading:{en:'Uploading',ru:'Загружаю',es:'Subiendo'},
  toomany:{en:'Maximum 10 photos at once.',ru:'Максимум 10 фото за раз.',es:'Máximo 10 fotos a la vez.'},
+ bgo:{en:'Book now',ru:'Записаться',es:'Reservar'}, pfall:{en:'All works',ru:'Все работы',es:'Todos los trabajos'}, pfless:{en:'Show less',ru:'Свернуть',es:'Ver menos'},
+ pfwant:{en:'I want this',ru:'Хочу так же',es:'Quiero esto'},
+ pfshow:{en:'Showcase',ru:'Витрина',es:'Vitrina'}, pfallh:{en:'All photos',ru:'Все фото',es:'Todas las fotos'}, pfof:{en:'of',ru:'из',es:'de'},
+ pfshownote:{en:'Nine folders. A client sees the covers and swipes through the photos inside. Tap a folder to add photos.',ru:'Девять папок. Клиент видит обложки, а внутри листает все фото папки. Нажми на папку, чтобы добавить фото.',es:'Nueve carpetas. La clienta ve las portadas y dentro desliza todas las fotos. Toca una carpeta para añadir fotos.'},
+ pfl1:{en:'Nude',ru:'Нюд',es:'Nude'}, pfl2:{en:'Red',ru:'Красный',es:'Rojo'}, pfl3:{en:'French',ru:'Френч',es:'Francesa'},
+ pfl4:{en:'Design',ru:'Дизайн',es:'Diseño'}, pfl5:{en:'Chrome',ru:'Втирка',es:'Cromo'}, pfl6:{en:'Extensions',ru:'Наращивание',es:'Extensiones'},
+ pfl7:{en:'Pedicure',ru:'Педикюр',es:'Pedicura'}, pfl8:{en:'Pedicure French',ru:'Педикюр френч',es:'Pedicura francesa'}, pfl9:{en:'Pedicure design',ru:'Педикюр дизайн',es:'Pedicura diseño'},
+ pfnew:{en:'Upload photos',ru:'Загрузить фото',es:'Subir fotos'}, pfchoose:{en:'Add from uploaded',ru:'Добавить из загруженных',es:'Añadir de las subidas'},
+ pfpicksub:{en:'Tap a photo to put it into this folder.',ru:'Нажми на фото — оно ляжет в эту папку.',es:'Toca una foto para ponerla en esta carpeta.'},
+ pffoldhint:{en:'Tap a photo to make it the cover, move it or link a service.',ru:'Нажми на фото, чтобы сделать его обложкой, переложить или привязать услугу.',es:'Toca una foto para ponerla de portada, moverla o vincular un servicio.'},
+ pfcover:{en:'Cover',ru:'Обложка',es:'Portada'}, pfmakecover:{en:'Make it the cover',ru:'Сделать обложкой',es:'Poner de portada'},
+ pfiscover:{en:'This photo is the cover of its folder.',ru:'Это фото — обложка папки.',es:'Esta foto es la portada de su carpeta.'},
+ pfname:{en:'Folder name',ru:'Название папки',es:'Nombre de la carpeta'}, pfsavename:{en:'Save the name',ru:'Сохранить название',es:'Guardar el nombre'},
+ pfphoto:{en:'Photo',ru:'Фото',es:'Foto'}, pffolder:{en:'Folder',ru:'Папка',es:'Carpeta'}, pfnone:{en:'No folder',ru:'Без папки',es:'Sin carpeta'},
+ pffoldfull:{en:'This folder is full: {n} photos. Delete or move one to add another.',ru:'Папка заполнена: {n} фото. Удали или переложи одно, чтобы добавить другое.',es:'Esta carpeta está llena: {n} fotos. Borra o mueve una para añadir otra.'},
+ pfsvcl:{en:'Service for "I want this"',ru:'Услуга для «Хочу так же»',es:'Servicio para "Quiero esto"'}, pfsave:{en:'Save',ru:'Сохранить',es:'Guardar'},
+ pffull:{en:'The limit is {n} photos. Delete one to add a new one.',ru:'Предел — {n} фото. Удали одно, чтобы добавить новое.',es:'El límite es de {n} fotos. Borra una para añadir otra.'},
+ pfdelq:{en:'Delete this photo?',ru:'Удалить это фото?',es:'¿Borrar esta foto?'}, pfdelsub:{en:'It cannot be brought back.',ru:'Вернуть его будет нельзя.',es:'No se podrá recuperar.'}, pfdel:{en:'Delete',ru:'Удалить',es:'Borrar'},
+ pfroom:{en:'There is room for {n} more.',ru:'Осталось места: {n}.',es:'Queda lugar para {n} más.'},
  plwin:{en:'Time per client',ru:'Время на одного клиента',es:'Tiempo por clienta'},
  hshort:{en:'h',ru:'ч',es:'h'},
  hw_step:{en:'{a} of 5',ru:'{a} из 5',es:'{a} de 5'},
@@ -1349,6 +1401,7 @@ function setLang(l, btn){ L=l;
   document.querySelectorAll('.lang-b').forEach(b=>b.classList.toggle('active', b.dataset.l===l));
   document.getElementById('lang-cur').textContent=l.toUpperCase()+' ▾';
   document.getElementById('lang-menu').classList.add('hidden');
+  try{ if(ME&&MYPROF&&MYPROF.role==='master') pfDraw(); if(B.pf) bPfDraw(); }catch(e){}
   tdDraw(); updateModeBtn(); updVerif();   // эти строки заполняются скриптом — переводим вместе с остальным
   if(typeof lkDraw==='function'){ lkDraw(); linkAuthDraw(); }
   document.querySelectorAll('[data-i]').forEach(el=>{ const k=el.getAttribute('data-i'); if(D[k]&&D[k][l]) el.textContent=D[k][l]; });
@@ -2111,22 +2164,124 @@ async function saveSchedule(){
   }catch(e){ toast(isNet(e)?t('nonet_sched'):'⚠ '+e.message); }
   finally{ savingSched=false; btn.disabled=false; if(btn.textContent===t('saving')) btn.textContent=label; }
 }
+/* ══ портфолио ══
+   Девять папок (slot 1–9). У фото: slot — папка (пусто = без папки), service_id — услуга для «Хочу так же», thumb_url — маленькая копия для сетки.
+   У папки (portfolio_folders): своё название (пусто = подсказка) и обложка (пусто = самое новое фото папки).
+   Клиенту показываются только адреса из хранилища MeSeat. */
+const PFN=9, PF_BASE=SB_URL+'/storage/v1/object/public/portfolio/';
+const PF={ rows:[], fold:[], max:135, fmax:15, slot:0, tb:false, busy:false };
+function pfUrl(u){ return typeof u==='string' && u.indexOf(PF_BASE)===0 ? u : ''; }
+function pfSrc(p){ return pfUrl(p.thumb_url)||pfUrl(p.image_url); }
+function pfLab(n,fold){ const f=(fold||[]).find(x=>x.slot===n); return (f && (f.label||'').trim()) || t('pfl'+n); }
+function pfIn(rows,fold,n){   // фото папки: обложка первой, дальше новые сверху
+  const a=rows.filter(p=>p.slot===n), f=(fold||[]).find(x=>x.slot===n), c=f&&f.cover_id ? a.find(p=>p.id===f.cover_id) : null;
+  return c ? [c].concat(a.filter(p=>p!==c)) : a; }
+function pfImg(p){ return `<img src="${esc(pfSrc(p))}" data-f="${esc(pfUrl(p.image_url))}" onerror="pfImgErr(this)" alt="" loading="lazy">`; }
+function pfImgErr(el){ const f=el.dataset.f; if(f && el.src!==f){ el.dataset.f=''; el.src=f; } }   // маленькая копия не открылась — показываем само фото
+function pfPath(u){ try{ return pfUrl(u) ? decodeURIComponent(u.slice(PF_BASE.length)) : ''; }catch(e){ return ''; } }
+function pfErr(e){ const m=(e&&e.message)||''; return /folder_full/.test(m) ? t('pffoldfull').replace('{n}',PF.fmax) : /portfolio_full/.test(m) ? t('pffull').replace('{n}',PF.max) : m; }
 async function loadPortfolio(){
-  const {data}=await db.from('portfolio').select('*').eq('master_id',ME.id).order('created_at',{ascending:false});
-  const g=document.getElementById('pf-grid'); g.innerHTML='';
-  (data||[]).forEach(p=>{
-    const d=document.createElement('div'); d.className='pf-item';
-    d.innerHTML=`<img src="${p.image_url}" loading="lazy"><button class="pf-del" onclick="delWork('${p.id}')">✕</button>`;
-    g.appendChild(d);
-  });
+  const [{data},{data:fold},{data:lim}]=await Promise.all([
+    db.from('portfolio').select('*').eq('master_id',ME.id).order('created_at',{ascending:false}),
+    db.from('portfolio_folders').select('*').eq('master_id',ME.id),
+    db.from('app_settings').select('key,value') ]);
+  PF.rows=data||[]; PF.fold=fold||[];
+  (lim||[]).forEach(x=>{ if(x.value>0){ if(x.key==='portfolio_max') PF.max=x.value; if(x.key==='portfolio_folder_max') PF.fmax=x.value; } });
+  pfDraw(); pfThumbs();
+}
+function pfDraw(){
+  let h='';
+  for(let n=1;n<=PFN;n++){ const a=pfIn(PF.rows,PF.fold,n), lab=esc(pfLab(n,PF.fold));
+    h+= a.length ? `<button type="button" class="pf-slot full" onclick="pfFolder(${n})">${pfImg(a[0])}<i class="pf-n">${a.length}</i><div class="pf-cap">${lab}</div></button>`
+                 : `<button type="button" class="pf-slot" onclick="pfFolder(${n})"><b>+</b><span>${lab}</span></button>`; }
+  document.getElementById('pf-show').innerHTML=h;
+  document.getElementById('pf-grid').innerHTML=PF.rows.map(p=>
+    `<div class="pf-item" onclick="pfEdit('${esc(p.id)}')">${pfImg(p)}${p.slot?`<div class="pf-cap">${esc(pfLab(p.slot,PF.fold))}</div>`:''}<button class="pf-del" onclick="event.stopPropagation();delWork('${esc(p.id)}')">✕</button></div>`).join('');
+  document.getElementById('pf-count').textContent=PF.rows.length+' '+t('pfof')+' '+PF.max;
+}
+function pfFolder(n){   // папка: её фото, загрузка, название
+  PF.slot=0;
+  const a=pfIn(PF.rows,PF.fold,n), f=PF.fold.find(x=>x.slot===n), free=PF.rows.filter(r=>!r.slot), froom=PF.fmax-a.length, room=Math.min(froom,PF.max-PF.rows.length);
+  plShow(`<h2>${esc(pfLab(n,PF.fold))}</h2><p class="sub">${a.length} ${t('pfof')} ${PF.fmax}</p>
+    ${froom<=0?`<p class="sub" style="font-weight:600">${t('pffoldfull').replace('{n}',PF.fmax)}</p>`:room<=0?`<p class="sub" style="font-weight:600">${t('pffull').replace('{n}',PF.max)}</p>`:''}
+    <div class="pl-actions">${room>0?`<label for="pf-file" class="btn full" onclick="PF.slot=${n};plHide()">${t('pfnew')}</label>`:''}
+    ${froom>0&&free.length?`<button type="button" class="btn sec full" onclick="pfPick(${n})">${t('pfchoose')}</button>`:''}</div>
+    ${a.length?`<div class="pf-grid" style="margin:14px 0 4px">${a.map((p,i)=>`<div class="pf-item" onclick="pfEdit('${esc(p.id)}')">${pfImg(p)}${i?'':`<div class="pf-cap">${t('pfcover')}</div>`}</div>`).join('')}</div><p class="note" style="margin:6px 0 8px">${t('pffoldhint')}</p>`:''}
+    <label>${t('pfname')}</label><input type="text" id="pff-name" maxlength="24" value="${esc((f&&f.label)||'')}" placeholder="${esc(t('pfl'+n))}">
+    <div class="pl-actions" style="margin-top:12px"><button type="button" class="btn full" onclick="pfRename(${n})">${t('pfsavename')}</button>
+    <button type="button" class="btn sec full" onclick="plHide()">${t('plclose')}</button></div>`);
+}
+function pfPick(n){
+  plShow(`<h2>${esc(pfLab(n,PF.fold))}</h2><p class="sub">${t('pfpicksub')}</p>
+    <div class="pf-grid" style="margin:0 0 14px">${PF.rows.filter(r=>!r.slot).map(p=>`<div class="pf-item" onclick="pfPlace('${esc(p.id)}',${n})">${pfImg(p)}</div>`).join('')}</div>
+    <div class="pl-actions"><button type="button" class="btn sec full" onclick="pfFolder(${n})">${t('plback')}</button></div>`);
+}
+async function pfDo(fn,then){   // одна правка за раз; после неё список читается заново
+  if(PF.busy) return; PF.busy=true; let ok=false;
+  try{ const {error}=await fn(); if(error) toast('⚠ '+pfErr(error)); else ok=true; }catch(e){ toast('⚠ '+t('iv_err_p')); }
+  PF.busy=false; await loadPortfolio(); if(ok && then) then(); else if(!ok) plHide();
+}
+function pfPlace(id,n){ pfDo(()=>db.from('portfolio').update({slot:n}).eq('id',id).eq('master_id',ME.id), ()=>pfFolder(n)); }
+function pfRename(n){ const v=document.getElementById('pff-name').value.trim().slice(0,24)||null;
+  pfDo(()=>db.from('portfolio_folders').upsert({master_id:ME.id,slot:n,label:v},{onConflict:'master_id,slot'}), ()=>pfFolder(n)); }
+function pfCover(id){ const p=PF.rows.find(r=>r.id===id); if(!p||!p.slot) return;
+  pfDo(()=>db.from('portfolio_folders').upsert({master_id:ME.id,slot:p.slot,cover_id:id},{onConflict:'master_id,slot'}), ()=>pfFolder(p.slot)); }
+function pfEdit(id){
+  const p=PF.rows.find(r=>r.id===id); if(!p) return;
+  const opt=(v,txt,on,off)=>`<option value="${esc(String(v))}"${on?' selected':''}${off?' disabled':''}>${esc(txt)}</option>`;
+  let so=opt('',t('pfnone'),!p.slot);
+  for(let n=1;n<=PFN;n++){ const c=PF.rows.filter(r=>r.slot===n).length; so+=opt(n,pfLab(n,PF.fold)+' · '+c+' '+t('pfof')+' '+PF.fmax,p.slot===n,c>=PF.fmax&&p.slot!==n); }
+  const sv=opt('','—',!p.service_id)+SVC_ALL.map(x=>opt(x.id,x.name,x.id===p.service_id)).join('');
+  const cov=p.slot ? (pfIn(PF.rows,PF.fold,p.slot)[0]===p ? `<p class="note" style="margin:8px 0 0;font-weight:600">${t('pfiscover')}</p>`
+    : `<button type="button" class="btn sec" style="margin-top:10px;border:1.5px solid rgba(43,31,22,.6);font-weight:600" onclick="pfCover('${esc(p.id)}')">${t('pfmakecover')}</button>`) : '';
+  plShow(`<h2>${t('pfphoto')}</h2>${pfImg(p).replace('<img ','<img class="pf-big" ')}
+    <label>${t('pffolder')}</label><select id="pfe-slot">${so}</select>${cov}
+    <label>${t('pfsvcl')}</label><select id="pfe-svc">${sv}</select>
+    <div class="pl-actions" style="margin-top:16px"><button type="button" class="btn full" onclick="pfSave('${esc(p.id)}')">${t('pfsave')}</button>
+    <button type="button" class="btn sec full" onclick="plHide()">${t('plclose')}</button></div>`);
+}
+function pfSave(id){
+  const n=+document.getElementById('pfe-slot').value||null, svc=document.getElementById('pfe-svc').value||null;
+  pfDo(()=>db.from('portfolio').update({slot:n,service_id:svc}).eq('id',id).eq('master_id',ME.id), ()=>plHide());
+}
+/* фото перед загрузкой уменьшается: само фото до 1600 px по длинной стороне и маленькая копия 480 px для сетки */
+function pfDrawTo(img,max,q){ return new Promise(r=>{
+  const w=img.naturalWidth, h=img.naturalHeight, k=Math.min(1,max/Math.max(w,h)), c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k));
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+  c.toBlob(r,'image/jpeg',q); }); }
+function pfLoadImg(src,cors){ return new Promise(r=>{ const img=new Image(); if(cors) img.crossOrigin='anonymous';
+  img.onload=()=>r(img.naturalWidth?img:null); img.onerror=()=>r(null); img.src=src; }); }
+async function pfShrink(f){   // не получилось (редкий формат) — фото уйдёт как есть
+  let u=''; try{ u=URL.createObjectURL(f); const img=await pfLoadImg(u); if(!img) return null;
+    const big=await pfDrawTo(img,1600,.86), th=await pfDrawTo(img,480,.8); return big ? {big,th} : null;
+  }catch(e){ return null; } finally{ if(u) try{ URL.revokeObjectURL(u); }catch(e){} }
+}
+async function pfThumbs(){   // у фото, загруженных раньше, маленькая копия делается сама, пока мастер смотрит свои фото
+  if(PF.tb) return; PF.tb=true; const me=ME&&ME.id;
+  try{ for(const p of PF.rows.filter(r=>!r.thumb_url && pfUrl(r.image_url))){
+    if(!ME || ME.id!==me) break;
+    const img=await pfLoadImg(p.image_url,true); if(!img) continue;
+    const th=await pfDrawTo(img,480,.8); if(!th) continue;
+    const path=me+'/t_'+p.id+'.jpg';
+    const {error}=await db.storage.from('portfolio').upload(path,th,{contentType:'image/jpeg'});
+    if(error && !/exist|duplicate/i.test(error.message||'')) continue;
+    const url=db.storage.from('portfolio').getPublicUrl(path).data.publicUrl;
+    const {error:e2}=await db.from('portfolio').update({thumb_url:url}).eq('id',p.id).eq('master_id',me); if(!e2) p.thumb_url=url;
+  } }catch(e){}
+  PF.tb=false;
 }
 let uploadingPf=false;
 async function uploadWork(){
   if(uploadingPf) return;
-  const files=[...document.getElementById('pf-file').files];
-  const note=document.getElementById('pf-msg');
+  const inp=document.getElementById('pf-file'), files=[...inp.files], note=document.getElementById('pf-msg');
+  let slot=PF.slot; PF.slot=0;
   if(!files.length) return;
-  if(files.length>10){ note.textContent=t('toomany'); document.getElementById('pf-file').value=''; return; }
+  const froom=slot ? PF.fmax-PF.rows.filter(r=>r.slot===slot).length : Infinity, room=Math.min(PF.max-PF.rows.length,froom);
+  if(froom<=0){ note.textContent=t('pffoldfull').replace('{n}',PF.fmax); inp.value=''; return; }
+  if(room<=0){ note.textContent=t('pffull').replace('{n}',PF.max); inp.value=''; return; }
+  if(files.length>10){ note.textContent=t('toomany'); inp.value=''; return; }
+  if(files.length>room){ note.textContent=t('pfroom').replace('{n}',room); inp.value=''; return; }
   uploadingPf=true; note.textContent='';
   const btn=document.getElementById('pf-pick');
   const label=btn.textContent; btn.disabled=true;
@@ -2134,21 +2289,36 @@ async function uploadWork(){
   let ok=0, fail=0, why='';
   for(let i=0;i<files.length;i++){
     btn.textContent=t('uploading')+' '+(i+1)+'/'+files.length+'…';
-    const f=files[i];
-    const path=ME.id+'/'+Date.now()+'_'+i+'_'+f.name.replace(/[^a-zA-Z0-9.]/g,'');
-    const {error}=await db.storage.from('portfolio').upload(path,f);
+    const f=files[i], sm=await pfShrink(f), stem=ME.id+'/'+Date.now()+'_'+i;
+    const path=sm ? stem+'.jpg' : stem+'_'+f.name.replace(/[^a-zA-Z0-9.]/g,''), st=db.storage.from('portfolio');
+    const {error}=await st.upload(path, sm?sm.big:f, sm?{contentType:'image/jpeg'}:undefined);
     if(error){ fail++; why=error.message||why; continue; }
-    const {data:{publicUrl}}=db.storage.from('portfolio').getPublicUrl(path);
-    const {error:e2}=await db.from('portfolio').insert({master_id:ME.id,image_url:publicUrl,service_id:svc});
-    if(e2){ fail++; why=e2.message||why; } else ok++;
+    let tp=''; if(sm && sm.th){ const r=await st.upload(stem+'_t.jpg',sm.th,{contentType:'image/jpeg'}); if(!r.error) tp=stem+'_t.jpg'; }
+    const row={master_id:ME.id,image_url:st.getPublicUrl(path).data.publicUrl,thumb_url:tp?st.getPublicUrl(tp).data.publicUrl:null,service_id:svc};
+    if(slot) row.slot=slot;   // фото, загруженные из папки, сразу ложатся в неё
+    const {error:e2}=await db.from('portfolio').insert(row);
+    if(e2){ fail++; why=pfErr(e2)||why; try{ await st.remove(tp?[path,tp]:[path]); }catch(e){} }
+    else ok++;
   }
   uploadingPf=false; btn.disabled=false; btn.textContent=label;
-  document.getElementById('pf-file').value='';
+  inp.value='';
   note.textContent = (ok ? '✓ '+t('pfdone')+': '+ok+'. ' : '') + (fail ? '⚠ '+t('pffail')+': '+fail+(why?' ('+why+')':'')+'.' : '');
   toast(fail ? `✓ ${ok} · ⚠ ${fail}` : '✓ '+ok);
   loadPortfolio();
 }
-async function delWork(id){ await db.from('portfolio').delete().eq('id',id); loadPortfolio(); }
+function delWork(id){   // сначала вопрос: случайный тап по крестику фото не удаляет (её решение 24.12)
+  const p=PF.rows.find(r=>r.id===id); if(!p) return;
+  plShow(`<h2>${t('pfdelq')}</h2><p class="sub">${t('pfdelsub')}</p>${pfImg(p).replace('<img ','<img class="pf-big" ')}
+    <div class="pl-actions" style="margin-top:14px"><button type="button" class="btn danger full" onclick="this.disabled=true;delWorkYes('${esc(p.id)}')">${t('pfdel')}</button>
+    <button type="button" class="btn sec full" onclick="plHide()">${t('plback')}</button></div>`);
+}
+async function delWorkYes(id){   // вместе с фото удаляются и его файлы в хранилище
+  const p=PF.rows.find(r=>r.id===id);
+  const {error}=await db.from('portfolio').delete().eq('id',id);
+  plHide(); if(error) toast('⚠ '+error.message);
+  if(!error && p){ const paths=[pfPath(p.image_url),pfPath(p.thumb_url)].filter(Boolean); if(paths.length) try{ await db.storage.from('portfolio').remove(paths); }catch(e){} }
+  loadPortfolio();
+}
 
 function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
@@ -3316,6 +3486,7 @@ async function moveBk(id){
   await openMaster(m);
   const ids=bkItems(b).map(x=>x.service_id).filter(Boolean);
   B.move={ id:b.id, date:b.date, start:toMin(b.start_time.slice(0,5)), dur:bkDur(b), price:b.price_cents||0, ids:ids.slice().sort().join(',') };
+  bPfDraw();
   // услуги записи уже отмечены — их можно оставить или поменять
   B.sel=ids.map(id=>B.services.find(x=>x.id===id)).filter(Boolean);
   if(!B.sel.some(x=>!x.is_addon)) B.sel=[];
@@ -3329,14 +3500,80 @@ async function moveBk(id){
 }
 function bMoveSame(){ return !!B.move && B.sel.map(x=>x.id).sort().join(',')===B.move.ids; }   // услуги не меняли — время и цена записи остаются прежними
 
+/* портфолио на странице мастера: обложки папок, «Все работы», фото на весь экран, «Хочу так же» */
+function bPfFolders(){ const out=[]; for(let n=1;n<=PFN;n++){ const a=pfIn(B.pf,B.pff,n); if(a.length) out.push({lab:pfLab(n,B.pff),list:a}); } return out; }   // пустую папку клиент не видит
+function bPfList(){ return [].concat(...bPfFolders().map(x=>x.list), B.pf.filter(p=>!p.slot)); }   // все фото: по папкам, потом без папки
+function bPfDraw(){
+  const a=B.pf||[], has=a.length>0 && !B.move;   // при переносе записи фото не показываем — человек пришёл выбрать время
+  document.getElementById('b-pf').classList.toggle('hidden',!has); document.getElementById('b-go').classList.toggle('hidden',!has);
+  if(!has) return;
+  const f=bPfFolders(), all=bPfList(), cap=p=>p.slot ? pfLab(p.slot,B.pff) : '';
+  const tile=(p,fn,c,n)=>`<div class="pf-item" onclick="${fn}">${pfImg(p)}${n>1?`<i class="pf-n">${n}</i>`:''}${c?`<div class="pf-cap">${esc(c)}</div>`:''}</div>`;
+  let h, shown;
+  if(B.pfall){ h=all.map((p,i)=>tile(p,`bPfZoom(-1,${i})`,cap(p))); shown=0; }
+  else if(f.length){ h=f.map((x,i)=>tile(x.list[0],`bPfZoom(${i},0)`,x.lab,x.list.length)); shown=f.length; }
+  else { h=all.slice(0,PFN).map((p,i)=>tile(p,`bPfZoom(-1,${i})`,'')); shown=h.length; }   // мастер ещё не разложила фото по папкам — девять самых новых
+  document.getElementById('b-pfgrid').innerHTML=h.join('');
+  const btn=document.getElementById('b-pfall'); btn.classList.toggle('hidden',!B.pfall && all.length<=shown);
+  btn.textContent=B.pfall ? t('pfless') : t('pfall')+' ('+all.length+')';
+}
+function bPfAll(){ B.pfall=!B.pfall; bPfDraw(); if(!B.pfall) document.getElementById('b-pf').scrollIntoView({block:'start'}); }
+function bGoSvc(){ document.getElementById('b-svccard').scrollIntoView({behavior:'smooth',block:'start'}); }
+function bPfZoom(fi,i){   // fi — номер папки на экране (−1 = все фото подряд)
+  const list=fi<0 ? bPfList() : (bPfFolders()[fi]||{list:[]}).list; if(!list.length) return;
+  pfZoom(list,i,p=>{ const sv=p.service_id ? B.services.find(x=>x.id===p.service_id) : null; return sv ? {s:sv,go:()=>bPfWant(sv)} : null; }, p=>p.slot ? pfLab(p.slot,B.pff) : '');
+}
+function bPfWant(sv){   // «Хочу так же»: услуга с фото уже отмечена, остаётся день и время
+  const el=document.querySelector('#b-services .svc[data-sid="'+sv.id+'"]'); if(!el) return;
+  if(!B.sel.some(x=>x.id===sv.id)) pickService(sv,el);
+  if(B.sel.some(x=>x.id===sv.id)) setTimeout(()=>document.getElementById('b-svccard').scrollIntoView({behavior:'smooth',block:'start'}),60);
+}
+function pfZoom(list,idx,info,capf){   // фото на весь экран: листается пальцем, два пальца приближают (до 6 раз), двойной тап приближает и возвращает
+  const d=document.createElement('div'); d.className='ch-zoom pf-zoom';
+  d.innerHTML='<button type="button" class="ch-zx" aria-label="✕">✕</button><div class="pf-zn"></div><img alt="" draggable="false"><div class="pf-zb"></div>';
+  document.body.appendChild(d);
+  const x=d.querySelector('.ch-zx'), i=d.querySelector('img'), zn=d.querySelector('.pf-zn'), zb=d.querySelector('.pf-zb');
+  let s=1, tx=0, ty=0, g=null, moved=false, tap=0, touch=false, dx=0;
+  const many=list.length>1, dist=t=>Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY), close=()=>d.remove();
+  const put=()=>{ const mx=Math.max(0,(i.offsetWidth*s-d.clientWidth)/2), my=Math.max(0,(i.offsetHeight*s-d.clientHeight)/2);
+    tx=Math.max(-mx,Math.min(mx,tx)); ty=Math.max(-my,Math.min(my,ty)); i.style.transform=`translate(${tx}px,${ty}px) scale(${s})`; d.classList.toggle('zin',s>1); };
+  const show=k=>{ idx=(k+list.length)%list.length; const p=list[idx]; s=1; tx=0; ty=0; put(); i.src=pfUrl(p.image_url);
+    zn.textContent=many ? (idx+1)+' / '+list.length : '';
+    const cap=capf ? capf(p) : '', w=info ? info(p) : null;
+    zb.innerHTML=(cap?`<b>${esc(cap)}</b>`:'')+(w?`<span>${esc(w.s.name)} · ${esc(durText(w.s))} · ${esc((w.s.is_addon?'+':'')+priceText(w.s))}</span><button type="button" class="btn gold">${t('pfwant')}</button>`:'');
+    zb.style.display=(cap||w)?'':'none';
+    const b=zb.querySelector('button'); if(b) b.onclick=e=>{ e.stopPropagation(); close(); w.go(); }; };
+  x.onclick=e=>{ e.stopPropagation(); close(); };
+  d.onclick=e=>{ if(touch || !many || e.target.closest('.pf-zb')) return; const r=e.clientX/d.clientWidth; if(r<.33) show(idx-1); else if(r>.67) show(idx+1); };   // мышью: клик по левому или правому краю листает
+  d.addEventListener('touchstart',e=>{ touch=true; const t=e.touches; dx=0;
+    if(t.length===2){ g={d:dist(t)||1, s}; moved=true; }
+    else if(t.length===1){ g={x:t[0].clientX-tx, y:t[0].clientY-ty, x0:t[0].clientX, y0:t[0].clientY}; moved=false; } },{passive:true});
+  d.addEventListener('touchmove',e=>{ if(e.target.closest('.pf-zb')) return; e.preventDefault(); const t=e.touches; if(!g) return;
+    if(t.length===2 && g.d){ s=Math.max(1,Math.min(6,g.s*dist(t)/g.d)); moved=true; put(); }
+    else if(t.length===1 && g.x!==undefined){ if(Math.hypot(t[0].clientX-g.x0,t[0].clientY-g.y0)>8) moved=true;
+      if(s>1){ tx=t[0].clientX-g.x; ty=t[0].clientY-g.y; put(); }
+      else if(many){ dx=t[0].clientX-g.x0; i.style.transform=`translateX(${dx}px)`; } } },{passive:false});
+  d.addEventListener('touchend',e=>{ if(e.target.closest('.ch-zx, .pf-zb')) return;
+    if(e.touches.length===1){ const t=e.touches[0]; g={x:t.clientX-tx, y:t.clientY-ty, x0:t.clientX, y0:t.clientY}; dx=0; return; }
+    if(e.touches.length) return; g=null;
+    if(s===1 && many && Math.abs(dx)>=50){ show(idx+(dx<0?1:-1)); dx=0; return; }
+    if(s===1){ dx=0; put(); }
+    if(moved) return;
+    const now=Date.now();
+    if(now-tap<320){ tap=0; s = s>1 ? 1 : 3; tx=0; ty=0; put(); } else tap=now; },{passive:true});
+  show(idx);
+}
 async function openMaster(m){
   B={ master:m, services:[], schedule:[], sel:[], service:null, date:null, slot:null };
   document.getElementById('b-name').textContent=m.pro_name||'Master';
   document.getElementById('b-meta').textContent='📍 '+(m.neighborhood||'NYC')+(m.bio?' · '+m.bio.slice(0,80):'');
-  const [{data:svcs},{data:sched}]=await Promise.all([
+  const [{data:svcs},{data:sched},{data:pf},{data:pff}]=await Promise.all([
     db.from('services').select('*').eq('master_id',m.id).eq('active',true),
-    db.from('schedule').select('*').eq('master_id',m.id) ]);
+    db.from('schedule').select('*').eq('master_id',m.id),
+    db.from('portfolio').select('*').eq('master_id',m.id).order('created_at',{ascending:false}),
+    db.from('portfolio_folders').select('*').eq('master_id',m.id) ]);
   B.services=svcSort(svcs||[]); B.schedule=sched||[];
+  B.pf=(pf||[]).filter(p=>pfUrl(p.image_url)); B.pff=pff||[]; B.pfall=false; bPfDraw();
   const sb=document.getElementById('b-services'); sb.innerHTML='';
   const fa=B.services.find(s=>s.is_addon);
   B.services.forEach(s=>{
