@@ -250,8 +250,10 @@
   .pf-zb b { font-size:18px; font-weight:600; }
   .pf-zb span { font-size:15.5px; }
   .pf-zb .btn { margin-top:9px; font-weight:600; }
-  .pf-zoom .pf-pn { position:absolute; inset:0; will-change:transform; }   /* три листа: прошлое фото, это и следующее */
-  .pf-zoom .pf-pn img { display:block; width:100%; height:100%; object-fit:contain; }
+  .pf-zoom .pf-tr { position:absolute; inset:0; will-change:transform; }   /* лента: фото стоят рядом, двигается она вся */
+  .pf-zoom .pf-pn, .pf-zoom .pf-im { position:absolute; inset:0; }
+  .pf-zoom .pf-im img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; will-change:auto; }
+  .pf-zoom .pf-im img + img { opacity:0; transition:opacity .2s; }   /* чёткое фото проявляется поверх маленькой копии, без мигания */
   .pf-zoom.zin .pf-zb, .pf-zoom.zin .pf-zn { display:none; }
   /* «Хочу так же»: фото у записи — в подтверждении у клиента и в карточке записи у мастера */
   .pf-want { display:flex; align-items:center; gap:12px; width:100%; margin:10px 0 4px; padding:8px 10px; background:var(--milk); border:1.5px solid rgba(43,31,22,.6); border-radius:12px; font-family:var(--fu); font-size:15.5px; font-weight:600; color:var(--chocolate); text-align:left; cursor:pointer; }
@@ -3682,51 +3684,62 @@ function bPfWant(sv,p){   // «Хочу так же»: услуга с фото 
   B.want = B.sel.some(x=>x.id===sv.id) ? p : null;
   if(B.sel.some(x=>x.id===sv.id)) setTimeout(()=>document.getElementById('b-svccard').scrollIntoView({behavior:'smooth',block:'start'}),60);
 }
-function pfZoom(list,idx,info,capf){   // фото на весь экран: листается пальцем, два пальца приближают (до 6 раз), двойной тап приближает и возвращает
+function pfZoom(list,idx,info,capf){   // фото на весь экран: лента листается пальцем, два пальца приближают (до 6 раз), двойной тап приближает и возвращает
   const d=document.createElement('div'); d.className='ch-zoom pf-zoom';
-  d.innerHTML='<button type="button" class="ch-zx" aria-label="✕">✕</button><div class="pf-zn"></div>'+'<div class="pf-pn"><img alt="" draggable="false"></div>'.repeat(3)+'<div class="pf-zb"></div>';
+  d.innerHTML='<button type="button" class="ch-zx" aria-label="✕">✕</button><div class="pf-zn"></div><div class="pf-tr"></div>';
   document.body.appendChild(d);
-  const x=d.querySelector('.ch-zx'), zn=d.querySelector('.pf-zn'), zb=d.querySelector('.pf-zb');
-  let P=[...d.querySelectorAll('.pf-pn')], i=P[1].firstChild, run=0;   // P — листы слева направо, средний на экране; i — фото на экране
-  let s=1, tx=0, ty=0, g=null, moved=false, tap=0, touch=false, dx=0, t0=0;
-  const at=k=>(k+list.length)%list.length;
-  const load=(pn,k)=>{ const im=pn.firstChild, p=list[at(k)], f=pfUrl(p.image_url), q=pfUrl(pfSrc(p))||f; if(im.dataset.f===f) return;   // сразу маленькая копия (она уже есть на странице), большая — когда загрузится целиком
-    im.dataset.f=f; im.src=q; if(q===f) return;
-    const b=new Image(), set=()=>{ if(im.dataset.f===f) im.src=f; }; b.src=f; if(b.decode) b.decode().then(set,set); else b.onload=set; };
-  const place=(x,ms)=>P.forEach((pn,j)=>{ pn.style.transition=ms?`transform ${ms}ms cubic-bezier(.22,.8,.3,1)`:'none'; pn.style.transform=`translateX(calc(${(j-1)*100}% + ${(j-1)*16+x}px))`; pn.style.visibility=j===1||many?'':'hidden'; });
-  const settle=()=>{ if(!run) return; clearTimeout(run); run=0; fill(); };   // лист доехал: он теперь средний, соседние готовятся заранее
-  const fill=()=>{ place(0,0); load(P[1],idx); if(many){ load(P[2],idx+1); load(P[0],idx-1); } };
-  const go=dir=>{ settle(); s=1; tx=0; ty=0; put(); place(-dir*(d.clientWidth+16),280);
-    idx=at(idx+dir); if(dir>0) P.push(P.shift()); else P.unshift(P.pop()); i=P[1].firstChild; text(); run=setTimeout(settle,290); };
-  const many=list.length>1, dist=t=>Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY), close=()=>d.remove();
-  const fit=()=>Math.min(d.clientWidth/(i.naturalWidth||1), d.clientHeight/(i.naturalHeight||1));
-  const put=()=>{ const mx=Math.max(0,(i.naturalWidth*fit()*s-d.clientWidth)/2), my=Math.max(0,(i.naturalHeight*fit()*s-d.clientHeight)/2);
-    tx=Math.max(-mx,Math.min(mx,tx)); ty=Math.max(-my,Math.min(my,ty)); i.style.transform=`translate(${tx}px,${ty}px) scale(${s})`; d.classList.toggle('zin',s>1); };
-  const text=()=>{ const p=list[idx];
-    zn.textContent=many ? (idx+1)+' / '+list.length : '';
-    const cap=capf ? capf(p) : '', w=info ? info(p) : null;
+  const x=d.querySelector('.ch-zx'), zn=d.querySelector('.pf-zn'), tr=d.querySelector('.pf-tr'), n=list.length, many=n>1, P=new Map();   // P — место на ленте → лист
+  let v=0, i=null, busy=0, s=1, tx=0, ty=0, g=null, moved=false, tap=0, touch=false, dx=0, vel=0, vt=0;   // v — место на экране, dx — сдвиг ленты от него, vel — скорость пальца, px/мс
+  const at=k=>((idx+k)%n+n)%n, step=()=>d.clientWidth+16, clamp=(a,lo,hi)=>Math.max(lo,Math.min(hi,a));
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY), close=()=>d.remove();
+  const make=k=>{ const p=list[at(k)], pn=document.createElement('div'); pn.className='pf-pn'; pn.style.transform=`translateX(calc(${k*100}% + ${k*16}px))`;
+    pn.innerHTML='<div class="pf-im"><img alt="" draggable="false"></div><div class="pf-zb"></div>';
+    const lo=pn.querySelector('img'), zb=pn.lastChild, f=pfUrl(p.image_url); lo.onerror=()=>{ lo.onerror=null; lo.src=f; }; lo.src=pfSrc(p)||f;
+    const cap=capf ? capf(p) : '', w=info ? info(p) : null;   // подпись принадлежит своему фото и едет вместе с ним
     zb.innerHTML=(cap?`<b>${esc(cap)}</b>`:'')+(w?`<span>${esc(w.s.name)} · ${esc(durText(w.s))} · ${esc((w.s.is_addon?'+':'')+priceText(w.s))}</span><button type="button" class="btn gold">${t('pfwant')}</button>`:'');
     zb.style.display=(cap||w)?'':'none';
-    const b=zb.querySelector('button'); if(b) b.onclick=e=>{ e.stopPropagation(); close(); w.go(); }; };
+    const b=zb.querySelector('button'); if(b) b.onclick=e=>{ e.stopPropagation(); close(); w.go(); };
+    tr.appendChild(pn); P.set(k,pn); };
+  const sharp=pn=>{ if(!pn || pn.sharp) return; pn.sharp=true; const im=pn.firstChild, f=pfUrl(list[at(pn.k)].image_url); if(im.firstChild.src===f) return;   // большое фото ставим готовым и только когда лента стоит
+    const b=new Image(); b.alt=''; b.draggable=false; b.src=f;
+    const set=()=>{ if(!b.naturalWidth || !pn.isConnected) return; if(busy||g){ setTimeout(set,120); return; } im.appendChild(b); b.offsetWidth; b.style.opacity=1; };
+    if(b.decode) b.decode().then(set,set); else b.onload=set; };
+  const fill=()=>{ for(const [k,pn] of P) if(Math.abs(k-v)>2){ pn.remove(); P.delete(k); }
+    for(const o of many?[0,1,-1,2,-2]:[0]) if(!P.has(v+o)){ make(v+o); P.get(v+o).k=v+o; }
+    for(const o of [0,1,-1]) sharp(P.get(v+o)); i=P.get(v).firstChild; };
+  const mv=(ms,y1)=>{ tr.style.transition=ms?`transform ${ms}ms cubic-bezier(.33,${y1},.6,1)`:'none'; tr.style.transform=`translate3d(calc(${-v*100}% + ${-v*16+dx}px),0,0)`; };
+  const rest=()=>{ const far=Math.abs(dx), sp=Math.abs(vel), ms=Math.round(clamp(2.2*far/(sp||.01),260,600)); if(far<1){ dx=0; mv(0); return; }   // доводка начинается с той же скоростью, с какой шёл палец
+    const y1=clamp(.33*sp*ms/far,.12,1).toFixed(3); dx=0; mv(ms,y1); clearTimeout(busy); busy=setTimeout(()=>{ busy=0; fill(); },ms+40); };
+  const count=()=>{ zn.textContent=many ? (at(v)+1)+' / '+n : ''; P.forEach((pn,k)=>pn.classList.toggle('on',k===v)); };   // .on — фото, которое на экране
+  const go=dir=>{ s=1; tx=0; ty=0; put(); if(!P.has(v+2*dir)) fill(); v+=dir; dx+=dir*step(); i=P.get(v).firstChild; count(); rest(); };
+  const fit=()=>{ const m=i.firstChild; return Math.min(d.clientWidth/(m.naturalWidth||1), d.clientHeight/(m.naturalHeight||1)); };
+  const put=()=>{ const m=i.firstChild, mx=Math.max(0,(m.naturalWidth*fit()*s-d.clientWidth)/2), my=Math.max(0,(m.naturalHeight*fit()*s-d.clientHeight)/2);
+    tx=clamp(tx,-mx,mx); ty=clamp(ty,-my,my); i.style.transform=s>1?`translate(${tx}px,${ty}px) scale(${s})`:''; d.classList.toggle('zin',s>1); };
   x.onclick=e=>{ e.stopPropagation(); close(); };
-  d.onclick=e=>{ if(touch || !many || e.target.closest('.pf-zb')) return; const r=e.clientX/d.clientWidth; if(r<.33) go(-1); else if(r>.67) go(1); };   // мышью: клик по левому или правому краю листает
-  d.addEventListener('touchstart',e=>{ touch=true; const t=e.touches; settle(); if(dx) place(0,0); dx=0; t0=Date.now();
-    if(t.length===2){ g={d:dist(t)||1, s}; moved=true; }
-    else if(t.length===1){ g={x:t[0].clientX-tx, y:t[0].clientY-ty, x0:t[0].clientX, y0:t[0].clientY}; moved=false; } },{passive:true});
-  d.addEventListener('touchmove',e=>{ if(e.target.closest('.pf-zb')) return; e.preventDefault(); const t=e.touches; if(!g) return;
-    if(t.length===2 && g.d){ s=Math.max(1,Math.min(6,g.s*dist(t)/g.d)); moved=true; put(); }
-    else if(t.length===1 && g.x!==undefined){ if(Math.hypot(t[0].clientX-g.x0,t[0].clientY-g.y0)>8) moved=true;
-      if(s>1){ tx=t[0].clientX-g.x; ty=t[0].clientY-g.y; put(); }
-      else if(many){ dx=t[0].clientX-g.x0; place(dx,0); } } },{passive:false});
-  d.addEventListener('touchend',e=>{ if(e.target.closest('.ch-zx, .pf-zb')) return;
-    if(e.touches.length===1){ const t=e.touches[0]; g={x:t.clientX-tx, y:t.clientY-ty, x0:t.clientX, y0:t.clientY}; dx=0; return; }
-    if(e.touches.length) return; g=null;
-    if(s===1 && many && (Math.abs(dx)>=50 || (Math.abs(dx)>=18 && Date.now()-t0<220))){ go(dx<0?1:-1); dx=0; return; }   // короткое быстрое смахивание тоже листает
-    if(s===1){ if(dx) place(0,220); dx=0; put(); }
-    if(moved) return;
+  d.onclick=e=>{ if(touch || !many || busy || e.target.closest('.pf-zb')) return; const r=e.clientX/d.clientWidth; vel=0; if(r<.33) go(-1); else if(r>.67) go(1); };   // мышью: клик по левому или правому краю листает
+  d.addEventListener('touchstart',e=>{ touch=true; const t=e.touches;
+    if(busy){ clearTimeout(busy); busy=0; dx=new DOMMatrixReadOnly(getComputedStyle(tr).transform).m41+v*step(); mv(0); }   // палец ловит ленту там, где она сейчас
+    if(t.length===2){ g={d:dist(t)||1, s}; moved=true; vel=0; if(dx) rest(); }
+    else if(t.length===1){ g={x:t[0].clientX-tx, y:t[0].clientY-ty, x0:t[0].clientX, y0:t[0].clientY, from:dx}; moved=false; vel=0; vt=0; g.t=e.timeStamp; } },{passive:true});
+  d.addEventListener('touchmove',e=>{ e.preventDefault(); const t=e.touches; if(!g) return;
+    if(t.length===2 && g.d){ s=clamp(g.s*dist(t)/g.d,1,6); moved=true; put(); }
+    else if(t.length===1 && g.x!==undefined){ const cx=t[0].clientX; if(Math.hypot(cx-g.x0,t[0].clientY-g.y0)>8) moved=true;
+      if(s>1){ tx=cx-g.x; ty=t[0].clientY-g.y; put(); }
+      else if(many){ if(!vt){ g.a=cx; g.lx=cx; vt=e.timeStamp; vel=(cx-g.x0)/Math.max(8,vt-(g.t||vt)); }   // отсчёт от первого движения: лента не прыгает на старте
+        else { const dt=Math.max(1,e.timeStamp-vt); vel=.65*(cx-g.lx)/dt+.35*vel; g.lx=cx; vt=e.timeStamp; }
+        dx=g.from+cx-g.a; mv(0); } } },{passive:false});
+  d.addEventListener('touchend',e=>{ if(e.target.closest('.ch-zx')) return;
+    if(e.touches.length===1){ const t=e.touches[0]; g={x:t.clientX-tx, y:t.clientY-ty, x0:t.clientX, y0:t.clientY, from:dx}; vel=0; vt=0; return; }
+    if(e.touches.length) return; const k=g; g=null;
+    if(s===1 && many && k && k.a!==undefined && moved){ if(e.timeStamp-vt>90) vel=0;
+      const run=dx-k.from, dir=Math.abs(vel)>.25 ? (vel<0?1:-1) : Math.abs(run)>=50 ? (run<0?1:-1) : 0;   // быстрое короткое смахивание тоже листает
+      if(dir && run*dir<=0){ go(dir); return; } }
+    if(s===1){ if(dx) rest(); put(); }
+    if(moved || e.target.closest('.pf-zb')) return;
     const now=Date.now();
     if(now-tap<320){ tap=0; s = s>1 ? 1 : 3; tx=0; ty=0; put(); } else tap=now; },{passive:true});
-  text(); fill(); put();
+  d.addEventListener('touchcancel',()=>{ g=null; vel=0; if(dx) rest(); },{passive:true});
+  fill(); mv(0); count();
 }
 async function openMaster(m,hi){   // hi — фото, по которому клиентка тапнула на карточке мастера
   B={ hi:null, hip:null, master:m, services:[], schedule:[], sel:[], service:null, date:null, slot:null };
