@@ -160,6 +160,7 @@
   .m-card > .mc-go { margin:4px 0 0; font-weight:600; font-size:16.5px; }
   /* фото работ на карточке мастера: стопка (верхнее крупно, два выглядывают справа) или три в ряд */
   .mc-ph { margin-top:6px; }
+  #b-stack { margin:2px 0 16px; }
   .mc-p { border-radius:12px; overflow:hidden; border:1.5px solid rgba(43,31,22,.45); background:#E4DDCC; }
   .mc-p img { display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; -webkit-user-drag:none; }
   .mc-stack { position:relative; aspect-ratio:1/.68; touch-action:pan-y; -webkit-user-select:none; user-select:none; }
@@ -740,6 +741,7 @@
     <button class="chip sm hidden" id="b-in" onclick="linkAuth(true)" data-i="lk_in">Already have an account? Sign in</button>
     <h1 class="h" id="b-name">Master</h1>
     <p class="sub" id="b-meta"></p>
+    <div class="mc-ph hidden" id="b-stack"></div>
     <button type="button" class="btn gold hidden" id="b-go" style="margin:0 0 10px;font-weight:600" onclick="bGoSvc()" data-i="bgo">Book now</button>
     <button type="button" class="btn sec" id="b-msg" style="margin:0 0 14px" onclick="chOpenMaster(B.master.id)" data-i="chwrite_m">Message the master</button>
     <div class="card hidden" id="b-pf">
@@ -3489,12 +3491,12 @@ async function loadCatalog(){
       <button type="button" class="btn gold mc-go">${t('bgo')}</button>`;
     d.querySelector('.mc-go').setAttribute('data-i','bgo');
     d.querySelector('.mc-go').onclick=async e=>{ e.stopPropagation(); await openMaster(m); bGoSvc(); };
-    if(ph.length) mcDraw(d.querySelector('.mc-ph'), ph, m);
+    if(ph.length) mcDraw(d.querySelector('.mc-ph'), ph, p=>openMaster(m, p.slot));
     box.appendChild(d);
   }
   drawMyBookings(); chLists();
 }
-function mcDraw(box,ph,m){   // стопка фото на карточке мастера (её выбор 25.12)
+function mcDraw(box,ph,onTop){   // стопка фото мастера (её выбор 25.12): на карточке во вкладке «Мастера» и на странице мастера
   const n=ph.length; let cur=0, sx=null, sy=0, moved=false;
   box.innerHTML='<div class="mc-stack">'+ph.map(p=>'<div class="mc-p">'+pfImg(p)+'</div>').join('')+'</div><div class="mc-cnt"><span></span><i>'+esc(t('mc_swipe'))+'</i></div>';
   box.querySelector('.mc-cnt i').setAttribute('data-i','mc_swipe'); if(n<2) box.querySelector('.mc-cnt').classList.add('hidden');
@@ -3510,7 +3512,7 @@ function mcDraw(box,ph,m){   // стопка фото на карточке ма
     if(Math.abs(dx)>=28 && Math.abs(dx)>Math.abs(dy)*1.2){ moved=true; go(dx<0?1:-1); setTimeout(()=>{ moved=false; },350); } },{passive:true});
   st.addEventListener('click',e=>{ e.stopPropagation(); if(moved) return;
     const el=e.target.closest('.mc-p'); if(!el){ return; } const i=els.indexOf(el);
-    if(i===cur) openMaster(m, ph[i].slot); else { cur=i; lay(); } });   // тап по выглядывающему фото поднимает его наверх; тап по верхнему открывает страницу мастера, папка этого фото там выделена
+    if(i===cur) onTop(ph[i]); else { cur=i; lay(); } });   // тап по выглядывающему фото поднимает его наверх; тап по верхнему показывает папку этого фото (выделена на странице мастера)
   lay();
 }
 let MFL=[];   // найденные по имени мастера (когда их несколько)
@@ -3636,8 +3638,16 @@ function bMoveSame(){ return !!B.move && B.sel.map(x=>x.id).sort().join(',')===B
 /* портфолио на странице мастера: обложки папок, «Все работы», фото на весь экран, «Хочу так же» */
 function bPfFolders(){ const out=[]; for(let n=1;n<=PFN;n++){ const a=pfIn(B.pf,B.pff,n); if(a.length) out.push({lab:pfLab(n,B.pff),list:a}); } return out; }   // пустую папку клиент не видит
 function bPfList(){ return [].concat(...bPfFolders().map(x=>x.list), B.pf.filter(p=>!p.slot)); }   // все фото: по папкам, потом без папки
+function bStackDraw(){   // стопка наверху страницы мастера: фото, которые мастер поставила в «Первое, что видит клиент»
+  const box=document.getElementById('b-stack'), ph=pfOnCard(B.pf||[]).slice(0,CARD_MAX);
+  box.innerHTML=''; box.classList.toggle('hidden', !ph.length || !!B.move);
+  if(!ph.length) return;
+  mcDraw(box, ph, p=>{ B.hi=p.slot||null; B.pfall=false; bPfDraw();
+    const el=document.querySelector('#b-pfgrid .pf-item.hi')||document.getElementById('b-pf'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); });
+}
 function bPfDraw(){
   const a=B.pf||[], has=a.length>0 && !B.move;   // при переносе записи фото не показываем — человек пришёл выбрать время
+  document.getElementById('b-stack').classList.toggle('hidden', !has || !pfOnCard(a).length);
   document.getElementById('b-pf').classList.toggle('hidden',!has); document.getElementById('b-go').classList.toggle('hidden',!has);
   if(!has) return;
   const f=bPfFolders(), all=bPfList(), cap=p=>p.slot ? pfLab(p.slot,B.pff) : '';
@@ -3710,7 +3720,7 @@ async function openMaster(m,hi){
     db.from('portfolio').select('*').eq('master_id',m.id).order('created_at',{ascending:false}),
     db.from('portfolio_folders').select('*').eq('master_id',m.id) ]);
   B.services=svcSort(svcs||[]); B.schedule=sched||[];
-  B.pf=(pf||[]).filter(p=>pfUrl(p.image_url)); B.pff=pff||[]; B.pfall=false; B.want=null; bPfDraw();
+  B.pf=(pf||[]).filter(p=>pfUrl(p.image_url)); B.pff=pff||[]; B.pfall=false; B.want=null; bPfDraw(); bStackDraw();
   const sb=document.getElementById('b-services'); sb.innerHTML='';
   const fa=B.services.find(s=>s.is_addon);
   B.services.forEach(s=>{
