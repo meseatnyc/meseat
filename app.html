@@ -3493,7 +3493,7 @@ async function loadCatalog(){
       <button type="button" class="btn gold mc-go">${t('bgo')}</button>`;
     d.querySelector('.mc-go').setAttribute('data-i','bgo');
     d.querySelector('.mc-go').onclick=async e=>{ e.stopPropagation(); await openMaster(m); bGoSvc(); };
-    if(ph.length) mcDraw(d.querySelector('.mc-ph'), ph, p=>openMaster(m, p.slot));
+    if(ph.length) mcDraw(d.querySelector('.mc-ph'), ph, p=>openMaster(m, p));
     box.appendChild(d);
   }
   drawMyBookings(); chLists();
@@ -3644,8 +3644,11 @@ function bStackDraw(){   // стопка наверху страницы мас�
   const box=document.getElementById('b-stack'), ph=pfOnCard(B.pf||[]).slice(0,CARD_MAX);
   box.innerHTML=''; box.classList.toggle('hidden', !ph.length || !!B.move);
   if(!ph.length) return;
-  mcDraw(box, ph, p=>{ B.hi=p.slot||null; B.pfall=false; bPfDraw();
+  mcDraw(box, ph, p=>{ bPfMark(p);
     const el=document.querySelector('#b-pfgrid .pf-item.hi')||document.getElementById('b-pf'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); });
+}
+function bPfMark(p){   // отметить фото из стопки: лежит в папке — всплывает папка; без папки — раскрываются «Все работы», и всплывает само фото
+  B.hi=p&&p.slot||null; B.hip=p&&!p.slot ? p.id : null; B.pfall=!!B.hip; bPfDraw();
 }
 function bPfDraw(){
   const a=B.pf||[], has=a.length>0 && !B.move;   // при переносе записи фото не показываем — человек пришёл выбрать время
@@ -3653,7 +3656,7 @@ function bPfDraw(){
   document.getElementById('b-pf').classList.toggle('hidden',!has); document.getElementById('b-go').classList.toggle('hidden',!has);
   if(!has) return;
   const f=bPfFolders(), all=bPfList(), cap=p=>p.slot ? pfLab(p.slot,B.pff) : '';
-  const tile=(p,fn,c,n)=>`<div class="pf-item${!B.pfall&&B.hi&&p.slot===B.hi?' hi':''}" onclick="${fn}">${pfImg(p)}${n>1?`<i class="pf-n">${n}</i>`:''}${c?`<div class="pf-cap">${esc(c)}</div>`:''}</div>`;
+  const tile=(p,fn,c,n)=>`<div class="pf-item${(B.pfall ? B.hip&&p.id===B.hip : B.hi&&p.slot===B.hi)?' hi':''}" onclick="${fn}">${pfImg(p)}${n>1?`<i class="pf-n">${n}</i>`:''}${c?`<div class="pf-cap">${esc(c)}</div>`:''}</div>`;
   let h, shown;
   if(B.pfall){ h=all.map((p,i)=>tile(p,`bPfZoom(-1,${i})`,cap(p))); shown=0; }
   else if(f.length){ h=f.map((x,i)=>tile(x.list[0],`bPfZoom(${i},0)`,x.lab,x.list.length)); shown=f.length; }
@@ -3662,7 +3665,7 @@ function bPfDraw(){
   const btn=document.getElementById('b-pfall'); btn.classList.toggle('hidden',!B.pfall && all.length<=shown);
   btn.textContent=B.pfall ? t('pfless') : t('pfall')+' ('+all.length+')';
 }
-function bPfAll(){ B.pfall=!B.pfall; bPfDraw(); if(!B.pfall) document.getElementById('b-pf').scrollIntoView({block:'start'}); }
+function bPfAll(){ B.pfall=!B.pfall; B.hip=null; bPfDraw(); if(!B.pfall) document.getElementById('b-pf').scrollIntoView({block:'start'}); }
 function bGoSvc(){ document.getElementById('b-svccard').scrollIntoView({behavior:'smooth',block:'start'}); }
 function bPfZoom(fi,i){   // fi — номер папки на экране (−1 = все фото подряд)
   const list=fi<0 ? bPfList() : (bPfFolders()[fi]||{list:[]}).list; if(!list.length) return;
@@ -3712,8 +3715,8 @@ function pfZoom(list,idx,info,capf){   // фото на весь экран: л�
     if(now-tap<320){ tap=0; s = s>1 ? 1 : 3; tx=0; ty=0; put(); } else tap=now; },{passive:true});
   show(idx);
 }
-async function openMaster(m,hi){
-  B={ hi:hi||null, master:m, services:[], schedule:[], sel:[], service:null, date:null, slot:null };
+async function openMaster(m,hi){   // hi — фото, по которому клиентка тапнула на карточке мастера
+  B={ hi:null, hip:null, master:m, services:[], schedule:[], sel:[], service:null, date:null, slot:null };
   document.getElementById('b-name').textContent=m.pro_name||'Master';
   document.getElementById('b-meta').textContent='📍 '+(m.neighborhood||'NYC')+(m.bio?' · '+m.bio.slice(0,80):'');
   const [{data:svcs},{data:sched},{data:pf},{data:pff}]=await Promise.all([
@@ -3722,7 +3725,7 @@ async function openMaster(m,hi){
     db.from('portfolio').select('*').eq('master_id',m.id).order('created_at',{ascending:false}),
     db.from('portfolio_folders').select('*').eq('master_id',m.id) ]);
   B.services=svcSort(svcs||[]); B.schedule=sched||[];
-  B.pf=(pf||[]).filter(p=>pfUrl(p.image_url)); B.pff=pff||[]; B.pfall=false; B.want=null; bPfDraw(); bStackDraw();
+  B.pf=(pf||[]).filter(p=>pfUrl(p.image_url)); B.pff=pff||[]; B.want=null; bPfMark(hi); bStackDraw();
   const sb=document.getElementById('b-services'); sb.innerHTML='';
   const fa=B.services.find(s=>s.is_addon);
   B.services.forEach(s=>{
