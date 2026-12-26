@@ -1268,14 +1268,15 @@ const D = {
  lk_copyfail:{en:'Could not copy. Press and hold the link to copy it.',ru:'Скопировать не получилось. Нажми на ссылку и удерживай.',es:'No se pudo copiar. Mantén pulsado el enlace para copiarlo.'},
  lk_note_ok:{en:'Send it to your clients or put it in your Instagram bio. It opens your page right away.',ru:'Отправь её клиентам или поставь в шапку Instagram. По ней сразу открывается твоя страница.',es:'Envíalo a tus clientes o ponlo en tu bio de Instagram. Abre tu página directamente.'},
  lk_note_wait:{en:'The link will start working for clients once your profile is verified.',ru:'Ссылка заработает для клиентов, когда профиль пройдёт проверку.',es:'El enlace funcionará para los clientes cuando tu perfil esté verificado.'},
- lk_edit:{en:'Change the address (only once)',ru:'Изменить адрес (можно один раз)',es:'Cambiar la dirección (solo una vez)'},
- lk_edit_note:{en:'Latin letters, numbers and hyphens, 3 to 30 characters. Once saved, the address is fixed, so the links you have already shared keep working.',ru:'Латинские буквы, цифры и дефис, от 3 до 30 знаков. После сохранения адрес закрепляется, чтобы уже отправленные ссылки продолжали работать.',es:'Letras latinas, números y guiones, de 3 a 30 caracteres. Al guardar, la dirección queda fija para que los enlaces ya compartidos sigan funcionando.'},
+ lk_edit:{en:'Change the address (once a year)',ru:'Изменить адрес (раз в год)',es:'Cambiar la dirección (una vez al año)'},
+ lk_next:{en:'The address was changed, the old link still works. Next change: from {d}.',ru:'Адрес изменён, старая ссылка тоже работает. Снова поменять можно с {d}.',es:'La dirección se cambió y el enlace anterior sigue funcionando. Próximo cambio: desde el {d}.'},
+ lk_edit_note:{en:'Latin letters, numbers and hyphens, 3 to 30 characters. The links you have already shared will keep working and open your page.',ru:'Латинские буквы, цифры и дефис, от 3 до 30 знаков. Ссылки, которые ты уже отправила, продолжат работать и откроют твою страницу.',es:'Letras latinas, números y guiones, de 3 a 30 caracteres. Los enlaces que ya compartiste seguirán funcionando y abrirán tu página.'},
  lk_save:{en:'Save',ru:'Сохранить',es:'Guardar'}, lk_cancel:{en:'Cancel',ru:'Отмена',es:'Cancelar'},
- lk_sure:{en:'Fix this address? It cannot be changed later.',ru:'Закрепить этот адрес? Потом поменять его нельзя.',es:'¿Fijar esta dirección? Después no se podrá cambiar.'},
- lk_yes:{en:'Yes, fix it',ru:'Да, закрепить',es:'Sí, fijarla'},
+ lk_sure:{en:'Save this address? You can change it again in a year. The old link will keep working.',ru:'Сохранить этот адрес? Снова поменять его можно через год. Старая ссылка продолжит работать.',es:'¿Guardar esta dirección? Podrás cambiarla de nuevo en un año. El enlace anterior seguirá funcionando.'},
+ lk_yes:{en:'Yes, save',ru:'Да, сохранить',es:'Sí, guardar'},
  lk_taken:{en:'This address is taken. Try another one.',ru:'Этот адрес занят. Попробуй другой.',es:'Esta dirección está ocupada. Prueba otra.'},
  lk_bad:{en:'Only Latin letters, numbers and hyphens, 3 to 30 characters.',ru:'Только латинские буквы, цифры и дефис, от 3 до 30 знаков.',es:'Solo letras latinas, números y guiones, de 3 a 30 caracteres.'},
- lk_locked:{en:'The address is already fixed.',ru:'Адрес уже закреплён.',es:'La dirección ya está fijada.'},
+ lk_locked:{en:'The address can be changed once a year.',ru:'Адрес можно менять раз в год.',es:'La dirección se puede cambiar una vez al año.'},
  lk_saved:{en:'Address saved',ru:'Адрес сохранён',es:'Dirección guardada'},
  lk_own:{en:'This is your own link. Clients who open it see your page.',ru:'Это твоя ссылка. Клиенты по ней видят твою страницу.',es:'Este es tu enlace. Los clientes que lo abren ven tu página.'},
  off_h:{en:'Connection lost',ru:'Связь прервалась',es:'Se perdió la conexión'},
@@ -1736,8 +1737,12 @@ let LINK, LINKM=null, PEND=null, LKE=null;   // LINK — адрес из ссы�
 const LK_HOST='meseat.nyc/';
 function linkClean(){ LINK=''; LINKM=null; try{ history.replaceState(history.state,'',location.pathname); }catch(e){} }
 async function linkOpen(){   // true — показана страница мастера (или «страница недоступна»); false — идём обычным путём
-  const slug=LINK; let m=null, lerr=null;
-  try{ const r=await db.from('masters').select('*').eq('slug',slug).maybeSingle(); m=r.data||null; lerr=r.error; }catch(e){ lerr=e; }   // без входа база отдаёт только проверенных мастеров
+  let slug=LINK, m=null, lerr=null;
+  try{ const r=await db.from('masters').select('*').eq('slug',slug).maybeSingle(); m=r.data||null; lerr=r.error;
+    if(!m && !lerr){   // прежний адрес мастера: база знает новый, старая ссылка открывает ту же страницу
+      const o=await db.rpc('slug_now',{p_slug:slug}); lerr=o.error;
+      if(o.data){ const r2=await db.from('masters').select('*').eq('slug',o.data).maybeSingle(); m=r2.data||null; lerr=r2.error; if(m){ if(PEND&&PEND.slug===slug) PEND.slug=o.data; LINK=slug=o.data; } } }
+  }catch(e){ lerr=e; }   // без входа база отдаёт только проверенных мастеров
   if(lerr){ showView('offline'); return true; }   // не загрузилось (связь) — ссылка остаётся, «Попробовать ещё раз» откроет её снова
   if(!m){ PEND=null; if(!ME){ showView('nolink'); return true; } linkClean(); toast(t('lk_none_h')); return false; }
   if(ME && m.id===ME.id){ PEND=null; linkClean(); toast(t('lk_own')); return false; }
@@ -1775,8 +1780,11 @@ async function linkRestore(p){   // после входа: те же услуг�
   const chip=[...document.querySelectorAll('#b-slots .chip')].find(c=>c.textContent===fmtMin(p.slot));
   if(chip) chip.click(); else toast(t('slottaken'));   // пока человек входил, время заняли — показаны свежие окна
 }
-/* «Твоя ссылка» в Профиле мастера. Адрес составляет база; поправить его можно один раз */
+/* «Твоя ссылка» в Профиле мастера. Адрес составляет база; поменять его можно раз в год, прежний продолжает работать */
 function lkUrl(){ return 'https://'+LK_HOST+MYMASTER.slug; }
+function lkNext(){   // до какого дня адрес менять ещё рано; пусто — можно сейчас
+  const c=MYMASTER.slug_changed_at; if(!c) return ''; const d=new Date(c); d.setFullYear(d.getFullYear()+1); if(d<=new Date()) return '';
+  return d.toLocaleDateString({en:'en-US',ru:'ru-RU',es:'es-US'}[L],{day:'numeric',month:'long',year:'numeric',timeZone:'America/New_York'}); }
 function lkDraw(){
   const box=document.getElementById('lk-card'); if(!box) return;
   const m=MYMASTER; if(!m || !m.slug){ box.classList.add('hidden'); box.innerHTML=''; return; }
@@ -1785,7 +1793,7 @@ function lkDraw(){
   if(!LKE) h+=`<div class="lk-url" id="lk-url"><span>${LK_HOST}</span>${esc(m.slug)}</div>
     <div class="row2"><button type="button" class="btn sec" style="margin:0" onclick="lkCopy()">${t('lk_copy')}</button>${navigator.share?`<button type="button" class="btn sec" style="margin:0" onclick="lkShare()">${t('lk_share')}</button>`:''}</div>
     <p class="note">${t(m.verified?'lk_note_ok':'lk_note_wait')}</p>`
-    +(m.slug_edited ? '' : `<p class="note"><a href="#" class="lk-a" onclick="lkEdit();return false">${t('lk_edit')}</a></p>`);
+    +(lkNext() ? `<p class="note">${t('lk_next').replace('{d}',lkNext())}</p>` : `<p class="note"><a href="#" class="lk-a" onclick="lkEdit();return false">${t('lk_edit')}</a></p>`);
   else if(!LKE.sure) h+=`<div class="lk-in"><span>${LK_HOST}</span><input type="text" id="lk-in" value="${esc(LKE.v)}" maxlength="30" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" oninput="lkType(this)"></div>
     <p class="note">${t('lk_edit_note')}</p>${LKE.err?`<p class="note lk-err">${esc(LKE.err)}</p>`:''}
     <div class="row2" style="margin-top:11px"><button type="button" class="btn sec" style="margin:0" onclick="LKE=null;lkDraw()">${t('lk_cancel')}</button><button type="button" class="btn gold" style="margin:0" onclick="lkSave()">${t('lk_save')}</button></div>`;
@@ -1808,7 +1816,7 @@ async function lkYes(){
   if(error){ const em=error.message||'';
     LKE.sure=false; LKE.err = /slug_taken/.test(em) ? t('lk_taken') : /slug_format/.test(em) ? t('lk_bad') : /slug_locked/.test(em) ? t('lk_locked') : '⚠ '+em;
     lkDraw(); return; }
-  MYMASTER.slug=data||LKE.v; MYMASTER.slug_edited=true; LKE=null; lkDraw(); toast(t('lk_saved'));
+  MYMASTER.slug=data||LKE.v; MYMASTER.slug_edited=true; MYMASTER.slug_changed_at=new Date().toISOString(); LKE=null; lkDraw(); toast(t('lk_saved'));
 }
 async function lkCopy(){
   const u=lkUrl(); let ok=false;
