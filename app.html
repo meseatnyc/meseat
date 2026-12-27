@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#2B1F16">
 <title>MeSeat — Beta</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Pinyon+Script&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -120,14 +120,14 @@
   .mtabs .tab.active svg { opacity:1; }
   .mtabs .tab.active svg { stroke-width:2.2; }
   /* вкладки клиента: три равные колонки в том же виде, что у мастера */
-  .ctabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ctabs { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .ctabs .tab { font-size:12px; letter-spacing:0; }
   /* вкладки клиента и мастера стоят внизу экрана и не двигаются при прокрутке (выбор Соланж 18–19.12); body.cbot ставит showView, пока открыта страница с вкладками */
   #v-client .ctabs, #v-master > .mtabs { position:fixed; left:0; right:0; bottom:0; z-index:30; margin:0; background:var(--chocolate); border-bottom:none; border-top:none; box-shadow:0 -3px 14px rgba(43,31,22,.22); padding:9px 8px calc(6px + env(safe-area-inset-bottom)); }
   #v-client .ctabs .tab, #v-master > .mtabs .tab { padding:0 0 5px; gap:4px; color:#E9E1D0; font-weight:600; }   /* 24.12: панель в шоколаде — кремовые значки и подписи */
   #v-master > .mtabs .tab { font-size:10.5px; }
   @media (max-width:374px){ #v-master > .mtabs .tab { font-size:9.8px; letter-spacing:-.03em; } }   /* узкие телефоны: шесть подписей в одну строку */
-  #v-client .ctabs .tab { font-size:12.5px; }
+  #v-client .ctabs .tab { font-size:12px; }
   #v-client .ctabs .tab svg, #v-master > .mtabs .tab svg { width:40px; height:28px; padding:3px 9px; box-sizing:border-box; border-radius:10px; stroke:#F0E9DB; opacity:1; }
   #v-client .ctabs .tab.active, #v-master > .mtabs .tab.active { color:var(--gold); }
   #v-client .ctabs .tab.active svg, #v-master > .mtabs .tab.active svg { background:rgba(196,160,48,.78); stroke:var(--chocolate); }   /* активная вкладка: значок на золотистой плашке */
@@ -583,6 +583,59 @@
   .ch-zoom { position:fixed; inset:0; z-index:300; background:rgba(43,31,22,.96); display:flex; align-items:center; justify-content:center; overflow:hidden; touch-action:none; }
   .ch-zoom img { max-width:100%; max-height:100%; transform-origin:center center; will-change:transform; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .ch-zx { position:absolute; top:calc(12px + env(safe-area-inset-top)); right:12px; z-index:2; width:46px; height:46px; border-radius:50%; border:none; background:var(--milk); color:var(--chocolate); font-size:19px; cursor:pointer; }
+
+  /* ── карточки клиентки: колода у каждого мастера, коллекция на 24 места, «одним словом» (27.12) ── */
+  .k-box svg, #k-ov svg, #k-fly svg { display:block; width:100%; height:auto; }
+  .k-h { display:block; font-family:var(--ft); font-weight:500; font-size:25px; line-height:1.1; color:var(--chocolate); }
+  .k-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .k-tag { display:inline-block; border:1.5px solid var(--bronze); color:var(--bronze); border-radius:20px; padding:2px 10px; font-family:var(--fu); font-size:14px; line-height:1.4; font-weight:600; white-space:nowrap; }
+  #k-new, #k-gnew, .k-li { display:flex; gap:18px; align-items:center; width:100%; text-align:left; border-radius:16px; padding:14px 16px; font:16px/1.4 var(--fu); cursor:pointer; }
+  #k-new { background:var(--chocolate); color:var(--milk); border:0; margin:0 0 16px; }
+  #k-new.hidden, #k-gnew.hidden { display:none; }
+  #k-gnew { background:#FFF8E4; border:2px solid var(--gold); color:var(--chocolate); margin:0 0 16px; } #k-gnew small { display:block; font-size:15px; color:#4A3D30; margin-top:4px; } #k-gnew>span:last-child { flex:1; min-width:0; }
+  .k-one { width:62px; flex:none; margin:2px 8px 2px 6px; filter:drop-shadow(0 5px 7px rgba(43,31,22,.28)); }
+  #k-new .k-h { color:var(--milk); } #k-new small { display:block; font-size:15px; color:#E4DDCC; margin-top:4px; }
+  .k-li { background:var(--milk); border:1.5px solid rgba(43,31,22,.35); color:var(--chocolate); margin:0 0 12px; }
+  .k-li>span:not(.k-fan), #k-new>span:not(.k-fan) { flex:1; min-width:0; }
+  .k-li small { display:block; font-size:15px; color:#4A3D30; margin-top:3px; } .k-li small.g { color:var(--bronze); font-weight:600; }
+  .k-fan { position:relative; width:62px; aspect-ratio:2/3; flex:none; margin:4px 8px 4px 6px; }
+  .k-fan>* { position:absolute; inset:0; } .k-fan>:nth-child(1) { transform:rotate(-10deg) translateX(-5px); } .k-fan>:nth-child(3) { transform:rotate(10deg) translateX(5px); }
+  .k-card { background:var(--milk); border:1.5px solid rgba(43,31,22,.35); border-radius:16px; padding:16px; margin:14px 0 0; font-size:16px; line-height:1.45; color:var(--chocolate); }
+  .k-card p { margin:6px 0 0; color:#4A3D30; }
+  .k-card .btn { font-weight:600; margin-top:10px; }
+  .k-link { border:0; background:none; padding:12px 12px 4px 0; font:600 16px var(--fu); color:var(--bronze); cursor:pointer; }
+  #k-goal { border:2px solid var(--gold); background:#FFF8E4; } #k-goal b { font-size:18px; line-height:1.3; }
+  .k-gt { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .k-q { flex:none; width:44px; height:44px; margin:-9px -9px -9px 0; display:grid; place-items:center; border:0; background:none; padding:0; cursor:pointer; }
+  .k-q i { width:27px; height:27px; border-radius:50%; border:2px solid var(--bronze); color:var(--bronze); font:700 16px/23px var(--fu); text-align:center; }
+  .k-q[aria-expanded=true] i { background:var(--bronze); color:var(--milk); }
+  .k-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:12px; }
+  .k-steps i { height:9px; border-radius:9px; background:#E4DDCC; } .k-steps i.f { background:var(--chocolate); }
+  .k-steps i:last-child { background:#EBDCA6; box-shadow:inset 0 0 0 1.5px var(--gold); }
+  #k-col { display:grid; grid-template-columns:repeat(6,1fr); gap:7px 6px; margin-top:14px; } #k-col>* { aspect-ratio:2/3; border:0; background:none; padding:0; min-width:0; } #k-col button { cursor:pointer; }
+  #k-gift { display:flex; gap:16px; align-items:center; } #k-gift .k-c { width:92px; flex:none; filter:drop-shadow(0 7px 9px rgba(43,31,22,.28)); cursor:pointer; }
+  .k-c { aspect-ratio:2/3; perspective:900px; display:block; width:100%; border:0; background:none; padding:0; }
+  .k-c span { display:block; position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.3,.8,.3,1); }
+  .k-c.on span { transform:rotateY(180deg); }
+  .k-c i { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; } .k-c i+i { transform:rotateY(180deg); }
+  #k-ov { position:fixed; inset:0; z-index:90; background:radial-gradient(#5A3220,#1E140D 75%); color:var(--milk); display:flex; flex-direction:column; align-items:center; padding:max(22px,env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); box-sizing:border-box; transition:opacity .45s, visibility .45s; }
+  #k-ov:not(.open) { opacity:0; visibility:hidden; pointer-events:none; }
+  #k-ov .k-h { color:var(--milk); font-size:31px; min-height:36px; text-align:center; } #k-ov p { margin:6px 0 0; color:#E4DDCC; text-align:center; min-height:24px; font-size:16px; line-height:1.4; }
+  #k-stage { position:relative; flex:1; width:100%; max-width:440px; margin:12px auto; } #k-stage .k-c { position:absolute; filter:drop-shadow(0 3px 4px rgba(0,0,0,.4)); cursor:pointer; }
+  #k-ovb { width:100%; max-width:400px; min-height:64px; } #k-ovb p { margin:0 0 10px; font-size:15.5px; } #k-ovb .btn { margin:0; font-weight:600; }
+  #k-fly { position:fixed; z-index:95; pointer-events:none; transform-origin:0 0; filter:drop-shadow(0 14px 20px rgba(0,0,0,.45)); }
+  #k-w { width:100%; min-height:50px; margin:12px 0 0; font-size:18px; }
+  .k-cloud { display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:2px 16px; margin-top:12px; font-family:var(--ft); font-weight:500; line-height:1.2; overflow-wrap:anywhere; }
+  .k-cloud span { color:var(--bronze); font-size:21px; } .k-cloud .w2 { font-size:25px; color:var(--chocolate); } .k-cloud .w3 { font-size:29px; } .k-cloud .w4 { font-size:33px; color:var(--chocolate); } .k-cloud .w5 { font-size:38px; color:var(--chocolate); }
+  .k-cloud .nw { background:#EBDCA6; color:var(--chocolate); border-radius:10px; padding:0 10px; }
+  #b-words { margin:0 0 14px; }
+  .k-wr { padding:12px 0 0; } .k-wr+.k-wr { border-top:1px solid rgba(43,31,22,.18); margin-top:14px; } .k-wr small { display:block; font-size:15px; color:#4A3D30; }
+  #kw-tabs { margin:0 0 12px; } #kw-tabs .chip { flex:1; display:flex; align-items:center; justify-content:center; gap:4px; padding:11px 8px; font-size:15.5px; font-weight:600; text-align:center; } #kw-tabs .ch-n { margin-left:5px; vertical-align:1px; }
+  #kw-new .k-wr:first-child { padding-top:0; } #kw-new .btn { font-weight:600; margin-top:10px; } .k-btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .k-btns .btn { flex:1; width:auto; margin:0; padding:12px 10px; min-width:90px; }
+  .k-past { display:flex; gap:8px; margin-top:8px; } .k-past input { width:90px; margin:0; } .k-past .btn { width:auto; margin:0; padding:0 18px; font-weight:600; }
+  .cl-row .k-tag { display:inline-block; align-self:flex-start; width:auto; margin:3px 0; }
+  .k-pf { margin:4px 0 0; } .k-pf label { font-size:15px; text-transform:none; letter-spacing:0; } #k-gb { margin:12px 0 16px; } #k-gb .btn { font-weight:600; margin-top:0; } .k-given { margin:0; font-size:16px; line-height:1.4; font-weight:600; color:var(--chocolate); }
+  @media (prefers-reduced-motion:reduce) { .k-c span, #k-ov { transition:none; } }
 </style>
 </head>
 <body>
@@ -722,8 +775,12 @@
     <div class="tabs mtabs ctabs">
       <button class="tab active" data-c="masters" onclick="cTab('masters')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.6 6.5-5.6s6.5 2 6.5 5.6"/><path d="M15.5 5.2a3.4 3.4 0 0 1 0 6.6M18 14.9c2.1.7 3.5 2.4 3.5 5.1"/></svg><span data-i="ctmasters">Masters</span></button>
       <button class="tab" data-c="bookings" onclick="cTab('bookings')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span data-i="tbookings">Bookings</span></button>
+      <button class="tab" data-c="cards" onclick="KC.cur=null; kcDraw(); cTab('cards'); kcLoad()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="4" width="10.5" height="15.5" rx="2" transform="rotate(9 14 12)"/><path d="M8.2 6.2 5.6 6.9a1.800 1.800 0 0 0-1.3 2.2l2.5 9.7a1.800 1.800 0 0 0 1.500 1.300"/></svg><span data-i="ctcards">Cards</span><i class="ch-n hidden" id="k-n"></i></button>
       <button class="tab" data-c="chats" onclick="cTab('chats')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7.5L7 21v-4H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg><span data-i="tchat">Messages</span><i class="ch-n hidden" id="ch-cn"></i></button>
     </div>
+    <button type="button" id="k-new" class="k-box hidden"></button>
+    <button type="button" id="k-gnew" class="k-box hidden"></button>
+    <div id="c-cards" class="k-box hidden"></div>
     <div id="c-masters">
     <h1 class="h"><span id="mym-h" data-i="ctmasters">Masters</span></h1>
     <p class="sub hidden" id="mym-sub" data-i="verifiedonly">Every master here holds an active New York State license.</p>
@@ -750,6 +807,7 @@
     <div class="mc-ph hidden" id="b-stack"></div>
     <button type="button" class="btn gold hidden" id="b-go" style="margin:0 0 10px;font-weight:600" onclick="bGoSvc()" data-i="bgo">Book now</button>
     <button type="button" class="btn sec" id="b-msg" style="margin:0 0 14px" onclick="chOpenMaster(B.master.id)" data-i="chwrite_m">Message the master</button>
+    <div class="k-card hidden" id="b-words"></div>
     <div class="card hidden" id="b-pf">
       <div class="pf-grid" id="b-pfgrid"></div>
       <button type="button" class="btn sec hidden" id="b-pfall" onclick="bPfAll()"></button>
@@ -926,6 +984,8 @@
 
     <!-- ── MESSAGES: list of conversations ── -->
     <div id="mt-chat" class="hidden">
+      <div class="chips" id="kw-tabs"><button type="button" class="chip active" id="kw-tc" data-i="kw_chats" onclick="kwTab('chats')">Conversations</button><button type="button" class="chip" id="kw-tw" onclick="kwTab('words')">Reviews</button></div>
+      <div class="card hidden" id="kw-new"></div>
       <div class="card" id="ch-list-m"><span class="spin"></span></div>
     </div>
 
@@ -968,6 +1028,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<div id="k-ov" role="dialog" aria-modal="true"><div class="k-h" id="k-ot"></div><p id="k-op"></p><div id="k-stage"></div><div id="k-ovb"></div></div>
 <script>
 /* ═══════════ MeSeat App v0.2 · Supabase ═══════════ */
 const SB_URL = 'https://qkflttazpyyvzyolvybs.supabase.co';
@@ -983,6 +1044,34 @@ let B = { master:null, services:[], schedule:[], sel:[], service:null, date:null
 
 /* ── i18n ── */
 const D = {
+ /* карточки клиентки */
+ ctcards:{en:'Cards',ru:'Карточки',es:'Tarjetas'}, k_my:{en:'My cards',ru:'Мои карточки',es:'Mis tarjetas'}, k_back:{en:'← All cards',ru:'← Все карточки',es:'← Todas'},
+ k_newh:{en:'You have a new card',ru:'У вас новая карточка',es:'Tienes una tarjeta nueva'}, k_newp:{en:'From {n}. Tap to choose it.',ru:'От мастера {n}. Тапните, чтобы выбрать.',es:'De {n}. Toca para elegirla.'},
+ k_wait:{en:'A new card is waiting',ru:'Ждёт новая карточка',es:'Te espera una tarjeta nueva'}, k_of:{en:'{n} of 24',ru:'{n} из 24',es:'{n} de 24'}, k_master:{en:'Master: {n}',ru:'Мастер: {n}',es:'Maestra: {n}'},
+ k_col:{en:'Collection',ru:'Коллекция',es:'Colección'}, k_closed:{en:'Closed card',ru:'Закрытая карточка',es:'Tarjeta cerrada'}, k_deckn:{en:'Deck {n}',ru:'Колода {n}',es:'Baraja {n}'},
+ k_gold1:{en:'A golden card is waiting for you until {d}',ru:'Золотая карточка ждёт вас до {d}',es:'Una tarjeta dorada te espera hasta el {d}'},
+ k_goldn2:{en:'{n} visits to the golden card',ru:'До золотой карточки: {n} визита',es:'Faltan {n} visitas para la tarjeta dorada'}, k_goldn1:{en:'1 visit to the golden card',ru:'До золотой карточки: 1 визит',es:'Falta 1 visita para la tarjeta dorada'},
+ k_by:{en:'We are waiting for you until {d}',ru:'Ждём вас до {d}',es:'Te esperamos hasta el {d}'}, k_qa:{en:'How to get a golden card',ru:'Как получить золотую карточку',es:'Cómo conseguir una tarjeta dorada'},
+ k_rule:{en:'Every fourth card is golden if there are no more than 5 weeks between visits. If it takes longer, the count starts again, and the cards you have collected stay.',ru:'Каждая четвёртая карточка золотая, если между визитами не больше 5 недель. Если позже, счёт начинается заново, а собранные карточки остаются.',es:'Cada cuarta tarjeta es dorada si entre visitas no pasan más de 5 semanas. Si pasa más tiempo, la cuenta empieza de nuevo y las tarjetas reunidas se quedan.'},
+ k_full:{en:'The deck is complete!',ru:'Колода собрана!',es:'¡Baraja completa!'}, k_fullp:{en:'All 24 cards are yours to keep.',ru:'Все 24 карточки остаются у вас.',es:'Las 24 tarjetas son tuyas.'},
+ k_none:{en:'After your visit a card will be waiting for you here.',ru:'После визита здесь вас будет ждать карточка.',es:'Después de tu visita te esperará aquí una tarjeta.'},
+ k_deck:{en:'Your deck',ru:'Ваша колода',es:'Tu baraja'}, k_deckp:{en:'From {n}. Tap it',ru:'От мастера {n}. Тапните её',es:'De {n}. Tócala'},
+ k_pick:{en:'Choose a card',ru:'Выберите карточку',es:'Elige una tarjeta'}, k_pickp:{en:'Any one you like',ru:'Любую, какая понравится',es:'La que más te guste'}, k_last:{en:'The last card',ru:'Последняя карточка',es:'La última tarjeta'}, k_lastp:{en:'Tap it',ru:'Тапните её',es:'Tócala'},
+ k_golden:{en:'A golden card!',ru:'Золотая карточка!',es:'¡Tarjeta dorada!'}, k_goldenp:{en:'{s}. Four visits in a row on time',ru:'{s}. Четыре визита подряд вовремя',es:'{s}. Cuatro visitas seguidas a tiempo'}, k_goldw:{en:'golden',ru:'золотая',es:'dorada'},
+ k_sign:{en:'Your sign for the master',ru:'Ваш знак для мастера',es:'Tu símbolo para la maestra'}, k_keep:{en:'To my collection',ru:'В коллекцию',es:'A mi colección'}, k_close:{en:'Close',ru:'Закрыть',es:'Cerrar'},
+ k_err:{en:'The card did not open. Check the connection and try again.',ru:'Карточка не открылась. Нужно проверить интернет и попробовать ещё раз.',es:'La tarjeta no se abrió. Revisa la conexión e inténtalo de nuevo.'},
+ k_newp2:{en:'From {n}. Tap to open it.',ru:'От мастера {n}. Тапните, чтобы открыть.',es:'De {n}. Toca para abrirlo.'}, k_gname:{en:'Card “Because of you”',ru:'Карточка «Благодаря тебе»',es:'Tarjeta «Gracias a ti»'}, k_gift0:{en:'A gift for you',ru:'Вам подарок',es:'Un regalo para ti'}, k_gift0p:{en:'From your master. Tap the card.',ru:'От вашего мастера. Тапните карточку.',es:'De tu maestra. Toca la tarjeta.'}, k_gift1:{en:'A gift from your master',ru:'Подарок от вашего мастера',es:'Un regalo de tu maestra'}, k_gift1p:{en:'This card is only yours.',ru:'Эта карточка только ваша.',es:'Esta tarjeta es solo tuya.'},
+ k_l4:{en:'Familiar Face',ru:'Знакомое лицо',es:'Cara conocida'}, k_l8:{en:'Friend',ru:'Друг',es:'Amistad'}, k_l12:{en:'Family',ru:'Родня',es:'Familia'},
+ kw_q2:{en:'Your visit in one word?',ru:'Одним словом о вашем визите?',es:'¿Tu visita en una palabra?'}, kw_q:{en:'Today’s visit in one word?',ru:'Одним словом о сегодняшнем визите?',es:'¿Tu visita de hoy en una palabra?'}, kw_ph:{en:'Your word',ru:'Ваше слово',es:'Tu palabra'}, kw_who:{en:'Everyone will see the word, only the master will see your name.',ru:'Слово увидят все, а ваше имя только мастер.',es:'Todos verán la palabra; tu nombre, solo la maestra.'},
+ kw_no:{en:'Not now',ru:'Не сейчас',es:'Ahora no'}, kw_ok:{en:'Thank you! Your word is on the master’s page.',ru:'Спасибо! Ваше слово уже на странице мастера.',es:'¡Gracias! Tu palabra ya está en la página de la maestra.'}, kw_held:{en:'Thank you! The word will appear after we look at it.',ru:'Спасибо! Слово появится, когда мы его посмотрим.',es:'¡Gracias! La palabra aparecerá cuando la revisemos.'}, kw_see:{en:'Take a look',ru:'Посмотреть',es:'Ver'},
+ kw_bad:{en:'Please write a word, up to 24 letters.',ru:'Напишите слово буквами, до 24 букв.',es:'Escribe una palabra, hasta 24 letras.'}, kw_err:{en:'The word was not sent. Please try again.',ru:'Слово не отправлено. Попробуйте ещё раз.',es:'La palabra no se envió. Inténtalo de nuevo.'}, kw_ban:{en:'You cannot send words right now.',ru:'Сейчас отправить слово нельзя.',es:'Ahora no puedes enviar palabras.'},
+ kw_cloud:{en:'In one word',ru:'Одним словом',es:'En una palabra'}, kw_newh:{en:'Reviews',ru:'Отзывы',es:'Reseñas'}, kw_chats:{en:'Conversations',ru:'Переписка',es:'Conversaciones'}, kw_none:{en:'No new reviews. After a visit your client can write one word about it, and it will come here.',ru:'Новых отзывов нет. После визита клиентка может написать о нём одно слово, оно придёт сюда.',es:'No hay reseñas nuevas. Después de la visita tu clienta puede escribir una palabra y llegará aquí.'}, kw_thank:{en:'Say thank you',ru:'Поблагодарить',es:'Dar las gracias'}, kw_sent:{en:'Thank-you sent',ru:'Спасибо отправлено',es:'Agradecimiento enviado'},
+
+ qp_thanks:{en:'Thank you for writing “{w}” about your visit!',ru:'Спасибо, что написали «{w}» о визите!',es:'¡Gracias por escribir «{w}» sobre tu visita!'},
+ k_past:{en:'Visits before MeSeat (for the status)',ru:'Визитов до MeSeat (для статуса)',es:'Visitas antes de MeSeat (para el estatus)'},
+ kg_btn:{en:'Give the card “Because of you”',ru:'Подарить карточку «Благодаря тебе»',es:'Regalar la tarjeta «Gracias a ti»'}, kg_ask:{en:'Give this client the card “Because of you”? She will see it in her cards.',ru:'Подарить этой клиентке карточку «Благодаря тебе»? Она увидит её у себя в карточках.',es:'¿Regalar a esta clienta la tarjeta «Gracias a ti»? La verá en sus tarjetas.'}, kg_yes:{en:'Yes, give it',ru:'Да, подарить',es:'Sí, regalar'},
+ kg_done:{en:'✓ The card “Because of you” is given',ru:'✓ Карточка «Благодаря тебе» подарена',es:'✓ Tarjeta «Gracias a ti» regalada'}, kg_ok:{en:'The card is given',ru:'Карточка подарена',es:'Tarjeta regalada'}, kg_err:{en:'The card was not given. Please try again.',ru:'Карточка не подарена. Попробуй ещё раз.',es:'La tarjeta no se regaló. Inténtalo de nuevo.'},
+ k_save:{en:'Save',ru:'Сохранить',es:'Guardar'}, k_saved:{en:'Saved',ru:'Сохранено',es:'Guardado'}, k_pasterr:{en:'Not saved. Enter a number from 0 to 999.',ru:'Не сохранено. Нужно число от 0 до 999.',es:'No guardado. Escribe un número del 0 al 999.'},
  welcome:{en:'Welcome.',ru:'Добро пожаловать.',es:'Bienvenida.'},
  welcomesub:{en:'Your chair, your clients, your schedule — all yours.',ru:'Ваше кресло, ваши клиенты, ваш график — всё ваше.',es:'Tu silla, tus clientas, tu horario — todo tuyo.'},
  signin:{en:'Sign in',ru:'Вход',es:'Entrar'}, signup:{en:'Create account',ru:'Создать аккаунт',es:'Crear cuenta'},
@@ -1479,6 +1568,7 @@ function setLang(l, btn){ L=l;
   if(ME && MYPROF && !document.getElementById('v-client').classList.contains('hidden')) loadClientHome();   // и мастер в режиме клиента, и клиент
   if(typeof ATT!=='undefined' && ATT) attendRender();
   if(typeof INVD!=='undefined' && INVD && !document.getElementById('v-invite').classList.contains('hidden')) inviteRender();
+  if(ME && MYPROF && MYPROF.role==='master') kwDraw();
   if(ME && MYPROF){ chLists(); if(CH.cur && !document.getElementById('v-chat').classList.contains('hidden')){ chCompose(); chDraw(); } }   // переписка и списки — на новом языке
 }
 function langMenu(e){ e.stopPropagation(); document.getElementById('lang-menu').classList.toggle('hidden'); }
@@ -1922,7 +2012,7 @@ function mTab(name, btn){
   if(name==='planner') renderPlanner();
   if(name==='revenue') loadRevenue();
   if(name==='clients'){ CL.key=null; CL.shown=30; document.getElementById('cl-q').value=''; clView(); clLoad(); }
-  if(name==='chat') chRefresh();
+  if(name==='chat'){ KW.tab='chats'; kwDraw(); chRefresh(); kwLoad(); }
 }
 /* номер лицензии сверяется с открытым реестром штата Нью-Йорк: data.ny.gov, набор ucu3-8265 — действующие личные лицензии, обновляется ежедневно */
 function licNorm(v){ const x=(v||'').toUpperCase().replace(/\s+/g,''); const m=x.match(/^([A-Z]{2,6})-?(\d{2})-?(\d{5})$/); return m ? m[1]+'-'+m[2]+'-'+m[3] : x; }   // «aens2400000» → «AENS-24-00000»
@@ -2809,7 +2899,8 @@ function plApptSheet(id,ask){
   const started=nyWall()>=t0.getTime();   // «Завершить визит» и «Неявка» — только с минуты начала визита (позже по ним пойдут оплата и штраф)
   const its=bkItems(b);   // несколько услуг — каждая своей строкой с её долей цены, ниже время и общая сумма
   const svcHtml=its.length>1 ? its.map(x=>esc(x.name)+(x.qty>1?' ×'+x.qty:'')+' · '+money(x.price_cents)).join('<br>')+'<br>' : esc(bkSvcText(b))+' · ';
-  plShow(`<h2>${esc(plName(b))}</h2>
+  if(!ask) kSheetLevel(b.id);
+  plShow(`<h2>${esc(plName(b))} <span id="pl-lvl" data-b="${esc(b.id)}"></span></h2>
     <p class="sub">${svcHtml}${fmtMin(st)}–${fmtMin(st+dur)} · ${money(b.price_cents)}<br>${WDFULL[L][dt.getDay()]}, ${dt.getDate()} ${MONTHS[L][dt.getMonth()]} · <span class="status ${b.status}">${t('st_'+b.status)}</span>${bkAtt(b)?`<br><b>${t('att_'+bkAtt(b))}</b>`:''}${b.client_phone?`<br><a href="tel:${esc(b.client_phone)}" style="color:var(--chocolate)">${esc(fmtPhone(b.client_phone))}</a>`:''}${!b.client_id?`<br><span class="badge gold">${t('plmanual')}</span>`:b.invite_at?`<br><span class="badge gold">${t('iv_in')}</span>`:''}${!b.client_id&&b.invite_at?`<br>${t('iv_prep')}: ${ivDay(b.invite_at)}`:''}</p>
     ${!ask&&b.client_id?`<div id="pl-want" data-b="${esc(b.id)}"></div>`:''}
     <div class="pl-actions">
@@ -3167,6 +3258,7 @@ async function clLoad(){
   const ids=[...new Set(rows.map(b=>b.client_id).filter(Boolean))], ph={};
   if(ids.length){ const {data}=await db.from('profiles').select('id,full_name,phone').in('id',ids); if(n!==CL.n) return;
     (data||[]).forEach(p=>{ PL.names[p.id]=p.full_name; ph[p.id]=p.phone; }); }
+  try{ const {data}=await db.from('client_past').select('phone_norm,visits,gift_at').eq('master_id',ME.id); if(n!==CL.n) return; CL.past={}; (data||[]).forEach(x=>{ CL.past[x.phone_norm]=x; }); }catch(e){}
   CL.list=clGroup(rows,ph);
   clDraw();
 }
@@ -3200,19 +3292,20 @@ function clDraw(){
   if(!all.length){ abc.innerHTML=''; box.innerHTML=`<p class="note" style="font-size:15px">${t(CL.list.length?'clnone':'clempty')}</p>`; return; }
   box.innerHTML=all.map(c=>{ const l=clLetter(c.name), first=!letters.includes(l); if(first) letters.push(l);
     return (first?`<div class="cl-letter" data-l="${esc(l)}">${esc(l)}</div>`:'')
-      +`<button type="button" class="cl-row" onclick="clPick('${c.list[0].id}')"><b>${esc(c.name)}</b>${c.phone?`<span>${esc(fmtPhone(c.phone))}</span>`:''}<small>${c.next?t('clnext')+': '+clDay(c.next.date)+', '+fmtMin(toMin(c.next.start_time)):c.last?t('cllast')+': '+clDay(c.last.date):t('st_'+c.main.status)+': '+clDay(c.main.date)} · ${t('clcount')}: ${c.list.length}</small></button>`; }).join('');
+      +`<button type="button" class="cl-row" onclick="clPick('${c.list[0].id}')"><b>${esc(c.name)}</b>${kTagS(c)}${c.phone?`<span>${esc(fmtPhone(c.phone))}</span>`:''}<small>${c.next?t('clnext')+': '+clDay(c.next.date)+', '+fmtMin(toMin(c.next.start_time)):c.last?t('cllast')+': '+clDay(c.last.date):t('st_'+c.main.status)+': '+clDay(c.main.date)} · ${t('clcount')}: ${c.list.length}</small></button>`; }).join('');
   abc.innerHTML=letters.map(l=>`<button type="button" data-l="${esc(l)}" onclick="clJump(this.dataset.l)">${esc(l)}</button>`).join('');
 }
 function clLetter(name){ const ch=(name||'').trim().charAt(0).toLocaleUpperCase(); return /\p{L}/u.test(ch) ? ch.normalize('NFD').charAt(0)==='И' ? ch : ch.normalize('NFD').charAt(0) : '#'; }   // É → E
 function clJump(l){ const el=[...document.querySelectorAll('#cl-list .cl-letter')].find(x=>x.dataset.l===l); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
-function clPick(id){ CL.key=id; clView(); clCard(); window.scrollTo(0,0); }
+function clPick(id){ CL.key=id; CL.gask=false; clView(); clCard(); window.scrollTo(0,0); }
 function clBack(){ CL.key=null; clView(); clDraw(); }
 function clCard(){
   const el=document.getElementById('cl-card'), c=CL.list.find(x=>x.list.some(b=>b.id===CL.key));
   if(!c){ clBack(); return; }
   el.innerHTML=`<button type="button" class="chip back" onclick="clBack()">${t('plback')}</button>
-    <div class="card" style="margin-top:12px"><h2 class="cl-name">${esc(c.name)}</h2>${c.phone?`<a class="cl-tel" href="tel:${esc(rawPhone(c.phone))}">${esc(fmtPhone(c.phone))}</a>`:''}
+    <div class="card" style="margin-top:12px"><h2 class="cl-name">${esc(c.name)}${kTagS(c)}</h2>${c.phone?`<a class="cl-tel" href="tel:${esc(rawPhone(c.phone))}">${esc(fmtPhone(c.phone))}</a>`:''}
     <p class="cl-n">${t('clcount')}: ${c.list.length}</p>
+    ${kPastBox(c)}
     ${c.list.map(b=>`<button type="button" class="cl-bk ${/^cancelled|no_show/.test(b.status)?'off':''}" onclick="clOpenBk('${b.id}','${b.date}')"><b>${clDay(b.date)}, ${fmtMin(toMin(b.start_time))}</b><span>${esc(bkSvcText(b))} · ${money(b.price_cents)}</span><i class="status ${b.status}">${t('st_'+b.status)}</i></button>`).join('')}</div>`;
 }
 async function clOpenBk(id,date){   // открывается та же карточка записи, что в расписании; для неё загружается весь этот день
@@ -3295,7 +3388,7 @@ function chMin(n){ const k=+String(n).split('–').pop();   // «20» → «20 �
   if(L==='ru'){ const a=k%10, b=k%100; return n+' '+(a===1&&b!==11 ? 'минуту' : a>=2&&a<=4&&(b<12||b>14) ? 'минуты' : 'минут'); }
   if(L==='es') return n+' '+(k===1?'minuto':'minutos');
   return n+' '+(k===1?'minute':'minutes'); }
-function chTpl(k,arg){ return t('qp_'+k).replace('{n}', chMin(arg||'10–15')); }   // готовая фраза — на языке того, кто читает
+function chTpl(k,arg){ if(k==='thanks') return t('qp_thanks').split('{w}').join(arg||''); return t('qp_'+k).replace('{n}', chMin(arg||'10–15')); }   // готовая фраза — на языке того, кто читает
 function chText(m){ return m.tpl ? chTpl(m.tpl,m.tpl_arg) : (m.body||''); }
 function chPrev(c){ return c.last_tpl ? chTpl(c.last_tpl,c.last_tpl_arg) : (c.last_photo?'📷 ':'')+(c.last_text||(c.last_photo?t('chphoto'):'')); }
 function chName(c){ return c.master_id===ME.id ? (c.client_name||t('plclient')) : (CH.names[c.master_id]||'Master'); }
@@ -3319,20 +3412,22 @@ function chLists(){
     : side==='client' && MYM.length ? cEmpty('chempty_c2','writeto','cWrite',false) : `<span class="note">${t(side==='master'?'chempty_m':'chempty_c')}</span>`;
   document.getElementById(side==='master'?'ch-list-m':'my-chats').innerHTML=html;
   const tn=document.getElementById('ch-tabn'), cn=document.getElementById('ch-cn');
-  tn.textContent=n||''; tn.classList.toggle('hidden', !(side==='master'&&n));
+  const mn=n+(side==='master'?KW.list.length:0);   // у мастера на «Сообщениях» — непрочитанные и новые отзывы вместе
+  tn.textContent=mn||''; tn.classList.toggle('hidden', !(side==='master'&&mn));
   cn.textContent=n||''; cn.classList.toggle('hidden', !(side==='client'&&n));
 }
 /* новые сообщения приходят сами; раз в 25 секунд и при возврате на страницу — проверка на случай, если связь моргнула */
 function chStart(){
   if(!ME) return;
-  chRefresh();
+  chRefresh(); kwLoad();
   if(!CH.sub && db.channel){ try{ CH.sub=db.channel('chat-'+ME.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},p=>chGot(p&&p.new||{})).subscribe(); }catch(e){ CH.sub=null; } }
   if(!CH.timer) CH.timer=setInterval(()=>{ if(document.visibilityState==='visible') chTick(); }, 25000);
 }
-function chTick(){ if(!ME) return; if(MYPROF&&MYPROF.role==='master') plOpenLoad(); if(chOpenNow()) chPull(); else chRefresh(); }
+function chTick(){ if(!ME) return; if(MYPROF&&MYPROF.role==='master'){ plOpenLoad(); kwLoad(); } if(!document.getElementById('v-client').classList.contains('hidden') && !KC.busy) kcLoad(); if(chOpenNow()) chPull(); else chRefresh(); }
 function chGot(m){ if(chOpenNow() && m.chat_id===CH.cur.id) chPull(); else chRefresh(); }
 function chStop(){ if(CH.sub){ try{ db.removeChannel(CH.sub); }catch(e){} } if(CH.timer) clearInterval(CH.timer); chPhotoDrop();
   PL.open=[]; plOpenDraw(); TD.day=''; TD.n=null; TD.q++;
+  Object.assign(KC,{ list:[], cur:null, help:false, busy:false, said:null, fresh:null }); KW.list=[]; KW.tab='chats'; kwDraw(); kcTop(); kOvHide();
   Object.assign(CH,{ list:[], cur:null, msgs:[], back:null, names:{}, urls:{}, sub:null, timer:null, qp:null, busy:false }); }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') chTick(); });
 
@@ -3468,16 +3563,16 @@ async function chQpSend(){ const q=CH.qp; if(!q || !CH.cur || CH.busy) return;
 /* страница клиента: три вкладки — на экране один раздел */
 function cTab(n){
   document.querySelectorAll('#v-client .ctabs .tab').forEach(b=>b.classList.toggle('active', b.dataset.c===n));
-  ['masters','bookings','chats'].forEach(x=>document.getElementById('c-'+x).classList.toggle('hidden', x!==n));
+  ['masters','bookings','cards','chats'].forEach(x=>document.getElementById('c-'+x).classList.toggle('hidden', x!==n));
   window.scrollTo(0,0);
 }
 function cTabFirst(){ BKV.open=false; BKV.n=5; drawMyBookings(); cTab(MYBK.some(bkUp)?'bookings':'masters'); }
 let MYM=[];   // свои мастера клиента
 async function cEnter(){   // вход клиента: один свой мастер и нет предстоящей записи — сразу его страница
   cTabFirst(); showView('client');
-  if(MYM.length===1 && !MYBK.some(bkUp)) await openMaster(MYM[0]);
+  if(MYM.length===1 && !MYBK.some(bkUp) && !KC.list.some(m=>kWait(m).length||kGiftNew(m))) await openMaster(MYM[0]);   // ждёт новая карточка — сначала своя страница
 }
-async function loadClientHome(){ await Promise.all([loadCatalog(), loadMyBookings()]); }
+async function loadClientHome(){ await Promise.all([loadCatalog(), loadMyBookings(), kcLoad()]); kcDraw(); }
 async function loadCatalog(){
   // общего списка нет (поиск мастеров откроется позже): клиент видит только своих мастеров — к кому пришёл по личной ссылке, записывался или писал
   const box=document.getElementById('masters-list'), sub=document.getElementById('mym-sub'), hd=document.getElementById('mym-h');
@@ -3777,7 +3872,7 @@ async function openMaster(m,hi){   // hi — фото, по которому к�
   document.getElementById('b-in').classList.toggle('hidden', !guest);
   document.getElementById('b-msg').classList.toggle('hidden', guest);
   document.getElementById('c-guest').classList.toggle('hidden', !guest);
-  showView('book');
+  showView('book'); kCloud(m);
   const hiEl=document.querySelector('#b-pfgrid .pf-item.hi'); if(hiEl) setTimeout(()=>hiEl.scrollIntoView({behavior:'smooth',block:'center'}),80);
 }
 function pickService(s, el){   // тап отмечает или снимает услугу — можно выбрать несколько
@@ -3960,16 +4055,272 @@ async function confirmBookingRun(){
   }, {passive:true});
 })();
 
+/* ═══════════ КАРТОЧКИ ═══════════ */
+/* Какая карточка выпала и золотая ли она, решает база (card_open); здесь только показ. Счёт: каждая четвёртая золотая, если между визитами не больше 35 дней */
+const KC={ list:[], cur:null, help:false, busy:false, said:null, fresh:null }, KDECK=24, KLIMIT=35;
+const kEl=id=>document.getElementById(id), kCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const KSIGN={ en:['Lotus','Sun','Ice cream','Crown','Heart','Star','Butterfly','Ring','Clover','Cup of tea','Cherries','Diamond','Daisy','Key','Note','Bow','Tulip','Candy','Horseshoe','Medal','Hummingbird','Cupcake','Balloons','Pearl'],
+  ru:['Лотос','Солнце','Мороженое','Корона','Сердце','Звезда','Бабочка','Кольцо','Клевер','Чашка чая','Вишни','Бриллиант','Ромашка','Ключик','Нота','Бант','Тюльпан','Конфета','Подкова','Медаль','Колибри','Кекс','Воздушные шары','Жемчужина'],
+  es:['Loto','Sol','Helado','Corona','Corazón','Estrella','Mariposa','Anillo','Trébol','Taza de té','Cerezas','Diamante','Margarita','Llave','Nota','Lazo','Tulipán','Caramelo','Herradura','Medalla','Colibrí','Magdalena','Globos','Perla'] };
+let KART=null;
+function kArt(){   // рисунки карточек собираются один раз, когда впервые понадобились
+  if(KART) return KART;
+  const T=Math.PI*2;
+const rot=(n,s,o=0)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${o+i*360/n})">${s}</g>`).join('');
+const C='transform="translate(100 150)"';
+const frame='<rect x="10.5" y="10.5" width="179" height="279" rx="11" fill="none" stroke="var(--g)" stroke-width="1.8"/><rect x="17" y="17" width="166" height="266" rx="6" fill="none" stroke="var(--g)" stroke-width=".9"/>';
+const th=(f,n,w,c)=>{let d='';for(let i=0;i<=n;i++){const[x,y]=f(i/n);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return`<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linecap="${w>9?'butt':'round'}"/>`};
+const kp=(a,o)=>{const F=a=>{const q=50+21*Math.cos(4*a/3);return[q*Math.cos(a),q*Math.sin(a)*1.38]},[x,y]=F(a),[X,Y]=F(a+.01),h=Math.hypot(X-x,Y-y);return[x-(Y-y)/h*o,y+(X-x)/h*o]};
+const knot=Array.from({length:48},(_,i)=>{const a=i*T/16,b=a+T/16;return[Math.sin(4*(a+b)/6),th(t=>kp(a+(b-a)*t,0),10,15,'b2')+[-5.2,-2.6,0,2.6,5.2].map((o,j)=>th(t=>kp(a-.012+(b-a+.024)*t,o),10,j===2?2.2:1.4,'gdldg'[j])).join('')]}).sort((x,y)=>x[0]-y[0]).map(x=>x[1]).join('');
+const backSym=`<g ${C}>${knot}<circle r="17" fill="var(--b2)"/><circle r="15.5" fill="none" stroke="var(--g)" stroke-width="1.5"/><circle r="12" fill="url(#k-pearl)"/></g>${frame}`;
+const cols=[['#24160E','#96532A','#D9B765','#FBE8B8','#B07A48'],['#FDFBF6','#EADFC9','#B0903C','#7A5E14','#D3BF85']];
+const back=k=>{const c=cols[k];return`<svg viewBox="0 0 200 300" aria-hidden="true" style="--b2:${c[0]};--g:${c[2]};--l:${c[3]};--d:${c[4]}"><rect width="200" height="300" rx="17" fill="url(#k-r${k})"/><use href="#k-bk"/></svg>`};
+const E={rose:['#FBD3CF','#E58E92','#B9505F'],ruby:['#F58A86','#C9303F','#7C1226'],plum:['#D9C2EE','#9670C0','#553380'],sky:['#D8F0F4','#7DBBCB','#2F7189'],green:['#BFE5BF','#58A677','#1D5F45'],cream:['#FFFFFF','#FBF1DC','#E3CFA6'],choc:['#C08A62','#7C4A2C','#43230F'],gold:['#FFF3C6','#E0B853','#A67A26'],apri:['#FFE3B5','#F2AE62','#C96F33']};
+const G='#94691F';
+const p=(d,f,w=2.2)=>`<path d="${d}" fill="${f?`url(#k-e-${f})`:'none'}" stroke="${G}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const c=(x,y,r,f,w=2.2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#k-o-${f})" stroke="${G}" stroke-width="${w}"/>`;
+const el=(x,y,a,b,f,w=2.2)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#k-e-${f})" stroke="${G}" stroke-width="${w}"/>`;
+const hi=(d,w=3.4,o=.75)=>`<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"/>`;
+const ln=(d,w=1.5,o=.75)=>`<path d="${d}" fill="none" stroke="${G}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"/>`;
+const sym=s=>s+`<g transform="scale(-1 1)">${s}</g>`;
+const pt=(a,l,w,f)=>`<g transform="rotate(${a})">${p(`M0 0C${-w} ${-l*.3} ${-w} ${-l*.72} 0 ${-l}C${w} ${-l*.72} ${w} ${-l*.3} 0 0Z`,f,2)}${hi(`M${-w*.3} ${-l*.42}Q${-w*.36} ${-l*.62} ${-w*.1} ${-l*.8}`,2,.6)}</g>`;
+const poly=(a,f)=>`<polygon points="${a.join(' ')}" fill="${f}" stroke="${G}" stroke-width="1.3" stroke-linejoin="round"/>`;
+const star5=(R,r,a=['#FFF0BC','#C99632'])=>Array.from({length:10},(_,i)=>{const q=k=>{const u=-Math.PI/2+k*Math.PI/5,m=k%2?r:R;return[(m*Math.cos(u)).toFixed(1),(m*Math.sin(u)).toFixed(1)]};return poly([[0,0],q(i),q(i+1)],a[i%2])}).join('');
+const gem=(x,y,r,f)=>c(x,y,r,f,1.6)+`<circle cx="${x-r*.3}" cy="${y-r*.35}" r="${r*.26}" fill="#fff" opacity=".85"/>`;
+const shell=(()=>{const n=7,A=k=>(-80+160*k/n)*Math.PI/180,q=(k,r)=>[(r*Math.sin(A(k))).toFixed(1),(30-r*Math.cos(A(k))).toFixed(1)];
+let d='M0 34L'+q(0,64).join(' '),v='';for(let k=1;k<=n;k++)d+=`A15.500 15.500 0 0 1 ${q(k,k===n?64:74).join(' ')}`;for(let k=1;k<n;k++)v+=`M${q(k,16).join(' ')}L${q(k,71).join(' ')}`;
+return p(d+'Z','rose',2.4)+ln(v,2,.75)+hi(`M${q(1.5,40).join(' ')}L${q(1.5,68).join(' ')}M${q(3.5,40).join(' ')}L${q(3.5,72).join(' ')}M${q(5.5,40).join(' ')}L${q(5.5,68).join(' ')}`,4,.4)+p('M-50 30C-50 60-24 66 0 66C24 66 50 60 50 30Q0 52-50 30Z','rose',2.4)+ln('M-31 44L-22 60M-11 48L-8 64M11 48L8 64M31 44L22 60',2,.75)+`<circle cy="25" r="20" fill="url(#k-pearl)" stroke="${G}" stroke-width="2"/>`+hi('M-11 19Q-8 10 1 9',3.6,.95)})();
+const signs=[
+[0,`<g transform="translate(0 40)">${pt(-80,60,15,'plum')+pt(80,60,15,'plum')+pt(-54,76,18,'rose')+pt(54,76,18,'rose')+pt(-27,88,20,'rose')+pt(27,88,20,'rose')+pt(0,94,21,'cream')+pt(-42,48,14,'cream')+pt(42,48,14,'cream')+pt(0,52,15,'rose')}${p('M-46 6Q0 26 46 6',0,2.6)+p('M-28 18Q0 29 28 18',0,2)}</g>`],
+[0,rot(8,p('M-9-34Q-2-50 0-68Q2-50 9-34Z','gold',2))+rot(8,p('M-6-34Q0-44 0-54Q0-44 6-34Z','apri',2),22.5)+c(0,0,33,'gold')+`<circle r="25" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/>`+hi('M-19-8Q-14-20-2-22',4)],
+[0,p('M-25 4L0 70L25 4Z','apri')+ln('M-15 6L9 47M-1 6L15 32M15 6L-9 47M1 6L-15 32')+c(0,-34,25,'cream')+p('M-34 4C-38-24-22-36 0-36C22-36 38-24 34 4C30 13 23 12 20 5C15 16 6 15 2 6C-3 16-12 15-16 5C-20 13-30 13-34 4Z','rose')+hi('M-24-8Q-21-23-8-27',4)+hi('M-14-40Q-11-49-3-51',3)+p('M1-66Q5-76 13-77',0,2)+gem(0,-62,8,'ruby')+`<g stroke-width="3" stroke-linecap="round"><path d="M8-14L13-18" stroke="#fff"/><path d="M-4-12L-1-7" stroke="#C9963A"/><path d="M18-3L22-7" stroke="#fff"/></g>`],
+[0,p('M-52 26L-62-28L-31-2L0-48L31-2L62-28L52 26Z','gold')+ln('M-43 16L-47-9L-28 9L0-28L28 9L47-9L43 16')+p('M-54 26H54V44Q0 52-54 44Z','gold')+gem(0,36,7,'ruby')+gem(-27,35,5.5,'sky')+gem(27,35,5.5,'sky')+gem(0,3,7.5,'plum')+[[-62,-32,6.500],[62,-32,6.500],[0,-54,8]].map(a=>gem(...a,'cream')).join('')+hi('M-55-10L-50 14',3,.6)],
+[0,p('M0 56C-74 12-68-50-32-52C-13-53-3-40 0-29C3-40 13-53 32-52C68-50 74 12 0 56Z','ruby',2.6)+ln('M0 44C-58 8-56-40-31-42C-15-43-4-30 0-15C4-30 15-43 31-42C56-40 58 8 0 44Z',1.6,.9).replace(G,'#F3CF7A')+hi('M-44-12Q-46-32-31-36',5.5)+`<circle cx="-40" cy="2" r="2.800" fill="#fff" opacity=".8"/>`],
+[0,star5(67,29)+gem(0,0,9,'cream')],
+[0,sym(p('M-3 4C-42 0-60 24-47 46C-34 64-8 44-1 14Z','rose')+p('M0-4C-18-58-68-66-69-34C-69-8-34 8-2 7Z','plum')+ln('M-4 2Q-30-12-54-38M-4 3Q-34-4-60-20M-4 8Q-24 18-36 42')+gem(-52,-34,6.5,'gold')+gem(-36,33,5.5,'cream')+hi('M-24-36Q-36-49-50-50',3,.6)+p('M-1-16Q-4-42-19-50',0,2)+c(-20,-51,2.6,'gold',1.4))+p('M0-20C7-12 6 22 0 36C-6 22-7-12 0-20Z','choc')],
+[0,`<path d="M0-18A41 41 0 1 1-.01-18ZM0-7A30 30 0 1 0 .01-7Z" fill="url(#k-e-gold)" fill-rule="evenodd" stroke="${G}" stroke-width="2.200"/>`+hi('M-34 16Q-38 32-28 46',3.4)+p('M-17-20L-10-6H10L17-20Z','gold')+poly([[-16,-62],[-30,-46],[-12,-46]],'#C9EAF1')+poly([[-16,-62],[0,-62],[-12,-46]],'#fff')+poly([[0,-62],[12,-46],[-12,-46]],'#DDF3F7')+poly([[0,-62],[16,-62],[12,-46]],'#A5D5E1')+poly([[16,-62],[30,-46],[12,-46]],'#74B4C6')+poly([[-30,-46],[-12,-46],[0,-13]],'#A5D5E1')+poly([[-12,-46],[12,-46],[0,-13]],'#EFFAFC')+poly([[12,-46],[30,-46],[0,-13]],'#5B9DB2')+hi('M38-66V-54M32-60H44',2.4,1).replace('#fff','#D9A93E')],
+[0,p('M2 0Q6 38 30 60',0,6)+`<path d="M2 0Q6 38 30 60" fill="none" stroke="#4E9A6D" stroke-width="3" stroke-linecap="round"/><g transform="translate(0 -9) rotate(45)">`+rot(4,p('M0 0C-46-16-36-62-15-59C-6-58-1-51 0-45C1-51 6-58 15-59C36-62 46-16 0 0Z','green')+ln('M0-6V-38',1.6,.8).replace(G,'#DDF0C8')+hi('M-19-31Q-22-44-14-49',3))+'</g>'+c(0,-9,4.5,'gold',1.6)],
+[0,el(-4,44,56,10,'cream')+p('M36-6C70-14 66 26 24 24',0,10)+`<path d="M36-6C70-14 66 26 24 24" fill="none" stroke="#FBF1DC" stroke-width="5.500"/>`+p('M-48-14H40C42 20 24 42-4 42C-32 42-50 20-48-14Z','cream')+el(-4,-14,44,9.5,'cream')+el(-4,-13,37,6.5,'choc',1.4)+`<g transform="translate(-4 14)">${rot(5,'<ellipse cy="-8" rx="5.500" ry="7" fill="url(#k-e-rose)" stroke="#B9505F" stroke-width="1"/>')}<circle r="4" fill="#E0B853"/></g>`+ln('M-24 20Q-34 14-37 5M16 20Q26 14 29 5',2,.9).replace(G,'#58A677')+ln('M-18-32C-6-42-26-48-14-62M6-32C18-42-2-48 10-62',2.6,.8)],
+[0,ln('M-30 14Q4-6 12-54M30 22Q32-22 12-54',4.4,1)+`<path d="M-30 14Q4-6 12-54M30 22Q32-22 12-54" fill="none" stroke="#6FAE6B" stroke-width="2"/>`+p('M12-54C-6-74-42-66-52-38C-30-26 0-32 12-54Z','green')+ln('M8-52Q-20-52-42-41',1.6,.9).replace(G,'#DDF0C8')+c(-30,31,25,'ruby')+c(30,38,25,'ruby')+hi('M-45 26Q-43 15-33 13',4)+hi('M15 33Q17 22 27 20',4)],
+[0,poly([[-36,-46],[-64,-14],[-28,-14]],'#C3E6EE')+poly([[-36,-46],[0,-46],[-28,-14]],'#FFFFFF')+poly([[0,-46],[28,-14],[-28,-14]],'#DDF3F7')+poly([[0,-46],[36,-46],[28,-14]],'#A9D8E3')+poly([[36,-46],[64,-14],[28,-14]],'#79B8C9')+poly([[-64,-14],[-28,-14],[0,58]],'#93CAD8')+poly([[-28,-14],[28,-14],[0,58]],'#F1FBFD')+poly([[28,-14],[64,-14],[0,58]],'#4C91A8')+`<path d="M-36-46H36L64-14L0 58L-64-14Z" fill="none" stroke="${G}" stroke-width="2.600" stroke-linejoin="round"/>`+hi('M52-62V-46M44-54H60',2.6,1).replace('#fff','#D9A93E')],
+[0,rot(12,'<ellipse cy="-43" rx="10" ry="23" fill="url(#k-e-cream)" stroke="'+G+'" stroke-width="1.800"/>',15)+rot(12,'<ellipse cy="-39" rx="10" ry="23" fill="url(#k-e-cream)" stroke="'+G+'" stroke-width="1.800"/>'+ln('M0-28V-48',1.1,.45))+c(0,0,19,'gold')+rot(9,'<circle cy="-12.500" r="1.700" fill="#94691F"/>')+rot(5,'<circle cy="-6" r="1.700" fill="#94691F"/>')],
+[0,`<g transform="rotate(38) translate(0 4)">${p('M5 34H24V43H15V48H24V60H5Z','gold')+p('M-5.500-12H5.500V60Q0 67-5.500 60Z','gold')+c(-19,-34,15,'gold')+c(19,-34,15,'gold')+c(0,-54,15,'gold')+gem(-19,-34,8,'rose')+gem(19,-34,8,'rose')+gem(0,-54,8,'rose')+c(0,-36,7,'gold',1.6)+p('M-11-18H11V-11H-11Z','gold')+hi('M-2-4V48',2,.7)}</g>`],
+[0,p('M-27 36V-38L43-56V22L36 22V-30L-20-16V36Z','plum')+p('M-27-38L43-56V-36L-27-18Z','plum')+`<g transform="rotate(-18 -37 38)">${el(-37,38,18,13.5,'plum')}</g><g transform="rotate(-18 27 24)">${el(27,24,18,13.5,'plum')}</g>`+hi('M-20-30L34-44',3,.6)+hi('M-48 38Q-46 30-38 28',3,.75)+hi('M16 24Q18 16 26 14',3,.75)],
+[0,sym(p('M-2 6L-16 60L-29 43L-49 46L-22 0Z','rose')+hi('M-14 16L-26 38',2.6,.5)+p('M0-10C-30-46-68-44-67-14C-66 20-34 24 0 2Z','rose')+p('M-4-4C-26-14-46-18-56-12C-46 0-24 6-4-1Z','ruby',1.6)+hi('M-30-29Q-46-36-56-28',3.4,.7))+p('M-12-15Q0-20 12-15Q16-4 12 8Q0 13-12 8Q-16-4-12-15Z','rose')+hi('M-6-10Q-8-4-6 2',2.8)],
+[0,p('M0 66V-4',0,7)+`<path d="M0 66V-4" stroke="#5CA873" stroke-width="3.600"/>`+p('M-1 64C-44 58-52 22-44 0C-24 12-6 36-1 64Z','green')+p('M1 64C44 58 52 26 46 8C26 16 8 40 1 64Z','green')+ln('M-4 58Q-20 32-38 10M4 58Q20 36 40 18',1.5,.8).replaceAll(G,'#DDF0C8')+p('M-34-52C-22-46-14-36-10-22L10-22C14-36 22-46 34-52C44-20 32 6 0 6C-32 6-44-20-34-52Z','ruby')+p('M0-66C18-50 22-14 0 6C-22-14-18-50 0-66Z','apri')+hi('M-29-32Q-32-14-22-5',3.4,.6)+hi('M-6-40Q-9-24-5-12',3,.7)],
+[0,`<g transform="rotate(-28)">`+sym(p('M-24 0L-66-27Q-58-13-64 0Q-58 13-66 27Z','rose')+ln('M-28-2L-56-16M-30 0H-58M-28 2L-56 16'))+`<circle r="32" fill="#FBF1DC"/>`+rot(4,'<path d="M0 0Q4-20-6-31.400A32 32 0 0 1 17-27Q20-12 0 0Z" fill="#CF4854"/>')+rot(4,'<path d="M0 0Q4-20-6-31.400" fill="none" stroke="#fff" stroke-opacity=".5"/>')+`<circle r="32" fill="url(#k-shine)" stroke="${G}" stroke-width="2.400"/></g>`+hi('M-20-10Q-15-22-3-24',4.4)],
+[0,p('M-58-54L-27-58C-32-46-36-26-33-6C-29 18-16 28 0 28C16 28 29 18 33-6C36-26 32-46 27-58L58-54C64-32 66-10 60 12C50 46 26 60 0 60C-26 60-50 46-60 12C-66-10-64-32-58-54Z','gold',2.600)+ln('M-46-50C-52-28-52-8-46 10C-37 36-20 45 0 45C20 45 37 36 46 10C52-8 52-28 46-50',1.8,.55)+[[-48,-32],[-49,-8],[-39,18],[-19,38],[19,38],[39,18],[49,-8],[48,-32]].map(a=>gem(...a,4.6,'ruby')).join('')+hi('M-57-34Q-61-12-54 10',3,.75)],
+[0,sym(p('M-4 14L-20 66L-33 50L-51 54L-32 6Z','ruby')+hi('M-16 28L-26 50',2.6,.5))+rot(16,`<circle cy="-35" r="8.500" fill="url(#k-e-gold)" stroke="${G}" stroke-width="1.800"/>`).replace(/^/,'<g transform="translate(0 -18)">')+c(0,0,35,'gold')+c(0,0,26,'cream',1.8)+star5(21,9)+'</g>'],
+[0,'<g transform="translate(-1 2) scale(.88)">'+p('M2-18C-15-40-17-60-9-74C5-64 13-44 10-22Z','sky')+p('M-26 30L-62 50L-50 54L-52 66L-39 60L-34 71L-18 38Z','sky')+p('M31-27C40-44 22-56 7-46C-6-37-2-20-9-6C-15 9-31 23-35 41C-13 38 17 24 24 2C27-8 28-17 31-27Z','green')+p('M14-3C25-4 24 6 17 15C4 29-14 36-32 40C-16 26-4 11 14-3Z','cream',1.4)+p('M32-28C36-13 28-3 14-2C8-14 16-26 32-28Z','ruby',1.6)+p('M31-38Q52-46 74-58Q54-38 32-31Z','choc',1.6)+p('M6-14C-12-42-44-62-74-59C-65-49-63-45-69-38C-58-34-56-29-60-22C-48-19-44-13-46-5C-26 2-6 0 6-14Z','plum')+ln('M0-13Q-32-40-62-53M-2-10Q-34-28-60-34M-4-8Q-30-17-52-19',1.5,.7)+hi('M2-41Q-2-32-3-22',3,.5)+`<circle cx="21" cy="-38" r="4" fill="#24160E"/><circle cx="22.500" cy="-39.500" r="1.400" fill="#fff"/>`+'</g>'],
+[0,p('M-37 8H37L28 60Q0 66-28 60Z','choc')+ln('M-24 14L-19 58M-8 14L-6 61M8 14L6 61M24 14L19 58',2,.9).replace(G,'#E6BE7A')+el(0,3,47,16,'rose')+el(0,-15,36,15,'rose')+el(0,-31,24,13,'rose')+p('M-12-37Q-2-46 4-56Q14-48 12-37Q0-31-12-37Z','rose')+hi('M-36 0Q-28-7-16-8',3,.65)+hi('M-26-18Q-20-24-10-25',3,.65)+gem(2,-56,9.500,'ruby')+p('M4-65Q8-73 15-74',0,2)+`<g stroke-width="3.200" stroke-linecap="round"><path d="M14 5L20 3" stroke="#fff"/><path d="M28-3L31 2" stroke="#E0B853"/><path d="M-6 8L-1 11" stroke="#7DBBCB"/><path d="M12-14L17-17" stroke="#7DBBCB"/><path d="M-7-13L-3-9" stroke="#fff"/><path d="M7-31L11-28" stroke="#E0B853"/></g>`],
+[0,ln('M-29 12Q-22 40 0 68M29 10Q22 40 0 68M0-4V68',1.8,.9)+[[-29,-20,24,30,'sky'],[29,-22,24,30,'gold'],[0,-38,26,32,'rose']].map(([x,y,a,b,f])=>p(`M${x} ${y+b-2}L${x-5} ${y+b+7}H${x+5}Z`,f,1.8)+`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#k-o-${f})" stroke="${G}" stroke-width="2.200"/>`+hi(`M${x-a*.6} ${y-b*.1}Q${x-a*.58} ${y-b*.6} ${x-a*.15} ${y-b*.7}`,3.6)).join('')],
+[0,shell]
+];
+const face=(i,g)=>`<rect x="1" y="1" width="198" height="298" rx="16.500" fill="url(#k-${g?'gd':'fm'})" stroke="${g?'#8C6A24':'#CDB27A'}" stroke-width="2"/><rect x="10.500" y="10.500" width="179" height="279" rx="11" fill="none" stroke="${g?'#FFF3CC':'#BF9A4A'}" stroke-width="1.800"/><rect x="17" y="17" width="166" height="266" rx="6" fill="none" stroke="${g?'#FFF3CC':'#BF9A4A'}" stroke-width=".9"/>${g?'<circle cx="100" cy="150" r="82" fill="url(#k-glow)"/>':''}<g transform="translate(100 150) scale(1.08)">${signs[i][1]}</g>`;
+const gr=(id,a)=>`<linearGradient id="k-${id}" x1=".15" y1="0" x2=".85" y2="1">${a.map((x,i)=>`<stop offset="${i/(a.length-1)}" stop-color="${x}"/>`).join('')}</linearGradient>`;
+const sv=document.createElement('div'); sv.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+Object.entries(E).map(([k,a])=>gr('e-'+k,a)+`<radialGradient id="k-o-${k}" cx=".36" cy=".3" r=".78">${a.map((x,i)=>`<stop offset="${[0,.5,1][i]}" stop-color="${x}"/>`).join('')}</radialGradient>`).join('')
++gr('gd',['#F3DD98','#D3AE55','#A9802F'])
++'<radialGradient id="k-fm"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F8F0E0"/></radialGradient><radialGradient id="k-glow"><stop stop-color="#FFFBE8" stop-opacity=".95"/><stop offset=".55" stop-color="#FFF3CC" stop-opacity=".6"/><stop offset="1" stop-color="#FFF3CC" stop-opacity="0"/></radialGradient><radialGradient id="k-shine" cx=".35" cy=".28" r=".8"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#5A1020" stop-opacity=".35"/></radialGradient><radialGradient id="k-pearl" cx=".38" cy=".32" r=".8"><stop stop-color="#FFFFFF"/><stop offset=".45" stop-color="#FFF6E2"/><stop offset=".8" stop-color="#E6CFA0"/><stop offset="1" stop-color="#C9A766"/></radialGradient>'
++cols.map((x,i)=>`<radialGradient id="k-r${i}" r="70%"><stop stop-color="${x[1]}"/><stop offset="1" stop-color="${x[0]}"/></radialGradient>`).join('')
++`<symbol id="k-bk" viewBox="0 0 200 300">${backSym}</symbol>`+signs.map((_,i)=>`<symbol id="k-f${i}" viewBox="0 0 200 300">${face(i,0)}</symbol><symbol id="k-z${i}" viewBox="0 0 200 300">${face(i,1)}</symbol>`).join('')+'<linearGradient id="k-au" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#C79A3A"/><stop offset=".45" stop-color="#8A6415"/><stop offset="1" stop-color="#B4842A"/></linearGradient><radialGradient id="k-prl" cx=".38" cy=".32" r=".75"><stop stop-color="#FFFFFF"/><stop offset=".35" stop-color="#FBF3EA"/><stop offset=".62" stop-color="#EBD9D3"/><stop offset=".82" stop-color="#CFC3CE"/><stop offset="1" stop-color="#A99A94"/></radialGradient><radialGradient id="k-ir" cx=".68" cy=".72" r=".42"><stop stop-color="#F9C9D2" stop-opacity=".75"/><stop offset=".6" stop-color="#BFE0E4" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="k-sh"><stop stop-color="#5A3E1E" stop-opacity=".45"/><stop offset="1" stop-color="#5A3E1E" stop-opacity="0"/></radialGradient></defs></svg>'; document.body.appendChild(sv.firstChild);
+const use=id=>`<svg viewBox="0 0 200 300" aria-hidden="true"><use href="#k-${id}"/></svg>`;
+  /* подарок «Because of You» — на карточке всегда по-английски, как название: надпись контурами (Pinyon Script, линии чуть толще), имя клиентки — тем же почерком; у русских букв его нет — Great Vibes */
+  const KGIFT='<g transform="translate(100 72) scale(18)"><ellipse cx=".12" cy="1.02" rx="1.05" ry=".3" fill="url(#k-sh)"/><circle r="1" fill="url(#k-prl)"/><circle r="1" fill="url(#k-ir)"/><path d="M-.62.5A.8.8 0 0 0 .5.62" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".1" stroke-linecap="round"/><ellipse cx="-.36" cy="-.42" rx=".26" ry=".17" transform="rotate(-38 -.36 -.42)" fill="#fff"/><circle cx="-.02" cy="-.66" r=".06" fill="#fff" opacity=".9"/></g><path d="M36 74H69M131 74H164" fill="none" stroke="#A87C28" stroke-width="1.3" stroke-linecap="round"/><path transform="translate(28.41 146) scale(0.0480)" d="M104 1Q61 1 30 -20Q0 -41 0 -69Q0 -92 15 -101Q30 -110 45 -110Q54 -110 62 -105Q70 -100 70 -88Q70 -79 62 -71Q54 -64 42 -64Q36 -64 30 -65Q24 -65 19 -69V-66Q19 -42 43 -27Q67 -12 107 -12Q132 -12 156 -19Q179 -26 208 -46Q238 -66 279 -105Q320 -144 378 -206Q437 -269 520 -360Q613 -467 696 -534Q779 -601 845 -636Q818 -664 770 -678Q722 -692 659 -692Q625 -692 586 -685Q547 -678 513 -666Q455 -644 398 -607Q342 -570 296 -526Q251 -482 224 -438Q197 -395 197 -360Q197 -331 217 -317Q236 -304 264 -304Q306 -304 356 -328Q407 -353 454 -396Q501 -438 535 -495Q569 -551 578 -615Q580 -625 581 -628Q582 -631 585 -631Q590 -631 590 -620Q590 -549 561 -490Q531 -430 482 -386Q433 -342 375 -317Q316 -293 259 -293Q230 -293 206 -309Q183 -326 183 -362Q183 -409 209 -458Q236 -506 283 -550Q330 -594 391 -629Q453 -663 523 -683Q593 -703 665 -703Q797 -703 868 -648Q907 -667 938 -675Q968 -684 990 -684Q1006 -684 1006 -679Q1006 -676 991 -674Q976 -671 947 -664Q919 -657 881 -637Q927 -594 927 -529Q927 -485 900 -444Q873 -402 829 -368Q785 -333 733 -312Q772 -278 772 -214Q772 -173 749 -134Q726 -96 687 -65Q647 -35 598 -17Q549 1 496 1Q449 1 432 -17Q415 -35 415 -53Q415 -79 437 -109Q459 -139 496 -167Q532 -194 577 -211Q622 -229 668 -229Q678 -229 678 -223Q678 -216 663 -216Q625 -216 584 -200Q543 -185 509 -160Q474 -135 453 -106Q431 -78 431 -53Q431 -38 445 -25Q458 -13 498 -13Q533 -13 571 -33Q610 -53 644 -88Q677 -124 698 -171Q720 -218 720 -273Q720 -292 712 -304Q688 -296 664 -292Q640 -287 616 -287Q594 -287 582 -294Q570 -302 570 -310Q570 -321 595 -331Q619 -341 650 -341Q684 -341 710 -328Q751 -348 789 -382Q827 -416 852 -462Q876 -508 876 -563Q876 -597 855 -624Q845 -617 833 -609Q822 -602 810 -593Q769 -562 729 -525Q690 -487 647 -437Q604 -387 553 -318Q461 -195 375 -122Q289 -48 211 -16Q184 -5 157 -2Q131 1 104 1ZM617 -303Q652 -303 695 -321Q679 -330 651 -330Q628 -330 612 -324Q595 -319 595 -313Q595 -310 601 -306Q607 -303 617 -303ZM888 3Q840 3 819 -22Q799 -47 798 -83Q797 -109 809 -142Q820 -174 832 -191Q868 -241 910 -273Q952 -305 992 -320Q1033 -334 1063 -334Q1093 -334 1105 -325Q1117 -315 1118 -302Q1119 -283 1097 -258Q1076 -233 1021 -204Q967 -174 870 -142Q853 -115 847 -95Q841 -75 841 -60Q841 -37 857 -24Q872 -11 893 -11Q939 -11 979 -29Q1020 -46 1053 -72Q1086 -99 1112 -126Q1137 -153 1153 -173Q1169 -193 1175 -198L1185 -190Q1178 -184 1160 -162Q1143 -141 1116 -113Q1090 -85 1055 -59Q1021 -32 978 -15Q936 3 888 3ZM881 -159Q976 -192 1031 -228Q1085 -263 1085 -295Q1085 -323 1060 -323Q1027 -323 989 -288Q951 -252 900 -186Q890 -172 881 -159ZM1221 3Q1169 3 1145 -23Q1120 -48 1120 -85Q1120 -117 1135 -152Q1150 -188 1181 -224Q1234 -287 1293 -311Q1353 -336 1396 -334Q1428 -333 1441 -319Q1454 -305 1455 -289Q1456 -268 1439 -252Q1422 -235 1403 -235Q1392 -235 1382 -243Q1372 -250 1371 -264Q1371 -278 1382 -287Q1393 -296 1408 -297Q1419 -297 1433 -292V-293Q1433 -306 1424 -314Q1416 -322 1396 -322Q1363 -322 1317 -286Q1271 -250 1214 -174Q1187 -139 1177 -112Q1167 -84 1167 -63Q1167 -42 1183 -27Q1199 -11 1224 -11Q1268 -11 1308 -27Q1348 -43 1381 -68Q1415 -93 1441 -119Q1467 -146 1484 -167Q1501 -188 1508 -197Q1511 -200 1516 -197Q1521 -193 1519 -190Q1513 -180 1495 -158Q1477 -136 1449 -108Q1421 -81 1386 -56Q1351 -30 1309 -14Q1267 3 1221 3ZM1504 1Q1473 1 1459 -16Q1444 -33 1444 -63Q1444 -96 1458 -133Q1472 -170 1504 -207Q1570 -283 1628 -309Q1685 -334 1735 -334Q1761 -334 1778 -324Q1796 -313 1796 -294Q1796 -280 1790 -266Q1806 -284 1817 -298Q1828 -312 1838 -325Q1851 -321 1867 -321Q1874 -321 1886 -321Q1897 -322 1904 -323L1739 -125Q1708 -87 1694 -64Q1681 -41 1681 -28Q1681 -13 1696 -13Q1722 -13 1750 -28Q1779 -43 1806 -68Q1833 -92 1857 -118Q1881 -144 1900 -166Q1918 -188 1928 -199L1938 -191Q1927 -179 1907 -156Q1888 -133 1863 -106Q1837 -79 1808 -55Q1779 -30 1749 -15Q1718 1 1688 1Q1640 1 1640 -29Q1640 -41 1644 -52Q1648 -63 1661 -82Q1673 -100 1699 -131L1694 -133Q1634 -60 1584 -29Q1533 1 1504 1ZM1506 -14Q1538 -14 1589 -50Q1640 -86 1712 -171Q1724 -186 1734 -198Q1744 -210 1753 -221Q1764 -238 1773 -256Q1782 -275 1782 -290Q1782 -305 1771 -312Q1761 -319 1748 -319Q1724 -319 1671 -285Q1617 -250 1553 -175Q1517 -131 1500 -97Q1484 -62 1484 -39Q1484 -14 1506 -14ZM1903 1Q1871 1 1857 -15Q1844 -30 1843 -48Q1841 -84 1870 -127Q1899 -169 1954 -233Q1973 -255 1993 -281Q2014 -307 2037 -332Q2053 -329 2076 -329Q2083 -329 2095 -329Q2107 -330 2111 -330Q2069 -286 2028 -236Q1986 -187 1954 -147Q1943 -134 1926 -114Q1909 -94 1896 -72Q1883 -50 1883 -29Q1883 -22 1888 -17Q1893 -11 1907 -11Q1917 -11 1937 -18Q1958 -24 1981 -39Q2014 -61 2056 -99Q2097 -138 2146 -198Q2157 -211 2164 -220Q2170 -228 2176 -235Q2193 -256 2213 -280Q2233 -304 2257 -332Q2272 -330 2279 -329Q2285 -329 2296 -329Q2319 -329 2331 -330Q2302 -299 2265 -254Q2229 -210 2192 -165Q2156 -121 2129 -87Q2105 -60 2099 -50Q2093 -40 2093 -30Q2094 -24 2097 -19Q2101 -13 2119 -13Q2145 -13 2175 -30Q2206 -47 2236 -73Q2266 -98 2292 -125Q2318 -152 2336 -172Q2354 -193 2359 -198L2369 -190Q2363 -184 2344 -163Q2326 -142 2298 -114Q2271 -86 2240 -60Q2208 -34 2176 -16Q2144 1 2115 1Q2096 1 2083 -10Q2069 -21 2069 -41Q2068 -58 2074 -77Q2080 -96 2093 -120Q2032 -54 1984 -25Q1959 -10 1938 -4Q1918 1 1903 1ZM2332 11Q2316 11 2292 7Q2269 3 2250 -9Q2231 -22 2231 -49Q2231 -73 2246 -89Q2261 -105 2279 -113Q2297 -121 2306 -121Q2326 -121 2326 -102Q2325 -94 2315 -88Q2304 -81 2292 -81Q2286 -81 2280 -85Q2274 -89 2271 -91Q2266 -86 2255 -75Q2244 -65 2244 -48Q2244 -30 2259 -21Q2273 -12 2292 -9Q2311 -6 2320 -6Q2341 -6 2372 -23Q2402 -39 2429 -78Q2456 -116 2463 -183Q2466 -206 2468 -248Q2470 -289 2483 -327Q2484 -329 2484 -332Q2465 -309 2444 -282Q2422 -256 2403 -231Q2383 -207 2369 -190Q2359 -178 2354 -175Q2350 -171 2351 -171Q2350 -171 2347 -171Q2344 -171 2342 -174Q2341 -177 2346 -184Q2352 -190 2358 -198Q2370 -211 2393 -239Q2417 -267 2443 -298Q2469 -330 2488 -354Q2491 -369 2497 -381Q2502 -393 2513 -393Q2533 -393 2533 -376Q2532 -367 2510 -342Q2497 -326 2496 -322Q2495 -317 2495 -310Q2495 -292 2499 -266Q2503 -240 2508 -211Q2513 -183 2514 -157Q2516 -118 2505 -90Q2513 -89 2519 -89Q2534 -89 2554 -103Q2575 -117 2595 -137Q2615 -156 2630 -174Q2645 -191 2649 -198L2660 -190Q2652 -181 2636 -163Q2620 -145 2599 -125Q2579 -105 2557 -91Q2536 -77 2517 -77Q2513 -77 2509 -77Q2505 -78 2501 -78Q2478 -27 2433 -8Q2388 11 2332 11ZM2686 3Q2638 3 2617 -22Q2597 -47 2596 -83Q2595 -109 2606 -142Q2618 -174 2630 -191Q2666 -241 2708 -273Q2750 -305 2790 -320Q2831 -334 2861 -334Q2891 -334 2903 -325Q2915 -315 2916 -302Q2917 -283 2895 -258Q2874 -233 2819 -204Q2765 -174 2668 -142Q2651 -115 2645 -95Q2639 -75 2639 -60Q2639 -37 2655 -24Q2670 -11 2691 -11Q2737 -11 2777 -29Q2817 -46 2851 -72Q2884 -99 2910 -126Q2935 -153 2951 -173Q2967 -193 2973 -198L2983 -190Q2976 -184 2958 -162Q2941 -141 2914 -113Q2888 -85 2853 -59Q2818 -32 2776 -15Q2734 3 2686 3ZM2679 -159Q2774 -192 2829 -228Q2883 -263 2883 -295Q2883 -323 2858 -323Q2825 -323 2787 -288Q2749 -252 2698 -186Q2688 -172 2679 -159Z" fill="url(#k-au)" stroke="url(#k-au)" stroke-width="15" stroke-linejoin="round"/><path transform="translate(40.96 192) scale(0.0480)" d="M83 1Q42 1 22 -18Q3 -37 0 -64Q-1 -97 14 -135Q30 -173 48 -199Q72 -233 106 -264Q140 -295 181 -315Q222 -334 265 -334Q291 -334 309 -321Q328 -308 330 -278Q333 -237 314 -191Q295 -146 264 -106Q267 -92 286 -92Q304 -92 325 -107Q347 -121 367 -141Q387 -160 402 -177Q417 -193 421 -198L432 -190Q423 -181 406 -163Q389 -145 368 -125Q347 -106 325 -92Q304 -79 285 -79Q261 -79 253 -93Q217 -52 172 -26Q126 1 83 1ZM96 -14Q113 -14 135 -23Q158 -33 180 -49Q218 -76 248 -112V-114Q248 -145 264 -162Q280 -180 295 -185Q319 -235 316 -274Q315 -298 304 -308Q293 -317 280 -317Q251 -317 210 -283Q169 -250 118 -187Q82 -142 68 -110Q53 -79 55 -56Q55 -43 64 -28Q73 -14 96 -14ZM223 384Q203 384 189 371Q175 357 175 337Q174 317 182 291Q190 266 214 223Q237 180 282 109Q327 38 400 -72L445 -139Q430 -162 425 -185Q419 -208 421 -221Q424 -237 432 -247Q441 -257 453 -257Q464 -257 472 -249Q479 -241 479 -227Q479 -216 470 -201Q460 -186 448 -180Q450 -169 456 -156Q526 -263 572 -333Q617 -404 644 -447Q671 -489 686 -512Q701 -536 710 -548Q780 -648 840 -710Q900 -771 938 -771Q958 -771 969 -759Q979 -747 979 -729Q981 -688 954 -630Q926 -573 879 -508Q831 -443 771 -379Q710 -315 646 -260Q582 -205 521 -167L486 -113Q497 -104 510 -98Q524 -92 541 -91Q601 -87 642 -106Q683 -124 710 -151Q738 -177 754 -198L766 -190Q758 -183 740 -163Q723 -143 696 -122Q668 -101 629 -87Q591 -74 540 -79Q521 -81 506 -87Q491 -93 479 -102L459 -70Q453 15 431 96Q410 177 377 242Q345 308 305 346Q266 384 223 384ZM539 -194Q593 -231 651 -284Q710 -338 765 -400Q820 -461 864 -523Q908 -585 934 -640Q959 -694 958 -732Q957 -746 951 -753Q944 -760 935 -760Q925 -760 909 -747Q893 -735 867 -702Q842 -669 803 -608Q758 -537 717 -472Q675 -407 632 -340Q589 -272 539 -194ZM226 372Q247 372 280 342Q312 312 347 257Q381 202 408 125Q434 48 443 -46Q397 23 355 87Q312 152 278 206Q244 260 224 298Q204 336 204 352Q204 359 210 366Q216 372 226 372ZM1126 112Q1071 112 1033 90Q995 67 995 27Q995 6 1009 -7Q1023 -19 1039 -19Q1046 -19 1054 -14Q1063 -8 1063 4Q1063 13 1055 21Q1046 28 1035 28Q1030 28 1025 27Q1020 27 1016 25Q1014 30 1014 35Q1014 62 1047 81Q1080 100 1129 100Q1198 100 1290 29Q1383 -42 1479 -181Q1515 -235 1554 -291Q1594 -347 1628 -392Q1548 -309 1492 -265Q1436 -221 1398 -204Q1361 -188 1340 -188Q1313 -188 1301 -204Q1289 -221 1289 -239Q1289 -270 1310 -312Q1331 -355 1366 -402Q1401 -449 1444 -493Q1496 -544 1521 -571Q1545 -598 1553 -612Q1560 -625 1560 -634Q1560 -687 1464 -687Q1419 -687 1371 -670Q1323 -654 1279 -626Q1235 -598 1200 -565Q1165 -532 1144 -499Q1124 -465 1124 -437Q1124 -396 1168 -396Q1199 -396 1233 -417Q1268 -438 1301 -470Q1334 -502 1362 -537Q1390 -571 1408 -598Q1426 -626 1429 -637Q1433 -644 1434 -644Q1438 -644 1439 -635Q1442 -608 1425 -573Q1407 -539 1376 -504Q1346 -470 1309 -440Q1271 -411 1234 -393Q1197 -375 1167 -375Q1138 -375 1124 -391Q1109 -407 1109 -433Q1109 -465 1130 -502Q1151 -539 1188 -574Q1224 -609 1270 -638Q1316 -667 1366 -684Q1416 -701 1464 -701Q1514 -701 1549 -684Q1585 -667 1585 -628Q1585 -603 1573 -572Q1562 -542 1530 -501Q1498 -460 1438 -405Q1378 -347 1344 -304Q1309 -261 1309 -234Q1309 -220 1317 -209Q1325 -199 1342 -199Q1358 -199 1387 -212Q1416 -226 1462 -260Q1507 -294 1573 -356Q1638 -418 1726 -517Q1779 -576 1822 -602Q1865 -628 1885 -628Q1893 -628 1893 -623Q1893 -619 1885 -617L1871 -612Q1811 -588 1746 -507Q1681 -426 1606 -286Q1540 -161 1457 -72Q1374 18 1288 65Q1202 112 1126 112ZM1678 1Q1637 1 1618 -18Q1598 -37 1596 -64Q1594 -97 1610 -135Q1625 -173 1643 -199Q1667 -233 1701 -264Q1735 -295 1776 -315Q1817 -334 1860 -334Q1886 -334 1905 -321Q1923 -308 1925 -278Q1928 -237 1909 -191Q1891 -146 1859 -106Q1862 -92 1881 -92Q1899 -92 1920 -107Q1942 -121 1962 -141Q1982 -160 1997 -177Q2012 -193 2017 -198L2027 -190Q2018 -181 2001 -163Q1984 -145 1963 -125Q1942 -106 1921 -92Q1899 -79 1880 -79Q1856 -79 1848 -93Q1812 -52 1767 -26Q1722 1 1678 1ZM1691 -14Q1708 -14 1730 -23Q1753 -33 1775 -49Q1813 -76 1843 -112V-114Q1843 -145 1859 -162Q1875 -180 1890 -185Q1914 -235 1912 -274Q1910 -298 1899 -308Q1888 -317 1875 -317Q1847 -317 1805 -283Q1764 -250 1713 -187Q1677 -142 1663 -110Q1648 -79 1650 -56Q1650 -43 1659 -28Q1668 -14 1691 -14ZM1993 1Q1961 1 1948 -15Q1934 -30 1934 -48Q1932 -84 1961 -127Q1990 -169 2044 -233Q2063 -255 2084 -281Q2104 -307 2127 -332Q2144 -329 2166 -329Q2173 -329 2185 -329Q2197 -330 2201 -330Q2160 -286 2118 -236Q2077 -187 2044 -147Q2033 -134 2016 -114Q1999 -94 1986 -72Q1973 -50 1974 -29Q1974 -22 1979 -17Q1983 -11 1997 -11Q2007 -11 2028 -18Q2048 -24 2072 -39Q2104 -61 2146 -99Q2188 -138 2236 -198Q2247 -211 2254 -220Q2261 -228 2267 -235Q2284 -256 2304 -280Q2324 -304 2347 -332Q2363 -330 2369 -329Q2375 -329 2386 -329Q2409 -329 2421 -330Q2393 -299 2356 -254Q2319 -210 2283 -165Q2247 -121 2219 -87Q2196 -60 2190 -50Q2184 -40 2184 -30Q2184 -24 2188 -19Q2191 -13 2209 -13Q2235 -13 2265 -30Q2296 -47 2326 -73Q2356 -98 2382 -125Q2408 -152 2426 -172Q2444 -193 2450 -198L2459 -190Q2454 -184 2435 -163Q2416 -142 2389 -114Q2361 -86 2330 -60Q2298 -34 2266 -16Q2234 1 2206 1Q2186 1 2173 -10Q2160 -21 2159 -41Q2159 -58 2164 -77Q2170 -96 2184 -120Q2123 -54 2074 -25Q2049 -10 2029 -4Q2008 1 1993 1Z" fill="url(#k-au)" stroke="url(#k-au)" stroke-width="15" stroke-linejoin="round"/>';
+  const giftFace=n=>`<svg viewBox="0 0 200 300" aria-label="Because of You, ${esc(n)}"><rect x="1" y="1" width="198" height="298" rx="16.5" fill="url(#k-fm)" stroke="#CDB27A" stroke-width="2"/><rect x="10.5" y="10.5" width="179" height="279" rx="11" fill="none" stroke="#BF9A4A" stroke-width="1.8"/><rect x="17" y="17" width="166" height="266" rx="6" fill="none" stroke="#BF9A4A" stroke-width=".9"/>${KGIFT}<text x="100" y="250" text-anchor="middle" font-family="'Pinyon Script','Great Vibes','Cormorant Garamond',Georgia,serif" font-size="${Math.min(33,290/Math.max(1,n.length)).toFixed(1)}" fill="#2B1F16" stroke="#2B1F16" stroke-width=".45">${esc(n)}</text></svg>`;
+  return KART={ back, face:v=>use((v.gold?'z':'f')+v.sign), giftFace };
+}
+const kBack=k=>kArt().back(k||0), kFace=v=>kArt().face(v);
+const kWait=m=>m.visits.filter(v=>v.sign===null), kLive=m=>m.visits.filter(v=>v.sign!==null);
+const kGiftNew=m=>!!m.gift && !m.gift_opened;
+function kDeck(m){ const l=kLive(m), n=l.reduce((a,v)=>Math.max(a,v.deck||1),1); return { n, cards:l.filter(v=>(v.deck||1)===n) }; }
+function kLevel(n){ return n>=12?t('k_l12'):n>=8?t('k_l8'):n>=4?t('k_l4'):''; }
+const kTag=n=>{ const s=kLevel(n); return s?`<span class="k-tag">${s}</span>`:''; };
+const kFmt=(k,o)=>{ let s=t(k); Object.keys(o).forEach(x=>{ s=s.split('{'+x+'}').join(o[x]); }); return s; };
+const kIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const kDate=(d,y)=>d.toLocaleDateString(L,Object.assign({day:'numeric',month:'long'},y?{year:'numeric'}:{}));
+function kGoal(m){   // [сколько до золотой, до какого числа, сколько делений заполнено]
+  const last=m.visits[m.visits.length-1]; if(!last) return null;
+  const by=plD(last.date); by.setDate(by.getDate()+KLIMIT); const ok=kIso(by)>=nyNow().iso, k=ok?last.streak%4:0, left=4-k, d=kDate(by).replace(/ /g,'\u00a0');
+  return left===1 ? [kFmt('k_gold1',{d}),'',k] : [kFmt('k_goldn2',{n:left}), ok?kFmt('k_by',{d}):'', k];
+}
+const kName=()=>((MYPROF&&MYPROF.full_name)||'').trim().split(/\s+/)[0]||'';
+const kFan=a=>'<span class="k-fan">'+a.map(x=>'<span>'+x+'</span>').join('')+'</span>';
+async function kcLoad(){
+  if(!ME) return; const me=ME.id; let r=null;
+  try{ r=await db.rpc('cards_mine'); }catch(e){}
+  if(!ME || ME.id!==me || !r || r.error || !Array.isArray(r.data)) return;   // связь пропала — прежние карточки остаются на экране
+  if(KC.busy) return;
+  const was=JSON.stringify(KC.list); KC.list=r.data;
+  if(KC.cur && !KC.list.some(m=>m.master_id===KC.cur)) KC.cur=null;
+  if(was!==JSON.stringify(KC.list)) kcDraw(); else kcTop();
+}
+function kcTop(){   // «У вас новая карточка» на любой вкладке и цифра на «Карточках»
+  const w=KC.list.filter(m=>kWait(m).length), n=w.reduce((s,m)=>s+kWait(m).length,0), b=kEl('k-new'), c=kEl('k-n'), gs=KC.list.filter(kGiftNew), gb=kEl('k-gnew');
+  c.classList.toggle('hidden',!(n+gs.length)); c.textContent=n+gs.length;
+  gb.classList.toggle('hidden',!gs.length);
+  if(gs.length){ gb.dataset.m=gs[0].master_id; gb.innerHTML=`<span class="k-one">${kBack(1)}</span><span><span class="k-h">${t('k_gift0')}</span><small>${esc(kFmt('k_newp2',{n:gs[0].name||'Master'}))}</small></span>`; }  b.classList.toggle('hidden',!n);
+  if(n){ b.dataset.m=w[0].master_id; b.innerHTML=kFan([kBack(),kBack(),kBack()])+`<span><span class="k-h">${t('k_newh')}</span><small>${esc(kFmt('k_newp',{n:w[0].name||'Master'}))}</small></span>`; }
+}
+const kMe=()=>KC.list.length===1 ? KC.list[0] : KC.list.find(m=>m.master_id===KC.cur)||null;
+const kLs=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
+function kcDraw(){
+  kcTop();
+  const box=kEl('c-cards'), m=kMe(), wi=kEl('k-w'), typed=wi?wi.value:'', focus=wi&&document.activeElement===wi;
+  if(!KC.list.length){ box.innerHTML=`<h1 class="h">${t('k_my')}</h1><div class="card c-empty"><span class="note" style="margin:0">${t('k_none')}</span></div>`; return; }
+  if(!m){ box.innerHTML=`<h1 class="h">${t('k_my')}</h1>`+KC.list.map(x=>{ const d=kDeck(x), g=kGoal(x), f=d.cards.slice(-2).map(kFace);
+      return `<button type="button" class="k-li" data-m="${esc(x.master_id)}">${kFan([kBack(),kBack(),kBack(),...f].slice(-3))}<span><span class="k-row"><span class="k-h">${esc(x.name||'Master')}</span>${kTag(x.past+x.visits.length)}</span><small>${kFmt('k_of',{n:d.cards.length})}</small>${kWait(x).length?`<small class="g">${t('k_wait')}</small>`:g?`<small class="g">${g[0]}</small>`:''}${x.gift?`<small>${t(kGiftNew(x)?'k_gift0':'k_gname')}</small>`:''}</span></button>`; }).join('');
+    return; }
+  const many=KC.list.length>1, d=kDeck(m), wait=kWait(m).length, g=kGoal(m), full=d.cards.length>=KDECK;
+  const lv=kLive(m), lw=lv[lv.length-1], since=plD(nyNow().iso); since.setDate(since.getDate()-14);
+  const ask=!wait && lw && !lw.word && lw.date>=kIso(since) && !kLs('meseat_word_no_'+lw.id), said=KC.said && lw && KC.said.id===lw.id ? KC.said : null;
+  const open=!!m.gift_opened, nm=kName();
+  box.innerHTML=(many?`<button type="button" class="chip sm back" id="k-back">${t('k_back')}</button>`:'')
+    +`<div class="k-row"><h1 class="h" style="margin:${many?'10px':'-6px'} 0 4px">${many?esc(m.name||'Master'):t('k_my')}</h1>${kTag(m.past+m.visits.length)}</div>`+(many?'':`<p class="sub" style="margin:0">${esc(kFmt('k_master',{n:m.name||'Master'}))}</p>`)
+    +(m.gift?`<div class="k-card" id="k-gift"><button type="button" class="k-c${open?' on':''}" id="k-gc" aria-label="${esc(t('k_gift1'))}"><span><i>${kBack(1)}</i><i>${kArt().giftFace(nm)}</i></span></button><div><span class="k-h">${t(open?'k_gift1':'k_gift0')}</span><p>${t(open?'k_gift1p':'k_gift0p')}</p></div></div>`:'')
+    +(wait?'':full?`<div class="k-card" id="k-goal"><b>${t('k_full')}</b><p>${t('k_fullp')}</p></div>`:g?`<div class="k-card" id="k-goal"><div class="k-gt"><b>${g[0]}</b><button type="button" class="k-q" id="k-q" aria-label="${esc(t('k_qa'))}" aria-expanded="${KC.help}"><i>?</i></button></div>${g[1]?`<p>${g[1]}</p>`:''}${KC.help?`<p id="k-rule">${t('k_rule')}</p>`:''}<div class="k-steps">${[1,2,3,4].map(i=>`<i class="${i<=g[2]?'f':''}"></i>`).join('')}</div></div>`:'')
+    +`<div class="k-card"><div class="k-row"><span class="k-h">${t('k_col')}</span><b>${d.n>1?kFmt('k_deckn',{n:d.n})+' · ':''}${kFmt('k_of',{n:d.cards.length})}</b></div>${m.visits.length?'':`<p>${t('k_none')}</p>`}<div id="k-col">${Array.from({length:KDECK},(_,i)=>d.cards[i]?`<button type="button" data-c="${esc(d.cards[i].id)}" aria-label="${KSIGN[L][d.cards[i].sign]}">${kFace(d.cards[i])}</button>`:`<div role="img" aria-label="${t('k_closed')}">${kBack()}</div>`).join('')}</div></div>`
+    +(said?`<div class="k-card" id="k-ask"><span class="k-h">«${esc(said.w)}»</span><p>${t(said.st==='held'?'kw_held':'kw_ok')}</p>${said.st==='held'?'':`<button type="button" class="btn sec" id="k-see">${t('kw_see')}</button>`}</div>`
+      :ask?`<div class="k-card" id="k-ask"><label class="k-h" for="k-w" style="text-transform:none;letter-spacing:0;margin:0">${t(lw.date===nyNow().iso?'kw_q':'kw_q2')}</label><form id="k-wf" data-b="${esc(lw.id)}"><input type="text" id="k-w" maxlength="24" autocomplete="off" enterkeyhint="send" placeholder="${esc(t('kw_ph'))}"><button type="submit" class="btn gold" id="k-wgo">${t('send')}</button></form><p>${t('kw_who')}</p><button type="button" class="k-link" id="k-wno" data-b="${esc(lw.id)}">${t('kw_no')}</button></div>`:'');
+  const nw=kEl('k-w'); if(nw&&typed){ nw.value=typed; if(focus) nw.focus(); }
+}
+/* ── открытие карточки ── */
+const kOvOpen=()=>kEl('k-ov').classList.contains('open');
+const kSay=(a,b)=>{ kEl('k-ot').textContent=a; kEl('k-op').textContent=b; };
+function kOvHide(){ if(KC.busy) return; kEl('k-ov').classList.remove('open'); document.body.style.overflow=''; kEl('k-ovb').innerHTML=''; setTimeout(()=>{ if(!kOvOpen()) kEl('k-stage').innerHTML=''; },450); }
+function kOvShow(){ kEl('k-ovb').innerHTML=''; kEl('k-ov').classList.add('open'); document.body.style.overflow='hidden'; }
+function kOpenDeck(mid){
+  const m=KC.list.find(x=>x.master_id===mid); if(!m || KC.busy || !kWait(m).length) return;
+  KC.cur=mid; KC.said=null; cTab('cards'); kOvShow();
+  const d=kDeck(m), N=d.cards.length>=KDECK?KDECK:KDECK-d.cards.length, S=kEl('k-stage'), w=118, x=(S.clientWidth-w)/2, y=(S.clientHeight-w*1.5)/2;
+  kSay(t('k_deck'),kFmt('k_deckp',{n:m.name||'Master'}));
+  S.innerHTML=Array.from({length:Math.min(N,6)},(_,i)=>`<button type="button" class="k-c" aria-label="${esc(t('k_deck'))}" style="width:${w}px;left:${x-i*1.5}px;top:${y-i*2.5}px"><span><i>${kBack()}</i></span></button>`).join('');
+  S.onclick=()=>{ S.onclick=null; kSpread(m,N,x,y,w); };
+}
+function kSpread(m,N,x,y,w){
+  kSay(t(N>1?'k_pick':'k_last'),t(N>1?'k_pickp':'k_lastp'));
+  const S=kEl('k-stage'), cols=Math.min(6,N), rows=Math.ceil(N/cols), cw=Math.min(S.clientWidth/cols,S.clientHeight/rows/1.5,104), ch=cw*1.5, ox=(S.clientWidth-cw*cols)/2, oy=(S.clientHeight-ch*rows)/2;
+  S.innerHTML=Array.from({length:N},(_,i)=>{ const r=Math.floor(i/cols), inrow=r===rows-1?N-r*cols:cols; return `<button type="button" class="k-c" aria-label="${esc(t('k_closed'))} ${i+1}" style="width:${cw-7}px;left:${ox+(i%cols+(cols-inrow)/2)*cw+3.5}px;top:${oy+r*ch+5}px"><span><i>${kBack()}</i></span></button>`; }).join('');
+  [...S.children].forEach((b,i)=>{ const dx=x+w/2-(b.offsetLeft+b.offsetWidth/2), dy=y+w*.75-(b.offsetTop+b.offsetHeight/2);   // ровными рядами: карточки по одной мягко расходятся из колоды по местам
+    if(!kCalm()&&b.animate) b.animate([{transform:`translate(${dx}px,${dy}px) scale(${w/b.offsetWidth})`},{transform:'none'}],{duration:640,delay:i*26,easing:'cubic-bezier(.22,.7,.25,1)',fill:'backwards'}); });
+  S.onclick=e=>{ const b=e.target.closest('.k-c'); if(!b) return; S.onclick=null; kTake(m,b); };
+}
+async function kTake(m,b){
+  const v=kWait(m)[0], first=!kLive(m).length; if(!v) return; KC.busy=true;
+  const S=kEl('k-stage'); b.style.filter='drop-shadow(0 0 10px #D9B765)';
+  let r=null; try{ r=await db.rpc('card_open',{p_booking:v.id}); }catch(e){}
+  if(!r || r.error || !r.data || typeof r.data.sign!=='number'){ KC.busy=false; b.style.filter=''; toast(t('k_err')); S.onclick=e=>{ const q=e.target.closest('.k-c'); if(!q) return; S.onclick=null; kTake(m,q); }; return; }
+  Object.assign(v,{sign:r.data.sign,gold:r.data.gold,deck:r.data.deck});
+  const rule=first?`<p>${t('k_rule')}</p>`:'';   // самая первая карточка: правило один раз показано целиком; место под него берётся заранее
+  kEl('k-ovb').innerHTML=`<div style="visibility:hidden">${rule}<button type="button" class="btn">.</button></div>`;
+  const a=b.getBoundingClientRect(), s=S.getBoundingClientRect(), w=Math.min(250,s.width*.72,s.height/1.55), X=s.left+(s.width-w)/2, Y=s.top+(s.height-w*1.5)/2;
+  const f=document.createElement('div'); f.id='k-fly'; f.className='k-c'; f.style.cssText=`width:${w}px;left:${X}px;top:${Y}px`; f.innerHTML=`<span><i>${kBack()}</i><i>${kFace(v)}</i></span>`; document.body.append(f);
+  b.style.visibility='hidden'; [...S.children].forEach(c=>{ c.style.transition='opacity .4s'; c.style.opacity=0; }); kSay('','');
+  const next=()=>{ f.classList.add('on'); setTimeout(()=>{ const sg=KSIGN[L][v.sign];
+      kSay(v.gold?t('k_golden'):sg, v.gold?kFmt('k_goldenp',{s:sg}):t('k_sign'));
+      kEl('k-ovb').innerHTML=rule+`<button type="button" class="btn gold" id="k-keep">${t('k_keep')}</button>`; kEl('k-keep').onclick=()=>kLand(m,f,v,X,Y,w); },kCalm()?0:480); };
+  if(kCalm()||!f.animate) next(); else f.animate([{transform:`translate(${a.left-X}px,${a.top-Y}px) scale(${a.width/w})`},{transform:'none'}],{duration:560,easing:'cubic-bezier(.3,.8,.3,1)'}).onfinish=next;
+}
+function kLand(m,f,v,X,Y,w){
+  kEl('k-ovb').innerHTML='';
+  const i=kDeck(m).cards.indexOf(v), keep=v.sign; v.sign=null; kcDraw(); v.sign=keep;   // место ещё закрыто рубашкой, пока карточка летит
+  const slot=kEl('k-col').children[i], end=()=>{ KC.busy=false; f.remove(); kcDraw(); kOvHide(); kcLoad(); if(kEl('k-ask')) setTimeout(()=>{ const q=kEl('k-ask'); if(q&&!kOvOpen()) q.scrollIntoView({behavior:kCalm()?'auto':'smooth',block:'center'}); },1500); };
+  if(!slot||kCalm()||!f.animate){ end(); return; }
+  slot.scrollIntoView({block:'center'}); kEl('k-ov').classList.remove('open');
+  const r=slot.getBoundingClientRect();
+  f.animate([{transform:'none'},{transform:`translate(${(r.left-X)*.5}px,${(r.top-Y)*.5-46}px) scale(${(1+r.width/w)/2}) rotate(-5deg)`,offset:.5},{transform:`translate(${r.left-X}px,${r.top-Y}px) scale(${r.width/w})`}],{duration:850,delay:180,easing:'ease-in-out',fill:'both'}).onfinish=end;
+}
+function kShowCard(v){
+  kOvShow(); const S=kEl('k-stage'), w=Math.min(250,S.clientWidth*.72,S.clientHeight/1.55); S.onclick=null;
+  kSay(KSIGN[L][v.sign],kDate(plD(v.date),1)+(v.gold?' · '+t('k_goldw'):''));
+  S.innerHTML=`<div class="k-c" style="width:${w}px;left:${(S.clientWidth-w)/2}px;top:${(S.clientHeight-w*1.5)/2}px">${kFace(v)}</div>`;
+  kEl('k-ovb').innerHTML=`<button type="button" class="btn gold" id="k-shut" onclick="kOvHide()">${t('k_close')}</button>`;
+}
+/* подарок «Благодаря тебе»: открывается так же, на весь экран; база помнит, что он открыт */
+function kGiftShow(mid){
+  const m=KC.list.find(x=>x.master_id===mid); if(!m || !m.gift || KC.busy) return;
+  KC.cur=mid; cTab('cards'); kcDraw(); kOvShow();
+  const S=kEl('k-stage'), w=Math.min(250,S.clientWidth*.72,S.clientHeight/1.55), was=!!m.gift_opened;
+  S.innerHTML=`<button type="button" class="k-c${was?' on':''}" id="k-gbig" aria-label="${esc(t('k_gift0'))}" style="width:${w}px;left:${(S.clientWidth-w)/2}px;top:${(S.clientHeight-w*1.5)/2}px"><span><i>${kBack(1)}</i><i>${kArt().giftFace(kName())}</i></span></button>`;
+  const done=()=>{ kSay(t('k_gift1'),t('k_gift1p')); kEl('k-ovb').innerHTML=`<button type="button" class="btn gold" id="k-shut" onclick="kOvHide()">${t('k_close')}</button>`; };
+  if(was){ S.onclick=null; done(); return; }
+  kSay(t('k_gift0'),kFmt('k_newp2',{n:m.name||'Master'}));
+  S.onclick=()=>{ S.onclick=null; kEl('k-gbig').classList.add('on'); m.gift_opened=true; db.rpc('gift_open',{p_master:mid}).then(()=>{},()=>{}); setTimeout(()=>{ done(); kcDraw(); },kCalm()?0:520); };
+}
+/* ── одним словом о визите ── */
+async function kWord(id){
+  const i=kEl('k-w'), go=kEl('k-wgo'), w=i.value.trim(); if(!w || go.disabled) return; go.disabled=true;
+  let r=null; try{ r=await db.rpc('word_send',{p_booking:id,p_word:w}); }catch(e){}
+  if(!r || (r.error && !/word_done/.test(r.error.message||''))){ go.disabled=false; const e=(r&&r.error&&r.error.message)||''; toast(t(/word_bad/.test(e)?'kw_bad':/word_banned/.test(e)?'kw_ban':'kw_err')); return; }
+  const word=w.replace(/\s+/g,' ').replace(/[.!?,;:"«»“”()]+$/,'').trim().toLowerCase(); KC.said={id,w:word,st:r.data}; if(r.data!=='held') KC.fresh=word;
+  KC.list.forEach(m=>m.visits.forEach(v=>{ if(v.id===id) v.word=word; })); kcDraw();
+}
+async function kCloud(m){   // облако слов на странице мастера: чем чаще слово, тем крупнее; имён нет
+  const box=kEl('b-words'); box.classList.add('hidden'); box.innerHTML='';
+  let r=null; try{ r=await db.rpc('words_cloud',{p_master:m.id}); }catch(e){}
+  if(!r || r.error || !Array.isArray(r.data) || !r.data.length || !B.master || B.master.id!==m.id || B.move) return;
+  const o=r.data.map((x,i)=>[x,(i*7)%r.data.length+i/100]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  box.innerHTML=`<span class="k-h" data-i="kw_cloud">${t('kw_cloud')}</span><div class="k-cloud">${o.map(x=>`<span class="w${Math.min(x.n,5)}${x.w===KC.fresh?' nw':''}">${esc(x.w)}</span>`).join('')}</div>`;
+  box.classList.remove('hidden');
+}
+/* ── у мастера: «Сообщения» → «Отзывы»: слова о визитах к ней и «Поблагодарить». Слова, задержанные фильтром, в приложении пока не показываются никому: ждут в базе ── */
+const KW={ list:[], tab:'chats' };
+async function kwLoad(){
+  if(!ME || !MYPROF || MYPROF.role!=='master') return; const me=ME.id;
+  try{ const r=await db.rpc('words_new'); if(!r.error && ME && ME.id===me) KW.list=r.data||[]; }catch(e){ return; }
+  kwDraw(); chLists();
+}
+function kwTab(x){ KW.tab=x; kwDraw(); }
+function kwDraw(){
+  const n=KW.list.length, rv=KW.tab==='words', b=kEl('kw-tw'), box=kEl('kw-new');
+  kEl('kw-tc').classList.toggle('active',!rv); b.classList.toggle('active',rv);
+  b.innerHTML=t('kw_newh')+(n?` <i class="ch-n">${n}</i>`:'');
+  kEl('ch-list-m').classList.toggle('hidden',rv); box.classList.toggle('hidden',!rv);
+  box.innerHTML=n?KW.list.map(x=>`<div class="k-wr"><span class="k-h">«${esc(x.word)}»</span><small>${esc(x.name)} · ${clDay(x.date)}</small><button type="button" class="btn gold" data-w="${esc(x.id)}" onclick="kwThank(this)">${t('kw_thank')}</button></div>`).join(''):`<span class="note" style="font-size:15.5px">${t('kw_none')}</span>`;
+}
+async function kwThank(b){
+  if(b.disabled) return; b.disabled=true; const id=b.dataset.w; let r=null; try{ r=await db.rpc('word_thank',{p_booking:id}); }catch(e){}
+  if(!r||r.error){ b.disabled=false; toast(t('chsenderr')); return; }
+  KW.list=KW.list.filter(x=>x.id!==id); kwDraw(); chLists(); toast(t('kw_sent')); chRefresh();
+}
+/* ── статус клиентки у мастера: визиты в MeSeat плюс визиты до него ── */
+const kPR=c=>(CL.past&&CL.past[phoneDigits(c.phone)])||{}, kPast=c=>kPR(c).visits||0;
+const kVisits=c=>kPast(c)+c.list.filter(b=>b.status==='completed'&&b.date<=nyNow().iso).length;
+const kTagS=c=>{ const s=kTag(kVisits(c)); return s?' '+s:''; };
+async function kPastSave(ev,phone){
+  ev.preventDefault(); const i=kEl('k-pv'), v=i.value.trim(); if(!/^\d{0,3}$/.test(v)){ toast(t('k_pasterr')); return; }
+  const {error}=await db.rpc('client_past_set',{p_phone:phone,p_visits:+v||0}); if(error){ toast(t('k_pasterr')); return; }
+  CL.past=CL.past||{}; CL.past[phoneDigits(phone)]=Object.assign({},CL.past[phoneDigits(phone)],{visits:+v||0}); i.blur(); clCard(); toast(t('k_saved'));
+}
+/* «Благодаря тебе» мастер дарит сама, кому захочет; сама по себе эта карточка никому не приходит */
+function kPastBox(c){ if(phoneDigits(c.phone).length<10) return ''; const p=esc(rawPhone(c.phone)).replace(/[^0-9+]/g,''), g=kPR(c).gift_at;
+  return `<form class="k-pf" onsubmit="kPastSave(event,'${p}')"><label for="k-pv">${t('k_past')}</label><div class="k-past"><input type="text" inputmode="numeric" id="k-pv" maxlength="3" value="${kPast(c)||''}" placeholder="0"><button type="submit" class="btn">${t('k_save')}</button></div></form>
+    <div id="k-gb">${g?`<p class="k-given">${t('kg_done')}</p>`:CL.gask?`<p class="k-given">${t('kg_ask')}</p><div class="k-btns"><button type="button" class="btn gold" id="k-gyes" onclick="kGive(this,'${p}')">${t('kg_yes')}</button><button type="button" class="btn sec" onclick="CL.gask=false; clCard()">${t('kw_no')}</button></div>`:`<button type="button" class="btn sec" id="k-give" onclick="CL.gask=true; clCard()">${t('kg_btn')}</button>`}</div>`; }
+async function kGive(b,phone){ if(b.disabled) return; b.disabled=true; let r=null; try{ r=await db.rpc('client_gift',{p_phone:phone}); }catch(e){}
+  if(!r||r.error){ b.disabled=false; toast(t('kg_err')); return; }
+  const k=phoneDigits(phone); CL.gask=false; CL.past=CL.past||{}; CL.past[k]=Object.assign({},CL.past[k],{gift_at:new Date().toISOString()}); clCard(); toast(t('kg_ok')); }
+async function kSheetLevel(id){ let r=null; try{ r=await db.rpc('client_level',{p_booking:id}); }catch(e){} const s=kEl('pl-lvl'); if(r&&!r.error&&s&&s.dataset.b===id) s.innerHTML=kTag(r.data||0); }
+kEl('k-gnew').onclick=()=>kGiftShow(kEl('k-gnew').dataset.m);
+kEl('k-new').onclick=()=>kOpenDeck(kEl('k-new').dataset.m);
+kEl('c-cards').addEventListener('submit',e=>{ e.preventDefault(); kWord(e.target.dataset.b); });
+kEl('c-cards').addEventListener('click',e=>{ const q=s=>e.target.closest(s), m=kMe(); let x;
+  if(x=q('.k-li')){ KC.cur=x.dataset.m; kcDraw(); window.scrollTo(0,0); const o=kMe(); if(o&&kWait(o).length) kOpenDeck(o.master_id); return; }
+  if(q('#k-back')){ KC.cur=null; kcDraw(); window.scrollTo(0,0); return; }
+  if(q('#k-q')){ KC.help=!KC.help; kcDraw(); return; }
+  if(x=q('#k-wno')){ kLs('meseat_word_no_'+x.dataset.b,'1'); kcDraw(); return; }
+  if(q('#k-see')){ const mm=MYM.find(z=>z.id===m.master_id); if(mm) openMaster(mm).then(()=>setTimeout(()=>kEl('b-words').scrollIntoView({behavior:kCalm()?'auto':'smooth',block:'center'}),500)); return; }
+  if(q('#k-gc')){ kGiftShow(m.master_id); return; }
+  if((x=q('#k-col button')) && !KC.busy){ const v=m.visits.find(z=>z.id===x.dataset.c); if(v) kShowCard(v); } });
+
 /* смахивание вправо = кнопка «Назад» на экранах, где она есть: переписка, страница мастера, «Забыла пароль», вход по ссылке мастера.
    Кнопка остаётся. Не срабатывает: от самого левого края (там жест самого Safari), по ленте с горизонтальной прокруткой,
    в поле ввода, при открытой шторке или фото на весь экран. */
 function swipeBackBtn(){
-  return ['#v-chat .back','#cl-card .back','#mt-portfolio .back','#b-back','#v-forgot .btn.sec','#a-linkback'].map(q=>document.querySelector(q)).find(b=>b && b.offsetParent!==null) || null;
+  return ['#v-chat .back','#cl-card .back','#k-back','#mt-portfolio .back','#b-back','#v-forgot .btn.sec','#a-linkback'].map(q=>document.querySelector(q)).find(b=>b && b.offsetParent!==null) || null;
 }
 (function(){
   let s=null;
   const busy=el=>{
-    if(document.querySelector('.ch-zoom') || document.querySelector('.pl-sheet.open, .sheet.open')) return true;
+    if(document.querySelector('.ch-zoom, #k-ov.open') || document.querySelector('.pl-sheet.open, .sheet.open')) return true;
     for(let n=el; n && n!==document.body; n=n.parentElement){
       if(/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName)) return true;
       if(n.scrollWidth>n.clientWidth+4 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true;
@@ -3997,13 +4348,16 @@ function navDepth(){   // сколько слоёв открыто поверх 
   if(on('v-chat')) n=1+under(CH.back||'');
   else if(on('v-book')) n=under('book');
   else if(on('v-master')) n=under('master');
+  else if(on('v-client')) n=+(on('c-cards') && !!document.getElementById('k-back'));
   else if(on('v-forgot')) n=1+(+on('a-linkback'));
   else if(on('v-auth')) n=+on('a-linkback');
   if(document.getElementById('pl-sheet').classList.contains('open')) n++;
   if(document.querySelector('.ch-zoom')) n++;
+  if(document.getElementById('k-ov').classList.contains('open')) n++;
   return n;
 }
 function navCloseTop(){
+  if(kOvOpen()){ const k=document.getElementById('k-keep'); if(k) k.click(); else kOvHide(); return; }
   const z=document.querySelector('.ch-zoom .ch-zx'); if(z){ z.click(); return; }
   if(document.getElementById('pl-sheet').classList.contains('open')){ plHide(); return; }
   const b=swipeBackBtn(); if(b) b.click();
