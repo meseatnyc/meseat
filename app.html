@@ -2566,6 +2566,11 @@ function plHrs(dates){   // часы сетки: рабочие часы нед�
   return [Math.max(0,Math.floor(a/60)), Math.min(24,Math.ceil(b/60))];
 }
 function plDayBks(dateIso){ return PL.bks.filter(b=>b.date===dateIso&&!['cancelled_client','cancelled_master'].includes(b.status)).sort((a,b)=>a.start_time.localeCompare(b.start_time)); }
+/* клиентка отменила и тут же записалась заново на то же время: отменённая копия только мешает. Прячем её, если на этот же день и час у той же клиентки есть живая запись; сама запись в базе остаётся */
+function bkClean(list){
+  const same=(a,b)=>(a.client_id&&a.client_id===b.client_id)||(phoneDigits(a.client_phone).length>=10&&phoneDigits(a.client_phone)===phoneDigits(b.client_phone));
+  const gone=b=>/^cancelled/.test(b.status), live=list.filter(b=>!gone(b));
+  return list.filter(b=>!gone(b) || !live.some(x=>x.date===b.date&&x.start_time.slice(0,5)===b.start_time.slice(0,5)&&same(x,b))); }
 function plSt(b){ return b.status==='completed'?'done':b.status==='no_show'?'noshow':''; }   // класс цвета записи по статусу
 function plName(b){ return b.client_name||PL.names[b.client_id]||t('plclient'); }
 // «Я приду»: 'yes' — клиент подтвердил визит; 'no' — до визита меньше суток (напоминание ушло), ответа нет; '' — пометка не нужна
@@ -2859,7 +2864,7 @@ function plDayPanel(di){
   const stWord=b=>t(/^cancelled/.test(b.status)?'st_cancelled':'st_'+b.status);
   const bkRow=(b,st,dur)=>`<div class="pl-drow bk" onclick="plApptSheet('${b.id}')" style="cursor:pointer"><div class="dt">${fmtMin(st)}–${fmtMin(st+dur)}</div><div class="dbody"><div class="dhead"><div class="dn">${esc(plName(b))}</div><i class="status ${b.status}">${stWord(b)}</i></div><div class="dsvc">${bkSvcList(b).map(esc).join('<br>')} · ${money(b.price_cents)}</div></div></div>`;
   const acts=`<div class="pl-actions" style="margin-top:10px"><button class="btn${past?' full':''}" onclick="PL.date='${di}';plMode('day')">${t('plopenday')}</button>${past?'':`<button class="btn sec" onclick="plDayOffSheet('${di}')">${t('pldayoff')}</button>`}</div>`;
-  const gone=PL.bks.filter(b=>b.date===di&&/^cancelled/.test(b.status));   // отменённые видны в списке, но время они не занимают
+  const gone=bkClean(PL.bks.filter(b=>b.date===di)).filter(b=>/^cancelled/.test(b.status));   // отменённые видны в списке, но время они не занимают
   const put=(list,st,html)=>list.push({st,html}), join=list=>list.sort((a,b)=>a.st-b.st).map(x=>x.html).join('');   // всё по порядку времени
   if(!win){   // выходной: записи, сделанные мастером вручную, всё равно показываем и открываем
     const off=[]; bks.concat(gone).forEach(b=>put(off,toMin(b.start_time),bkRow(b,toMin(b.start_time),bkDur(b))));
@@ -3259,7 +3264,7 @@ async function clLoad(){
   if(ids.length){ const {data}=await db.from('profiles').select('id,full_name,phone').in('id',ids); if(n!==CL.n) return;
     (data||[]).forEach(p=>{ PL.names[p.id]=p.full_name; ph[p.id]=p.phone; }); }
   try{ const {data}=await db.from('client_past').select('phone_norm,visits,gift_at').eq('master_id',ME.id); if(n!==CL.n) return; CL.past={}; (data||[]).forEach(x=>{ CL.past[x.phone_norm]=x; }); }catch(e){}
-  CL.list=clGroup(rows,ph);
+  CL.list=clGroup(bkClean(rows),ph);
   clDraw();
 }
 /* одна клиентка = один номер (и один аккаунт); запись без номера и аккаунта остаётся отдельной строкой */
@@ -3352,7 +3357,7 @@ async function loadRevenue(){
   const wait=rows.filter(b=>b.status==='confirmed' && gone(b));   // прошли, но не отмечены «Выполнено» или «Неявка» — в доход не попали
   document.getElementById('rev-wait-cnt').textContent=wait.length;
   document.getElementById('rev-wait').classList.toggle('hidden', !wait.length);
-  const lost=rows.filter(b=>['cancelled_client','cancelled_master','no_show'].includes(b.status));
+  const lost=bkClean(rows).filter(b=>['cancelled_client','cancelled_master','no_show'].includes(b.status));
   const gross=done.reduce((s,b)=>s+(b.price_cents||0),0);
   const fee=0;   // комиссия пока не берётся, её размер не решён — в «Доходе» ноль
   document.getElementById('rev-gross').textContent=money(gross);
