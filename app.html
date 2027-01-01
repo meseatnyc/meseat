@@ -1449,6 +1449,7 @@ const D = {
  movepick:{en:'You can change the services, the day and the time.',ru:'Можно поменять услуги, день и время.',es:'Puedes cambiar los servicios, el día y la hora.'},
  movetitle:{en:'Confirm the change',ru:'Подтвердите изменение',es:'Confirma el cambio'}, movebtn:{en:'Save my booking',ru:'Сохранить запись',es:'Guardar mi cita'},
  moved:{en:'Booking changed:',ru:'Запись изменена:',es:'Cita cambiada:'},
+ cancellate:{en:'Less than 12 hours before the visit: only the master can cancel or change the booking. Please message your master.',ru:'До визита меньше 12 часов: отменить или изменить запись может только мастер. Напишите мастеру.',es:'Faltan menos de 12 horas: solo tu manicurista puede cancelar o cambiar la cita. Escríbele.'},
  movelate:{en:'Less than 24 hours before the visit: only the master can change the booking. Please message your master.',ru:'До визита меньше 24 часов: изменить запись может только мастер. Напишите мастеру.',es:'Faltan menos de 24 horas: solo tu manicurista puede cambiar la cita. Escríbele.'},
  modeclient:{en:'Book for myself',ru:'Записаться самой',es:'Reservar para mí'},
  modemaster:{en:'← My studio',ru:'← Моя студия',es:'← Mi estudio'},
@@ -3662,6 +3663,9 @@ function cEmpty(txt,key,fn,gold){   // пустой раздел клиентк�
 async function cBook(i){ const m=MYM[i]; if(!m) return; await openMaster(m); bGoSvc(); }
 function cWrite(i){ const m=MYM[i]; if(m) chOpenMaster(m.id); }
 function bkUp(b){ const n=nyNow(); return b.status==='confirmed' && (b.date>n.iso || (b.date===n.iso && toMin(b.start_time.slice(0,5))>=n.min)); }   // предстоящая запись, по времени Нью-Йорка
+const CANCEL_MIN_AHEAD=12*60;
+function bkMinsTo(b){ const n=nyNow(); return Math.round((plD(b.date)-plD(n.iso))/60000) + toMin(b.start_time.slice(0,5)) - n.min; }   // минут до визита, по времени Нью-Йорка
+function bkCanCancel(b){ return b.status==='confirmed' && bkMinsTo(b) > CANCEL_MIN_AHEAD; }   // клиентка отменяет сама не позднее чем за 12 часов (то же проверяет база)
 let MYADDR={}; const BKV={open:false,n:5,focus:null,ask:null,fail:false};   // список записей клиента: свёрнут до двух ближайших, раскрывается по 5
 async function loadMyBookings(){
   let data=null, berr=null;
@@ -3683,14 +3687,14 @@ function drawMyBookings(){
   if(!data.length){ box.innerHTML = MYM.length ? cEmpty('nobookings_c','bookto','cBook',true) : '<span class="note">'+t('nobookings')+'</span>'; return; }
   const nowNy=nyNow(), todayIso=nowNy.iso, up=data.filter(bkUp);
   if(BKV.focus){ const i=data.findIndex(b=>b.id===BKV.focus); if(i>=1){ BKV.open=true; BKV.n=Math.max(BKV.n, Math.ceil((i+1)/5)*5); } }   // только что сделанная запись должна быть видна
-  const askB = BKV.ask ? data.find(b=>b.id===BKV.ask&&b.status==='confirmed') : null; if(!askB) BKV.ask=null;
+  const askB = BKV.ask ? data.find(b=>b.id===BKV.ask&&bkCanCancel(b)) : null; if(!askB) BKV.ask=null;
   const rows = askB ? [askB] : BKV.open ? data.slice(0,BKV.n) : up.slice(0,1);   // пока задан вопрос об отмене — на экране только эта запись
   box.innerHTML = rows.length ? '' : MYM.length ? cEmpty('bknoup','bookto','cBook',true) : '<span class="note">'+t('bknoup')+'</span>';
   rows.forEach(b=>{
     const d=document.createElement('div'); d.className='bk-row'; d.id='bk-'+b.id;
-    const canCancel = b.status==='confirmed';
-    const minsTo = Math.round((plD(b.date)-plD(nowNy.iso))/60000) + toMin(b.start_time.slice(0,5)) - nowNy.min;   // минут до визита, по времени Нью-Йорка
-    const canMove = canCancel && minsTo > MOVE_MIN_AHEAD, lateMove = canCancel && minsTo > 0 && !canMove;
+    const canCancel = bkCanCancel(b);
+    const minsTo = bkMinsTo(b);
+    const canMove = canCancel && minsTo > MOVE_MIN_AHEAD, late = b.status==='confirmed' && minsTo > 0 && !canMove ? (canCancel?'movelate':'cancellate') : '';
     const addr = (b.status==='confirmed'&&b.date>=todayIso) ? MYADDR[b.master_id] : null;
     d.innerHTML=`<div><div class="bk-when">${bDateTxt(b.date)} · ${fmtMin(toMin(b.start_time.slice(0,5)))}</div>
       <div class="t1">${esc(b.masters?.pro_name||'')}</div>
@@ -3700,7 +3704,7 @@ function drawMyBookings(){
       ${canMove?`<button class="btn sm sec" onclick="moveBk('${b.id}')">${t('move')}</button>`:''}
       ${canCancel?`<button class="btn sm danger" onclick="cancelBk('${b.id}')">${t('cancel')}</button>`:''}</div>
       ${canCancel&&BKV.ask===b.id?`<div class="bk-ask" style="flex-basis:100%;order:4;margin-top:12px;padding:14px;border:2px solid var(--brick);border-radius:12px;background:#fff"><b style="display:block;margin-bottom:10px;font-size:17px;color:var(--chocolate)">${t('cancelask')}</b><div style="display:flex;gap:8px"><button class="btn sm danger" onclick="cancelBkYes('${b.id}',this)">${t('cancelyes')}</button><button class="btn sm sec" onclick="cancelBkNo()">${t('cancelno')}</button></div></div>`:''}
-      ${lateMove?`<div class="note" style="flex-basis:100%;order:4;margin-top:8px">${t('movelate')}</div>`:''}
+      ${late?`<div class="note" style="flex-basis:100%;order:4;margin-top:8px">${t(late)}</div>`:''}
       ${addr?`<div class="t2" style="flex-basis:100%;order:2;margin-top:6px">📍 ${esc(addr)}</div>`:''}`;
     d.style.flexWrap='wrap'; d.firstElementChild.style.flexBasis='100%';   // день, мастер и услуги — на всю ширину; статус и кнопки уходят строкой ниже
     box.appendChild(d);
@@ -3721,7 +3725,7 @@ function cancelBkNo(){ BKV.ask=null; drawMyBookings(); }
 let CANGO=false;
 async function cancelBkYes(id,btn){   // один запрос на отмену, сколько бы раз ни нажали
   if(CANGO) return; CANGO=true; if(btn) btn.disabled=true;
-  try{ const {error}=await db.rpc('cancel_booking',{p_id:id}); if(error) toast('⚠ '+error.message); }
+  try{ const {error}=await db.rpc('cancel_booking',{p_id:id}); if(error){ if(/cancel_too_late/.test(error.message||'')) toast(t('cancellate'),5000); else toast('⚠ '+error.message); } }
   catch(e){ toast('⚠ '+t('iv_err_p')); }
   finally{ CANGO=false; BKV.ask=null; }
   loadMyBookings();
