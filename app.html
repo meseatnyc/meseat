@@ -488,6 +488,14 @@
   .hw-day.off .v{ color:var(--ink2); }
   .hw-day .go{ color:var(--ink2); font-size:18px; }
   .pl-block.brk{ background:repeating-linear-gradient(135deg, rgba(228,221,204,.9) 0 8px, rgba(228,221,204,.55) 8px 16px); }
+  /* лицензии на место работы и страховка в профиле мастера */
+  .dk{ margin:16px 0 4px; padding:14px; border:1px solid var(--gold); border-radius:12px; background:#fff; }
+  label.dk-c{ display:flex; gap:12px; align-items:flex-start; margin:0; font-size:15px; line-height:1.4; font-weight:600; color:var(--ink); text-transform:none; letter-spacing:0; cursor:pointer; }
+  .dk-c input{ flex:none; width:24px; height:24px; margin:0; accent-color:var(--chocolate); }
+  .dk-d{ margin-top:10px; font-size:14.5px; line-height:1.5; color:var(--ink); }
+  .dk-d summary{ cursor:pointer; padding:10px 0; font-weight:600; color:var(--bronze); }
+  .dk-d b{ display:block; margin-top:8px; } .dk-d p{ margin:4px 0 8px; }
+  .dk-l a{ display:inline-block; padding:3px 0; color:var(--bronze); text-decoration:underline; font-weight:600; } .dk-l a.dk-t{ font-weight:400; }
   .opt-need{ color:var(--brick); font-weight:600; font-size:13.5px; margin:6px 0 0; }
   .move-hd{ font-size:14.5px; line-height:1.45; color:var(--ink); background:var(--beige,#E4DDCC); border-radius:12px; padding:12px 14px; margin:0 0 12px; }
   .lk-url{ font-size:18px; font-weight:700; color:var(--bronze); line-height:1.35; margin:2px 0 12px; overflow-wrap:anywhere; -webkit-user-select:all; user-select:all; }
@@ -880,6 +888,21 @@
         <label data-i="licphoto">License photo</label>
         <input type="file" id="mp-licfile" accept="image/*">
         <p class="note hidden" id="mp-licmsg" style="color:var(--brick);font-weight:600;margin:6px 0 0"></p>
+        <div class="dk">
+          <label class="dk-c" for="mp-docs"><input type="checkbox" id="mp-docs"><span data-i="docsok">I have all the licenses and insurance the law requires for the place where I work</span></label>
+          <p class="note" id="mp-docs-n" data-i="docslater">Not everything is ready yet? The profile works without this mark, and it can be added later.</p>
+          <details class="dk-d"><summary data-i="docsq">Something missing? Where to get it</summary>
+            <b data-i="docs1t">1. License for the workplace</b>
+            <p data-i="docs1">Renting a table or working for yourself in someone else’s salon: Area Renter license.</p>
+            <p class="dk-l"><a href="https://dos.ny.gov/appearance-enhancement-businessarea-renter-application" target="_blank" rel="noopener" data-i="docs1a">How to apply, State of New York</a></p>
+            <b data-i="docs2t">2. Insurance</b>
+            <p data-i="docs2">The state asks for coverage of at least $25,000 per case and $75,000 in total.</p>
+            <p class="dk-l"><a href="https://www.beautyinsuranceplus.com/new-york-cosmetology-insurance/" target="_blank" rel="noopener">Beauty Insurance Plus</a> · $169 <span data-i="docsy">a year</span><br><a class="dk-t" href="tel:+18009413583">800 941 3583</a></p>
+            <p class="dk-l"><a href="https://elitebeautysociety.com/cosmetology-insurance/new-york/" target="_blank" rel="noopener">Elite Beauty Society</a> · $179 <span data-i="docsy">a year</span><br><a class="dk-t" href="tel:+18668683360">866 868 3360</a></p>
+            <p class="dk-l"><a href="https://www.insurebodywork.com/insurance-resources/beauty-insurance-by-state/new-york" target="_blank" rel="noopener">InsureBodywork</a> · $96 <span data-i="docsy">a year</span><br><a class="dk-t" href="tel:+18775367290">877 536 7290</a></p>
+            <p class="note" data-i="docsn">These are examples, in alphabetical order.</p>
+          </details>
+        </div>
         <label data-i="hood">Neighborhood</label>
         <input type="text" id="mp-hood" data-ph="phhood" placeholder="Midtown, Manhattan">
         <label data-i="address">Exact address</label>
@@ -1438,6 +1461,16 @@ const D = {
  licnf:{en:'This number is not in the New York State license registry. Check it: it is printed on your license, for example AENS-00-00000.',ru:'Такого номера нет в реестре лицензий штата Нью-Йорк. Проверь номер: он напечатан на лицензии, например AENS-00-00000.',es:'Este número no está en el registro de licencias del estado de Nueva York. Revísalo: está impreso en tu licencia, por ejemplo AENS-00-00000.'},
  lictype:{en:'This license does not cover nail services. A Nail Specialty or Cosmetology license is needed.',ru:'Эта лицензия не даёт права на услуги маникюра. Нужна лицензия Nail Specialty или Cosmetology.',es:'Esta licencia no cubre servicios de uñas. Se necesita una licencia Nail Specialty o Cosmetology.'},
  licexp:{en:'This license has expired.',ru:'Срок этой лицензии истёк.',es:'Esta licencia ha vencido.'},
+ docsok:{en:'I have all the licenses and insurance the law requires for the place where I work',ru:'У меня есть все лицензии и страховка, которых закон требует для места моей работы',es:'Tengo todas las licencias y el seguro que la ley exige para el lugar donde trabajo'},
+ docslater:{en:'Not everything is ready yet? The profile works without this mark, and it can be added later. The state rules for licenses and insurance apply from the first day of work.',ru:'Ещё не всё готово? Профиль работает и без отметки, её можно поставить позже. Правила штата о лицензии и страховке действуют с первого дня работы.',es:'¿Aún no está todo listo? El perfil funciona sin esta marca y se puede añadir después. Las normas del estado sobre licencia y seguro rigen desde el primer día de trabajo.'},
+ docsq:{en:'Something missing? Where to get it',ru:'Чего-то не хватает? Где это оформить',es:'¿Falta algo? Dónde obtenerlo'},
+ docs1t:{en:'1. License for the workplace',ru:'1. Лицензия на место работы',es:'1. Licencia para el lugar de trabajo'},
+ docs1:{en:'Renting a table or working for yourself in someone else’s salon: Area Renter license. Your own salon: Business license. Either one is $60, online.',ru:'Аренда стола или работа на себя в чужом салоне: лицензия Area Renter. Свой салон: лицензия Business. Каждая стоит $60, подать можно онлайн.',es:'Si alquilas una mesa o trabajas por tu cuenta en un salón ajeno: licencia Area Renter. Salón propio: licencia Business. Cada una cuesta $60, se pide en línea.'},
+ docs1a:{en:'How to apply, State of New York',ru:'Как подать, сайт штата Нью-Йорк',es:'Cómo solicitarla, Estado de Nueva York'},
+ docs2t:{en:'2. Insurance',ru:'2. Страховка',es:'2. Seguro'},
+ docs2:{en:'The state asks for coverage of at least $25,000 per case and $75,000 in total. This is what the insurer pays out, not the price. A policy costs from $96 a year:',ru:'Штат требует покрытие не меньше $25,000 на один случай и $75,000 всего. Столько выплатит страховая, это не цена полиса. Сам полис стоит от $96 в год:',es:'El estado pide una cobertura de al menos $25,000 por caso y $75,000 en total. Es lo que paga la aseguradora, no el precio. La póliza cuesta desde $96 al año:'},
+ docsy:{en:'a year',ru:'в год',es:'al año'},
+ docsn:{en:'These are examples, in alphabetical order. MeSeat is not connected with these companies, receives no money from them and is not responsible for their terms. Any insurance that meets the state rules will do. Prices as of January 1, 2027.',ru:'Это примеры для удобства, по алфавиту. MeSeat не связан с этими компаниями, не получает от них денег и не отвечает за их условия. Подойдёт любая страховка, которая отвечает правилам штата. Цены на 1 января 2027 года.',es:'Son ejemplos, por orden alfabético. MeSeat no tiene relación con estas empresas, no recibe dinero de ellas y no responde por sus condiciones. Sirve cualquier seguro que cumpla las normas del estado. Precios al 1 de enero de 2027.'},
  licfound:{en:'Found in the NYS registry',ru:'Найдена в реестре штата',es:'Encontrada en el registro del estado'}, licuntil:{en:'valid until',ru:'действует до',es:'válida hasta'},
  licoff:{en:'The state registry is not responding right now. The number is saved and will be checked later.',ru:'Реестр штата сейчас не отвечает. Номер сохранён, проверим позже.',es:'El registro del estado no responde ahora. El número se guardó y se revisará más tarde.'},
  licrequired:{en:'NYS license is required — registration is impossible without it.',ru:'Лицензия NYS обязательна — без неё регистрация невозможна.',es:'La licencia NYS es obligatoria — sin ella no hay registro.'},
@@ -1999,6 +2032,8 @@ function mpMark(dirty){
   b.disabled=saved; b.classList.toggle('saved',saved); b.setAttribute('data-i',k); b.textContent=t(k);
 }
 ['input','change'].forEach(ev=>document.getElementById('mt-profile').addEventListener(ev,e=>{ if(e.target.closest('#mt-profile > .card:first-child')) mpMark(true); }));
+function docsNote(){ document.getElementById('mp-docs-n').classList.toggle('hidden', document.getElementById('mp-docs').checked); }   // подсказка видна, пока отметки нет
+document.getElementById('mp-docs').addEventListener('change',docsNote);
 async function loadMasterDash(){
   const {data:m}=await db.from('masters').select('*').eq('id',ME.id).maybeSingle();
   MYMASTER=m||null; LKE=null; lkDraw();
@@ -2011,6 +2046,7 @@ async function loadMasterDash(){
     licShow((mp&&mp.license_number)||'');
     document.getElementById('mp-hood').value=m.neighborhood||'';
     document.getElementById('mp-address').value=(mp&&mp.address)||'';
+    document.getElementById('mp-docs').checked=!!(mp&&mp.docs_ok); docsNote();
     document.getElementById('mp-bio').value=m.bio||'';
     document.getElementById('mp-insta').value=m.instagram||'';
     document.getElementById('mp-duo').classList.toggle('active', !!m.duo_session);
@@ -2071,7 +2107,7 @@ async function saveMasterProfileRun(){
     duo_session:document.getElementById('mp-duo').classList.contains('active') };
   const {error}=await db.from('masters').upsert(row);
   if(error){ toast('⚠ '+error.message); return; }
-  const {error:pErr}=await db.from('masters_private').upsert({ id:ME.id, license_number:lic, address:document.getElementById('mp-address').value.trim()||null });
+  const {error:pErr}=await db.from('masters_private').upsert({ id:ME.id, license_number:lic, address:document.getElementById('mp-address').value.trim()||null, docs_ok:document.getElementById('mp-docs').checked });
   if(pErr){ toast('⚠ '+pErr.message); return; }
   const f=document.getElementById('mp-licfile').files[0]; let licFail=false;
   if(f){ try{ const {error:e}=await db.storage.from('licenses').upload(ME.id+'/license_'+Date.now(), f, {upsert:true}); licFail=!!e; }catch(e){ licFail=true; } }
