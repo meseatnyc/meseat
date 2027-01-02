@@ -832,6 +832,8 @@
       <p class="note" data-i="holdnote">You pay the master directly at your visit. Card payment in the app is coming later.</p>
       <p class="note hidden" id="c-guest" style="font-weight:600;color:var(--ink)" data-i="lk_gnote">To book, sign in or create an account. Your choice will be kept.</p>
       <button class="btn gold" id="c-go" onclick="confirmBooking()" data-i="bookbtn">Book this slot</button>
+      <p class="note" id="c-rules-t" style="margin:14px 0 2px;font-weight:600;color:var(--ink)" data-i="rulestitle">If your plans change</p>
+      <p class="note" id="c-rules" style="margin:0;white-space:pre-line" data-i="rulesnote">You can move your visit yourself a day ahead or earlier, and cancel it 12 hours ahead or earlier.</p>
     </div>
   </div>
 
@@ -1449,8 +1451,12 @@ const D = {
  movepick:{en:'You can change the services, the day and the time.',ru:'Можно поменять услуги, день и время.',es:'Puedes cambiar los servicios, el día y la hora.'},
  movetitle:{en:'Confirm the change',ru:'Подтвердите изменение',es:'Confirma el cambio'}, movebtn:{en:'Save my booking',ru:'Сохранить запись',es:'Guardar mi cita'},
  moved:{en:'Booking changed:',ru:'Запись изменена:',es:'Cita cambiada:'},
- cancellate:{en:'Less than 12 hours before the visit: only the master can cancel or change the booking. Please message your master.',ru:'До визита меньше 12 часов: отменить или изменить запись может только мастер. Напишите мастеру.',es:'Faltan menos de 12 horas: solo tu manicurista puede cancelar o cambiar la cita. Escríbele.'},
- movelate:{en:'Less than 24 hours before the visit: only the master can change the booking. Please message your master.',ru:'До визита меньше 24 часов: изменить запись может только мастер. Напишите мастеру.',es:'Faltan menos de 24 horas: solo tu manicurista puede cambiar la cita. Escríbele.'},
+ rulestitle:{en:'If your plans change',ru:'Если планы изменятся',es:'Si cambian tus planes'},
+ rulesnote:{en:'You can move your visit yourself a day ahead or earlier, and cancel it 12 hours ahead or earlier.\nLess time left? Let your master know in the chat, and they will change or cancel the booking for you.',ru:'Перенести визит можно самостоятельно за сутки и раньше, отменить — за 12 часов и раньше.\nОсталось меньше времени? Сообщите мастеру в чате, и он изменит или отменит запись за вас.',es:'Puedes cambiar la cita por tu cuenta con un día o más de antelación, y cancelarla con 12 horas o más.\n¿Queda menos tiempo? Avísale a tu manicurista en el chat y cambiará o cancelará la cita por ti.'},
+ soontitle:{en:'See you very soon!',ru:'До встречи совсем немного!',es:'¡Nos vemos muy pronto!'},
+ rulessoon:{en:'If your plans change, let your master know in the chat, and they will change or cancel the booking for you.',ru:'Если планы изменятся, сообщите мастеру в чате, и он изменит или отменит запись за вас.',es:'Si cambian tus planes, avísale a tu manicurista en el chat y cambiará o cancelará la cita por ti.'},
+ cancellate:{en:'Less than 12 hours to go. If your plans have changed, let your master know in the chat, and they will change or cancel the booking for you.',ru:'До визита осталось меньше 12 часов. Если планы изменились, сообщите мастеру в чате, и он изменит или отменит запись за вас.',es:'Faltan menos de 12 horas. Si cambiaron tus planes, avísale a tu manicurista en el chat y cambiará o cancelará la cita por ti.'},
+ movelate:{en:'Less than a day to go. If you need another time, let your master know in the chat, and they will move the booking for you.',ru:'До визита меньше суток. Если нужно другое время, сообщите мастеру в чате, и он перенесёт запись за вас.',es:'Falta menos de un día. Si necesitas otra hora, avísale a tu manicurista en el chat y cambiará la cita por ti.'},
  modeclient:{en:'Book for myself',ru:'Записаться самой',es:'Reservar para mí'},
  modemaster:{en:'← My studio',ru:'← Моя студия',es:'← Mi estudio'},
  noselfbook:{en:'You cannot book yourself.',ru:'Нельзя записаться к самой себе.',es:'No puedes reservarte a ti misma.'},
@@ -4010,6 +4016,8 @@ function showConfirm(){
   document.getElementById('c-price').innerHTML=curHtml(bMoveSame() ? money(B.move.price) : bSelPrice());
   document.getElementById('c-title').textContent=t(B.move?'movetitle':'confirmtitle');
   document.getElementById('c-go').textContent=t(B.move?'movebtn':'bookbtn');
+  const far=bkMinsTo({date:B.date,start_time:String(Math.floor(B.slot/60)).padStart(2,'0')+':'+String(B.slot%60).padStart(2,'0')}) > CANCEL_MIN_AHEAD;   // правила переноса и отмены клиентка видит до записи
+  [['c-rules-t',far?'rulestitle':'soontitle'],['c-rules',far?'rulesnote':'rulessoon']].forEach(([i,k])=>{ const e=document.getElementById(i); e.setAttribute('data-i',k); e.textContent=t(k); });
   bWantDraw();
   document.getElementById('b-confirm').classList.remove('hidden');
   document.getElementById('b-confirm').scrollIntoView({behavior:'smooth'});
