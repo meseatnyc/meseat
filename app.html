@@ -1372,6 +1372,13 @@ const D = {
  lk_own:{en:'This is your own link. Clients who open it see your page.',ru:'Это твоя ссылка. Клиенты по ней видят твою страницу.',es:'Este es tu enlace. Los clientes que lo abren ven tu página.'},
  off_h:{en:'Connection lost',ru:'Связь прервалась',es:'Se perdió la conexión'},
  bkfail:{en:"Couldn't load your bookings. Check your connection and try again.",ru:'Не удалось загрузить записи. Проверьте интернет и попробуйте ещё раз.',es:'No se pudieron cargar tus citas. Revisa tu conexión e inténtalo de nuevo.'},
+ supnote:{en:'Your master reserved this time especially for you. If you would like to support them, you can leave a voluntary compensation.\nThe booking will be cancelled either way.',ru:'Мастер зарезервировал это время специально для вас. Если вы хотите поддержать его, вы можете оставить добровольную компенсацию.\nЗапись отменится в любом случае.',es:'Tu manicurista reservó este tiempo especialmente para ti. Si quieres apoyarle, puedes dejar una compensación voluntaria.\nLa cita se cancelará en cualquier caso.'},
+ supother:{en:'Other amount',ru:'Другая сумма',es:'Otra cantidad'}, supph:{en:'Amount, $',ru:'Сумма, $',es:'Cantidad, $'},
+ suphow:{en:'Your master will get a message from you and reply in the chat with how to send it.',ru:'Мастер получит ваше сообщение и ответит в чате, как удобнее перевести.',es:'Tu manicurista recibirá tu mensaje y te dirá en el chat cómo enviarlo.'},
+ supgo:{en:'Cancel and support with ${n}',ru:'Отменить и поддержать на ${n}',es:'Cancelar y apoyar con ${n}'}, supskip:{en:'Continue without paying',ru:'Продолжить без оплаты',es:'Continuar sin pagar'}, supkeep:{en:'Keep my booking',ru:'Не отменять запись',es:'Mantener mi cita'},
+ supmsg:{en:"I had to cancel my visit: {d}, {t}. I'd like to support you with ${n}. What is the best way to send it?",ru:'Пришлось отменить визит: {d}, {t}. Хочу поддержать вас: ${n}. Как удобнее перевести?',es:'Tuve que cancelar mi cita: {d}, {t}. Me gustaría apoyarle con ${n}. ¿Cómo prefiere que se lo envíe?'},
+ supdone:{en:'Booking cancelled. Your message was sent.',ru:'Запись отменена. Сообщение мастеру отправлено.',es:'Cita cancelada. Tu mensaje fue enviado.'},
+ supfail:{en:'Booking cancelled, but the message was not sent. You can write to your master in the chat.',ru:'Запись отменена, но сообщение не отправилось. Можно написать мастеру в чате.',es:'Cita cancelada, pero el mensaje no se envió. Puedes escribir a tu manicurista en el chat.'},
  cancelask:{en:'Cancel this booking?',ru:'Отменить эту запись?',es:'¿Cancelar esta cita?'}, cancelyes:{en:'Yes, cancel',ru:'Да, отменить',es:'Sí, cancelar'}, cancelno:{en:'Keep it',ru:'Оставить',es:'Mantener'},
  lk_none_h:{en:'This page is not available',ru:'Страница недоступна',es:'Esta página no está disponible'},
  lk_none_p:{en:'The link may be mistyped, or this page is not open yet.',ru:'Возможно, в ссылке ошибка или эта страница ещё не открыта.',es:'Puede que el enlace tenga un error o que esta página aún no esté abierta.'},
@@ -3709,7 +3716,7 @@ function drawMyBookings(){
       <button class="btn sm sec" onclick="chOpenMaster('${b.master_id}')">${t('chwrite')}</button>
       ${canMove?`<button class="btn sm sec" onclick="moveBk('${b.id}')">${t('move')}</button>`:''}
       ${canCancel?`<button class="btn sm danger" onclick="cancelBk('${b.id}')">${t('cancel')}</button>`:''}</div>
-      ${canCancel&&BKV.ask===b.id?`<div class="bk-ask" style="flex-basis:100%;order:4;margin-top:12px;padding:14px;border:2px solid var(--brick);border-radius:12px;background:#fff"><b style="display:block;margin-bottom:10px;font-size:17px;color:var(--chocolate)">${t('cancelask')}</b><div style="display:flex;gap:8px"><button class="btn sm danger" onclick="cancelBkYes('${b.id}',this)">${t('cancelyes')}</button><button class="btn sm sec" onclick="cancelBkNo()">${t('cancelno')}</button></div></div>`:''}
+      ${canCancel&&BKV.ask===b.id?(bkSup(b)?supHtml(b):`<div class="bk-ask" style="flex-basis:100%;order:4;margin-top:12px;padding:14px;border:2px solid var(--brick);border-radius:12px;background:#fff"><b style="display:block;margin-bottom:10px;font-size:17px;color:var(--chocolate)">${t('cancelask')}</b><div style="display:flex;gap:8px"><button class="btn sm danger" onclick="cancelBkYes('${b.id}',this)">${t('cancelyes')}</button><button class="btn sm sec" onclick="cancelBkNo()">${t('cancelno')}</button></div></div>`):''}
       ${late?`<div class="note" style="flex-basis:100%;order:4;margin-top:8px">${t(late)}</div>`:''}
       ${addr?`<div class="t2" style="flex-basis:100%;order:2;margin-top:6px">📍 ${esc(addr)}</div>`:''}`;
     d.style.flexWrap='wrap'; d.firstElementChild.style.flexBasis='100%';   // день, мастер и услуги — на всю ширину; статус и кнопки уходят строкой ниже
@@ -3726,15 +3733,38 @@ function bkFocus(id){   // после записи или переноса: вк
   BKV.focus=id; drawMyBookings(); BKV.focus=null; cTab('bookings');
   (document.getElementById('bk-'+id)||document.getElementById('my-bookings')).scrollIntoView({behavior:'smooth',block:'center'});
 }
-function cancelBk(id){ BKV.ask = BKV.ask===id ? null : id; drawMyBookings(); const a=document.querySelector('#bk-'+id+' .bk-ask'); if(a) a.scrollIntoView({behavior:'smooth',block:'nearest'}); }   // сначала вопрос: случайный тап запись не снимает
+/* отмена за 12–24 часа: просьба поддержать мастера. Временно, до оплаты в приложении: сумма уходит мастеру сообщением в чат, перевод они решают вдвоём */
+function bkSup(b){ return bkCanCancel(b) && bkMinsTo(b) < MOVE_MIN_AHEAD && b.price_cents>0; }
+function supAmt(b){ return BKV.sup==='o' ? (/^[1-9]\d{0,3}$/.test(BKV.amt||'') ? +BKV.amt : 0) : BKV.sup ? Math.round(b.price_cents*BKV.sup/10000) : 0; }
+function supHtml(b){ const n=supAmt(b), chip=(k,txt)=>`<button type="button" class="btn sm ${BKV.sup===k?'gold':'sec'}" aria-pressed="${BKV.sup===k}" onclick="supPick('${b.id}',${k==='o'?"'o'":k})">${txt}</button>`;
+  return `<div class="bk-ask" style="flex-basis:100%;order:4;margin-top:12px;padding:14px;border:1px solid var(--gold);border-radius:12px;background:#fff"><b style="display:block;margin-bottom:8px;font-size:17px;color:var(--chocolate)">${t('cancelask')}</b>
+    <p style="margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--ink);white-space:pre-line">${t('supnote')}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${[25,50].map(k=>chip(k,k+'% · $'+Math.round(b.price_cents*k/10000))).join('')}${chip('o',t('supother'))}</div>
+    ${BKV.sup==='o'?`<input type="text" id="sup-amt" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="${t('supph')}" placeholder="${t('supph')}" value="${esc(BKV.amt||'')}" oninput="supType('${b.id}',this)" style="margin:10px 0 0;font-size:16px">`:''}
+    ${BKV.sup?`<p class="note" style="margin:10px 0">${t('suphow')}</p><button type="button" id="sup-go" class="btn gold" style="width:100%" ${n?'':'disabled'} onclick="supGo('${b.id}',this)">${t('supgo').replace('{n}',n||'…')}</button>`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn sm sec" id="sup-skip" onclick="cancelBkYes('${b.id}',this)">${t('supskip')}</button><button type="button" class="btn sm sec" onclick="cancelBkNo()">${t('supkeep')}</button></div></div>`; }
+function supPick(id,k){ if(CANGO) return; BKV.sup = BKV.sup===k ? null : k; drawMyBookings(); const i=document.getElementById('sup-amt'); if(i) i.focus({preventScroll:true}); const g=document.getElementById('sup-go'); if(g) g.scrollIntoView({behavior:'smooth',block:'center'}); }
+function supType(id,el){ BKV.amt=el.value=el.value.replace(/\D/g,'').replace(/^0+/,''); const b=MYBK.find(x=>x.id===id), g=document.getElementById('sup-go'); if(!b||!g) return; const n=supAmt(b); g.disabled=!n; g.textContent=t('supgo').replace('{n}',n||'…'); }
+async function supGo(id,btn){   // сначала отмена; сообщение уходит, только если запись отменилась
+  const b=MYBK.find(x=>x.id===id), n=b?supAmt(b):0; if(!n || CANGO) return;
+  const msg=t('supmsg').replace('{d}',bDateTxt(b.date)).replace('{t}',fmtMin(toMin(b.start_time.slice(0,5)))).replace('{n}',n);
+  if(!await cancelBkYes(id,btn)) return;
+  let ch=null, sent=false;
+  try{ const o=await db.rpc('chat_open',{p_master:b.master_id}); ch=o.error?null:o.data;
+    if(ch) sent=!(await db.rpc('chat_send',{p_chat:ch,p_body:msg,p_photo:null,p_tpl:null,p_tpl_arg:null})).error; }catch(e){}
+  toast(t(sent?'supdone':'supfail'),5000);
+  if(ch) await chOpenId(ch);
+}
+function cancelBk(id){ BKV.sup=null; BKV.amt=''; BKV.ask = BKV.ask===id ? null : id; drawMyBookings(); const a=document.querySelector('#bk-'+id+' .bk-ask'); if(a) a.scrollIntoView({behavior:'smooth',block:'nearest'}); }   // сначала вопрос: случайный тап запись не снимает
 function cancelBkNo(){ BKV.ask=null; drawMyBookings(); }
 let CANGO=false;
 async function cancelBkYes(id,btn){   // один запрос на отмену, сколько бы раз ни нажали
-  if(CANGO) return; CANGO=true; if(btn) btn.disabled=true;
-  try{ const {error}=await db.rpc('cancel_booking',{p_id:id}); if(error){ if(/cancel_too_late/.test(error.message||'')) toast(t('cancellate'),5000); else toast('⚠ '+error.message); } }
+  if(CANGO) return false; CANGO=true; let ok=false; if(btn) btn.disabled=true;
+  try{ const {error}=await db.rpc('cancel_booking',{p_id:id}); if(error){ if(/cancel_too_late/.test(error.message||'')) toast(t('cancellate'),5000); else toast('⚠ '+error.message); } else ok=true; }
   catch(e){ toast('⚠ '+t('iv_err_p')); }
   finally{ CANGO=false; BKV.ask=null; }
   loadMyBookings();
+  return ok;
 }   // клиент не пишет в таблицу записей сам — отмену делает база
 /* перенос записи клиентом: те же услуги и цена, новый день и время из свободных окон мастера; не позднее чем за 24 часа до визита */
 let MYBK=[]; const MOVE_MIN_AHEAD=24*60;
